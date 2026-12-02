@@ -162,7 +162,8 @@
       <div class="mode-hint">从全部 72 道题中随机抽 20 道，打乱顺序，适合综合复习。</div>
     </div>
     <div class="mode-body" id="body-fill">
-      <div class="mode-hint">36 道填空题，自己打字作答。支持常见写法（如"米"和"m"），答对 3 次才移出错题本。</div>
+      <div class="chapters" id="fillChapters"></div>
+      <div class="mode-hint" style="margin-top:10px">按章节练填空，也可以选「全部章节」。自己打字作答，支持常见写法（如"米"和"m"）。</div>
     </div>
     <div class="mode-body" id="body-wrong">
       <div class="mode-hint">这里是你做错过的题（选择、填空都收）。答对 <b>3 次</b> 才会从错题本移除；中途答错会重新计数。</div>
@@ -354,7 +355,7 @@
   const STORE_KEY = 'grade8PhysicsWrong_v1';
   const COUNT_KEY = 'grade8PhysicsWrongCounts_v1';
   const NEED_RIGHT = 3;
-  let mode = 'chapter', chapter = 1, queue = [], idx = 0;
+  let mode = 'chapter', chapter = 1, fillChapter = 1, queue = [], idx = 0;
   let right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
   let wrongSet = new Set();
   let wrongCounts = {};
@@ -404,11 +405,28 @@
     b.addEventListener('click', () => {
       if (mode !== 'chapter') return;
       chapter = i + 1;
-      document.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+      chaptersEl.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       startGame();
     });
     chaptersEl.appendChild(b);
+  });
+
+  const fillChaptersEl = $('fillChapters');
+  const fillOpts = [{ c: 0, name: '全部章节' }].concat(CHAPTERS.map((name, i) => ({ c: i + 1, name: name })));
+  fillOpts.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'chapter' + (opt.c === 1 ? ' active' : '');
+    b.textContent = opt.c === 0 ? '全部章节' : (opt.c + '. ' + opt.name);
+    b.dataset.c = String(opt.c);
+    b.addEventListener('click', () => {
+      if (mode !== 'fill') return;
+      fillChapter = opt.c;
+      fillChaptersEl.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      startGame();
+    });
+    fillChaptersEl.appendChild(b);
   });
 
   function updateWrongCount() { $('wrongCount').textContent = wrongSet.size; }
@@ -431,7 +449,7 @@
     } else if (mode === 'random') {
       queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
     } else if (mode === 'fill') {
-      queue = shuffle(FILL.map((q, i) => FILL_BASE + i));
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i).filter(id => fillChapter === 0 || FILL[id - FILL_BASE].c === fillChapter));
     } else {
       queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
       if (!queue.length) {
@@ -581,7 +599,7 @@
     $('resultCard').innerHTML =
       '<div class="icon">' + emoji + '</div>' +
       '<h2>' + (rate >= 90 ? '太棒了！' : rate >= 70 ? '不错，继续练！' : '再练几遍就熟了') + '</h2>' +
-      '<p>' + (mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' : '错题重练') + ' 完成</p>' +
+      '<p>' + (mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' : mode === 'fill' ? '填空挑战 · ' + (fillChapter === 0 ? '全部章节' : CHAPTERS[fillChapter - 1]) : '错题重练') + ' 完成</p>' +
       '<div class="rgrid"><div><span>正确率</span><strong>' + rate + '%</strong></div>' +
       '<div><span>答对 / 总数</span><strong>' + right + ' / ' + total + '</strong></div>' +
       '<div><span>错题本</span><strong>' + wrongSet.size + '</strong></div></div>' +
