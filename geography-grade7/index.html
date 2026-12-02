@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>七年级地理上册 · 知识闯关</title>
+<style>
+  :root {
+    --purple: #667eea; --pink: #e84393; --orange: #f0932b; --green: #0ba360; --red: #e74c3c;
+    --ink: #2d2d44; --muted: #7a7f95; --line: #e5e8f5; --card: rgba(255,255,255,.94);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #f2f8ff 0%, #eaf6ff 50%, #fff9e8 100%);
+    color: var(--ink); min-height: 100vh; padding: 26px 16px 50px; -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 27px; letter-spacing: 1px; }
+  header h1 .g { background: linear-gradient(90deg, var(--purple), var(--orange), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 32px rgba(102,126,234,.12); }
+
+  .modes { padding: 18px 20px; margin-bottom: 14px; }
+  .modes h2 { font-size: 14px; margin-bottom: 12px; color: var(--muted); letter-spacing: .5px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 9px 17px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s; }
+  .tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,.16); }
+  .tab.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--purple), #764ba2); }
+  .tab.tab-wrong.active { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .tab.tab-know.active { background: linear-gradient(135deg, var(--orange), #f0932b); }
+  .mode-body { display: none; }
+  .mode-body.show { display: block; }
+  .chapters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chapter { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: #fafbff; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .16s; }
+  .chapter:hover { border-color: var(--purple); color: var(--purple); }
+  .chapter.active { background: #eef1ff; border-color: var(--purple); color: var(--purple); }
+  .mode-hint { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; }
+  .know-box { margin-top: 12px; background: #fffbf5; border: 1px solid #f7e4c8; border-radius: 14px; padding: 16px 18px; }
+  .know-box h3 { font-size: 15px; color: var(--orange); margin-bottom: 10px; }
+  .know-box ul { list-style: none; }
+  .know-box li { position: relative; padding: 7px 0 7px 20px; font-size: 13px; line-height: 1.75; color: #4a5266; border-bottom: 1px dashed #f0e4d2; }
+  .know-box li:last-child { border-bottom: 0; }
+  .know-box li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin-bottom: 14px; }
+  .hud .cell { background: rgba(255,255,255,.7); padding: 12px 6px; text-align: center; }
+  .hud .cell span { display: block; font-size: 11px; color: var(--muted); }
+  .hud .cell strong { display: block; font-size: 20px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .hud .cell.good strong { color: var(--green); }
+  .hud .cell.bad strong { color: var(--red); }
+  .hud .cell.streak strong { color: var(--orange); }
+
+  .quiz { padding: 26px 28px; }
+  .bar { height: 7px; border-radius: 6px; background: #edf0f8; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--orange), var(--purple)); transition: width .3s; }
+  .qmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+  .qtag { background: #fff3e6; color: var(--orange); padding: 5px 11px; border-radius: 8px; font-weight: 700; }
+  .question { font-size: 19px; font-weight: 700; line-height: 1.7; margin-bottom: 20px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; transition: .15s; display: flex; gap: 10px; align-items: center; }
+  .opt:hover:not(:disabled) { border-color: var(--purple); background: #f7f8ff; transform: translateY(-1px); }
+  .opt .k { width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; background: #f0f2fa; color: var(--purple); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .opt.correct { border-color: var(--green); background: #eafaf3; }
+  .opt.correct .k { background: var(--green); color: #fff; }
+  .opt.wrong { border-color: var(--red); background: #fdf0ef; }
+  .opt.wrong .k { background: var(--red); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .fill-box { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fill-input { flex: 1; min-width: 200px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; outline: none; background: #fff; color: var(--ink); }
+  .fill-input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(240,147,43,.12); }
+  .fill-input.correct { border-color: var(--green); background: #f0fbf6; }
+  .fill-input.wrong { border-color: var(--red); background: #fff5f4; }
+  .submit { padding: 12px 24px; border: 0; border-radius: 11px; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--orange), #f0932b); }
+  .submit:disabled { opacity: .5; cursor: default; }
+  .explain { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #f7f8ff; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.8; color: #555b75; }
+  .explain.show { display: block; }
+  .explain b { color: var(--purple); }
+  .explain.bad { border-left-color: var(--red); background: #fff7f6; }
+  .explain.bad b { color: var(--red); }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .result-line { font-size: 13px; font-weight: 700; }
+  .result-line.ok { color: var(--green); }
+  .result-line.no { color: var(--red); }
+  .next { margin-left: auto; padding: 10px 22px; border: 0; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--orange), #f0932b); display: none; }
+  .next.show { display: block; }
+  .side { margin-top: 14px; padding: 18px 20px; }
+  .side h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; }
+  .formula span { background: #f6f7fd; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #555b75; }
+  .formula span b { color: var(--orange); }
+  .overlay { position: fixed; inset: 0; background: rgba(20,20,40,.45); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .result { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(20,20,60,.3); text-align: center; }
+  .result .icon { font-size: 40px; }
+  .result h2 { font-size: 23px; margin: 8px 0 6px; }
+  .result p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+  .rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .rgrid div { background: #f7f8fd; border-radius: 12px; padding: 12px 6px; }
+  .rgrid span { display: block; font-size: 11px; color: var(--muted); }
+  .rgrid strong { display: block; font-size: 20px; margin-top: 4px; }
+  .review { text-align: left; margin-bottom: 16px; }
+  .review h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .review .item { background: #fff7f6; border: 1px solid #f7dcd8; border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; font-size: 12px; line-height: 1.6; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button { flex: 1; padding: 12px; border: 0; border-radius: 11px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-main { color: #fff; background: linear-gradient(135deg, var(--orange), #f0932b); }
+  .btn-sub { color: var(--ink); background: #f0f2fa; }
+  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } .hud { grid-template-columns: repeat(2, 1fr); } .quiz { padding: 20px; } .question { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>七年级地理上册 · <span class="g">知识闯关</span></h1>
+    <p>六个单元 · 72 道选择题 + 36 道填空题 · 知识点清单 · 错题本</p>
+  </header>
+
+  <div class="panel modes">
+    <h2>选择玩法</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="chapter">章节练习</button>
+      <button class="tab" data-mode="random">随机挑战</button>
+      <button class="tab" data-mode="fill">填空挑战</button>
+      <button class="tab tab-know" data-mode="know">知识点</button>
+      <button class="tab tab-wrong" data-mode="wrong">错题本 <span id="wrongCount">0</span></button>
+    </div>
+    <div class="mode-body show" id="body-chapter"><div class="chapters" id="chapters"></div></div>
+    <div class="mode-body" id="body-random"><div class="mode-hint">从全部 72 道选择题中随机抽 20 道，适合综合复习。</div></div>
+    <div class="mode-body" id="body-fill">
+      <div class="chapters" id="fillChapters"></div>
+      <div class="mode-hint">按章节练填空，也可选「全部章节」。自己打字作答，支持常见写法。</div>
+    </div>
+    <div class="mode-body" id="body-know">
+      <div class="chapters" id="knowChapters"></div>
+      <div class="know-box" id="knowBox"></div>
+    </div>
+    <div class="mode-body" id="body-wrong"><div class="mode-hint">选择题和填空题的错题都收在这里。答对 <b>3 次</b> 才移除，答错会重新计数。</div></div>
+  </div>
+
+  <div class="panel hud">
+    <div class="cell"><span>进度</span><strong id="hProgress">0 / 0</strong></div>
+    <div class="cell good"><span>答对</span><strong id="hRight">0</strong></div>
+    <div class="cell bad"><span>答错</span><strong id="hWrong">0</strong></div>
+    <div class="cell streak"><span>连对</span><strong id="hStreak">0</strong></div>
+  </div>
+
+  <div class="panel quiz" id="quiz">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qmeta"><span class="qtag" id="qTag">准备开始</span><span id="qNum">选择玩法后开始</span></div>
+    <div class="question" id="question">选择玩法，开始闯关吧。</div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain"></div>
+    <div class="footer-row">
+      <div class="result-line" id="resultLine"></div>
+      <button class="next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+
+  <div class="panel side">
+    <h3>高频考点速记</h3>
+    <div class="formula">
+      <span><b>地球大小</b> 半径6371km / 周长4万km / 面积5.1亿km²</span>
+      <span><b>纬线</b> 东西方向，赤道最长</span>
+      <span><b>经线</b> 南北方向，都是半圆</span>
+      <span><b>东西半球</b> 20°W 和 160°E</span>
+      <span><b>自转</b> 一天，昼夜更替</span>
+      <span><b>公转</b> 一年，四季变化</span>
+      <span><b>海陆</b> 七分海洋，三分陆地</span>
+      <span><b>比例尺</b> 图上距离 ÷ 实地距离</span>
+      <span><b>气温</b> 每升高100米降0.6℃</span>
+      <span><b>人口增长率</b> 出生率 − 死亡率</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="result" id="resultCard"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const CHAPTERS = ['地球和地球仪','地球的运动','地图与地形图','陆地和海洋','天气与气候','居民聚落与发展'];
+  const Q = [
+    // 第一章 地球和地球仪
+    {c:1,q:'地球的真实形状是？',o:['正球体','两极稍扁、赤道略鼓的不规则球体','圆形','椭圆形平面'],a:1,e:'地球是一个两极稍扁、赤道略鼓的不规则球体。'},
+    {c:1,q:'首次证实地球是球体的事件是？',o:['天圆地方说','麦哲伦船队环球航行','哥伦布发现新大陆','地球卫星照片'],a:1,e:'麦哲伦船队环球航行首次证实地球是球体；卫星照片是最直观的证据。'},
+    {c:1,q:'地球的平均半径约为？',o:['6371 千米','4 万千米','5.1 亿平方千米','6400 米'],a:0,e:'地球平均半径约 6371 千米。'},
+    {c:1,q:'地球最大周长约为？',o:['4 万千米','6371 千米','5.1 亿平方千米','8 万千米'],a:0,e:'赤道是最大周长，约 4 万千米。'},
+    {c:1,q:'地球表面积约为？',o:['5.1 亿平方千米','4 万平方千米','6371 平方千米','51 亿平方千米'],a:0,e:'地球表面积约 5.1 亿平方千米。'},
+    {c:1,q:'地轴与地球表面相交的两点叫？',o:['两极','赤道','经线','纬线'],a:0,e:'地轴与地球表面相交的两点是北极和南极。'},
+    {c:1,q:'关于纬线，下列说法正确的是？',o:['指示南北方向','都是半圆','指示东西方向','长度都相等'],a:2,e:'纬线指示东西方向，形状是圆（极点除外），长度由赤道向两极递减。'},
+    {c:1,q:'纬线中长度最长的是？',o:['北极圈','赤道','南回归线','60°纬线'],a:1,e:'赤道是最长的纬线，纬度为 0°。'},
+    {c:1,q:'下列纬度最高的是？',o:['赤道','北回归线','北极点','南纬30°'],a:2,e:'北极点为 90°N，是纬度最高的地点。'},
+    {c:1,q:'经线的形状是？',o:['圆','半圆','椭圆','直线'],a:1,e:'经线是连接南北两极的半圆，所有经线长度相等。'},
+    {c:1,q:'经线指示什么方向？',o:['东西','南北','东南','西北'],a:1,e:'经线指示南北方向，纬线指示东西方向。'},
+    {c:1,q:'东西半球的分界线是？',o:['0°和180°','20°W和160°E','赤道','北回归线'],a:1,e:'东西半球以 20°W 和 160°E 组成的经线圈为界。'},
+
+    // 第二章 地球的运动
+    {c:2,q:'地球自转的周期是？',o:['一天','一年','一个月','一周'],a:0,e:'地球自转一周约 24 小时，即一天。'},
+    {c:2,q:'地球自转的方向是？',o:['自东向西','自西向东','自南向北','自北向南'],a:1,e:'地球自转和公转方向都是自西向东。'},
+    {c:2,q:'从北极上空看，地球自转方向是？',o:['顺时针','逆时针','静止','无法判断'],a:1,e:'北极上空看是逆时针，南极上空看是顺时针。'},
+    {c:2,q:'昼夜更替现象产生的原因是？',o:['地球公转','地球自转','地球形状','地球大小'],a:1,e:'地球是不透明球体且不停自转，产生昼夜更替。'},
+    {c:2,q:'地球公转的周期是？',o:['一天','一年','一个月','12小时'],a:1,e:'地球绕太阳公转一周约 365 天，即一年。'},
+    {c:2,q:'四季变化产生的主要原因是？',o:['自转','公转','地球是球体','地轴不倾斜'],a:1,e:'地球斜着身子公转，产生四季变化和昼夜长短变化。'},
+    {c:2,q:'北半球夏至日大约是？',o:['3月21日','6月22日','9月23日','12月22日'],a:1,e:'夏至日约 6 月 22 日，北半球昼最长，太阳直射北回归线。'},
+    {c:2,q:'北半球冬至日太阳直射？',o:['赤道','北回归线','南回归线','北极圈'],a:2,e:'冬至日约 12 月 22 日，太阳直射南回归线，北半球昼最短。'},
+    {c:2,q:'有太阳直射现象的温度带是？',o:['热带','温带','寒带','北温带'],a:0,e:'南北回归线之间的热带有太阳直射现象。'},
+    {c:2,q:'有极昼极夜现象的温度带是？',o:['热带','温带','寒带','南温带'],a:2,e:'极圈以内的寒带有极昼极夜现象。'},
+    {c:2,q:'春分日太阳直射？',o:['赤道','北回归线','南回归线','北极圈'],a:0,e:'春分（3月21日前后）和秋分太阳直射赤道，全球昼夜平分。'},
+    {c:2,q:'地球公转时地轴的空间指向？',o:['不断变化','始终指向北极星附近','指向太阳','指向月球'],a:1,e:'公转时地轴倾斜方向不变，始终指向北极星附近。'},
+
+    // 第三章 地图与地形图
+    {c:3,q:'地图的三要素是？',o:['方向、比例尺、图例和注记','经纬网、颜色、符号','高山、河流、道路','标题、作者、日期'],a:0,e:'方向、比例尺、图例和注记是地图的三要素。'},
+    {c:3,q:'一般地图的定向方法是？',o:['上南下北','上北下南，左西右东','上东下西','任意方向'],a:1,e:'没有指向标和经纬网时，按上北下南、左西右东定向。'},
+    {c:3,q:'有指向标的地图，箭头通常指向？',o:['南方','北方','东方','西方'],a:1,e:'指向标箭头一般指向北方。'},
+    {c:3,q:'比例尺等于？',o:['实地距离/图上距离','图上距离/实地距离','图上距离×实地距离','图上距离+实地距离'],a:1,e:'比例尺 = 图上距离 ÷ 实地距离。'},
+    {c:3,q:'比例尺越大，表示的实际范围？',o:['越大','越小','不变','无法确定'],a:1,e:'比例尺越大，表示范围越小，内容越详细。'},
+    {c:3,q:'比例尺越大，地图内容越？',o:['简略','详细','粗略','不确定'],a:1,e:'大比例尺地图表示范围小，内容更详细。'},
+    {c:3,q:'地面某点高出海平面的垂直距离叫？',o:['相对高度','海拔','高差','深度'],a:1,e:'海拔（绝对高度）是高出海平面的垂直距离。'},
+    {c:3,q:'等高线密集表示？',o:['坡陡','坡缓','平原','盆地'],a:0,e:'等高线越密集，坡度越陡；越稀疏，坡度越缓。'},
+    {c:3,q:'等高线向海拔低处凸出的地形是？',o:['山谷','山脊','陡崖','鞍部'],a:1,e:'等高线向低处凸出是山脊，向高处凸出是山谷。'},
+    {c:3,q:'等高线重合处表示的地形是？',o:['山顶','山谷','陡崖','鞍部'],a:2,e:'多条等高线重合处为陡崖。'},
+    {c:3,q:'可能发育河流的地形部位是？',o:['山脊','山谷','山顶','陡崖'],a:1,e:'山谷是集水线，容易发育河流。'},
+    {c:3,q:'分层设色地形图中，绿色通常表示？',o:['海洋','平原','高山','雪山'],a:1,e:'绿色表示平原，蓝色表示海洋，黄褐色表示高原山地。'},
+
+    // 第四章 陆地和海洋
+    {c:4,q:'地球表面海洋与陆地面积比例约为？',o:['七分陆地三分海洋','七分海洋三分陆地','各占一半','九分海洋一分陆地'],a:1,e:'地球表面约 71% 是海洋，29% 是陆地。'},
+    {c:4,q:'面积最大的大洲是？',o:['非洲','亚洲','北美洲','南极洲'],a:1,e:'亚洲是世界上面积最大、人口最多的大洲。'},
+    {c:4,q:'面积最小的大洲是？',o:['欧洲','大洋洲','南极洲','南美洲'],a:1,e:'大洋洲是面积最小的大洲。'},
+    {c:4,q:'面积最大的大洋是？',o:['大西洋','印度洋','太平洋','北冰洋'],a:2,e:'太平洋是面积最大、最深的大洋。'},
+    {c:4,q:'纬度最高、跨经度最广的大洋是？',o:['太平洋','大西洋','印度洋','北冰洋'],a:3,e:'北冰洋位于北极地区，跨所有经度。'},
+    {c:4,q:'亚洲和非洲的分界线是？',o:['巴拿马运河','苏伊士运河','白令海峡','乌拉尔山'],a:1,e:'苏伊士运河沟通地中海和红海，是亚非分界线。'},
+    {c:4,q:'南、北美洲的分界线是？',o:['苏伊士运河','巴拿马运河','白令海峡','土耳其海峡'],a:1,e:'巴拿马运河是南北美洲的分界线。'},
+    {c:4,q:'提出大陆漂移假说的科学家是？',o:['魏格纳','哥伦布','麦哲伦','达尔文'],a:0,e:'德国科学家魏格纳提出大陆漂移假说。'},
+    {c:4,q:'板块构造学说认为全球大致分为？',o:['四大板块','五大板块','六大板块','七大板块'],a:2,e:'全球大致分为六大板块。'},
+    {c:4,q:'板块内部一般？',o:['地壳活跃','比较稳定','多火山','多地震'],a:1,e:'板块内部比较稳定，交界处地壳活跃，多火山地震。'},
+    {c:4,q:'世界两大火山地震带不包括？',o:['环太平洋火山地震带','地中海—喜马拉雅火山地震带','大西洋中脊','以上都包括'],a:2,e:'世界两大火山地震带是环太平洋和地中海—喜马拉雅。'},
+    {c:4,q:'红海不断扩张的原因是？',o:['板块张裂','板块碰撞','海浪侵蚀','人工开凿'],a:0,e:'红海位于板块张裂地带，面积不断扩大。'},
+
+    // 第五章 天气与气候
+    {c:5,q:'"今天多云转晴"描述的是？',o:['气候','天气','气温','降水'],a:1,e:'天气是短时间、多变的大气状况。'},
+    {c:5,q:'"昆明四季如春"描述的是？',o:['天气','气候','气温','降水'],a:1,e:'气候是一个地方多年的天气平均状况，比较稳定。'},
+    {c:5,q:'卫星云图中白色表示？',o:['陆地','海洋','云区','沙漠'],a:2,e:'卫星云图中白色是云区，云越白越厚，降水概率越大。'},
+    {c:5,q:'一天中最高气温出现在？',o:['日出前后','正午12点','午后2时左右','午夜'],a:2,e:'一天中最高气温出现在午后 2 时左右。'},
+    {c:5,q:'一天中最低气温出现在？',o:['午后2时','日出前后','正午','傍晚'],a:1,e:'日出前后气温最低。'},
+    {c:5,q:'世界气温分布的一般规律是？',o:['从低纬向高纬递减','从低纬向高纬递增','全球相同','沿海低于内陆'],a:0,e:'气温大致由低纬向高纬逐渐降低。'},
+    {c:5,q:'海拔每升高100米，气温约下降？',o:['0.6℃','6℃','0.06℃','1℃'],a:0,e:'海拔每升高 100 米，气温约下降 0.6℃。'},
+    {c:5,q:'测量降水量的工具是？',o:['温度计','雨量器','气压计','风向标'],a:1,e:'降水量用雨量器测量，单位是毫米。'},
+    {c:5,q:'降水量的单位是？',o:['摄氏度','毫米','米','百帕'],a:1,e:'降水量的单位是毫米（mm）。'},
+    {c:5,q:'赤道附近降水一般？',o:['很少','很多','没有','季节变化大'],a:1,e:'赤道附近终年高温，对流旺盛，降水丰富。'},
+    {c:5,q:'山地迎风坡降水一般？',o:['多于背风坡','少于背风坡','相同','没有'],a:0,e:'迎风坡气流被迫抬升，降水多；背风坡降水少。'},
+    {c:5,q:'影响气候的主要因素不包括？',o:['纬度位置','海陆位置','地形','人口密度'],a:3,e:'影响气候的主要因素是纬度位置、海陆位置和地形。'},
+
+    // 第六章 居民聚落与发展
+    {c:6,q:'人口自然增长率等于？',o:['出生率+死亡率','出生率-死亡率','死亡率-出生率','出生率×死亡率'],a:1,e:'人口自然增长率 = 出生率 − 死亡率。'},
+    {c:6,q:'世界人口稠密区主要位于？',o:['高纬度地区','中低纬度近海平原','沙漠地区','热带雨林'],a:1,e:'中低纬度近海平原自然条件优越，人口稠密。'},
+    {c:6,q:'下列地区人口稀疏的是？',o:['长江中下游平原','印度半岛','撒哈拉沙漠','欧洲西部'],a:2,e:'干旱沙漠、湿热雨林、高纬严寒地区人口稀疏。'},
+    {c:6,q:'人口增长过快带来的问题是？',o:['人口老龄化','劳动力短缺','资源环境压力大','国防兵源不足'],a:2,e:'人口增长过快会加重资源、环境、就业和住房压力。'},
+    {c:6,q:'世界上使用人数最多的语言是？',o:['英语','汉语','西班牙语','阿拉伯语'],a:1,e:'汉语是世界上使用人数最多的语言。'},
+    {c:6,q:'世界上流传最广的语言是？',o:['汉语','英语','法语','俄语'],a:1,e:'英语是世界上流传最广的语言。'},
+    {c:6,q:'信仰人数最多的宗教是？',o:['基督教','伊斯兰教','佛教','道教'],a:0,e:'基督教是世界上信仰人数最多的宗教。'},
+    {c:6,q:'伊斯兰教主要分布在？',o:['亚洲东部','亚洲西部和东南部、非洲北部和东部','欧洲','美洲'],a:1,e:'伊斯兰教主要分布在亚洲西部和东南部、非洲北部和东部。'},
+    {c:6,q:'聚落的两种基本类型是？',o:['城市和乡村','农村和渔村','平原和山地','工厂和学校'],a:0,e:'聚落分为城市聚落和乡村聚落。'},
+    {c:6,q:'聚落形成与发展的有利条件不包括？',o:['地形平坦','水源充足','交通便利','气候恶劣'],a:3,e:'气候恶劣不利于聚落形成。'},
+    {c:6,q:'发达国家主要分布在？',o:['亚洲、非洲、拉丁美洲','欧洲、北美洲、大洋洲','南极洲','非洲'],a:1,e:'发达国家主要分布在欧洲、北美洲和大洋洲。'},
+    {c:6,q:'"南南合作"是指？',o:['发达国家之间合作','发展中国家之间合作','南北半球合作','发达国家与发展中国家合作'],a:1,e:'发展中国家之间的合作叫"南南合作"。'}
+  ];
+
+  const FILL = [
+    {c:1,q:'地球的平均半径约____千米。',a:'6371',alt:[],e:'地球平均半径约 6371 千米。'},
+    {c:1,q:'地球最大周长约____万千米。',a:'4',alt:[],e:'赤道周长约 4 万千米。'},
+    {c:1,q:'地球表面积约____亿平方千米。',a:'5.1',alt:[],e:'地球表面积约 5.1 亿平方千米。'},
+    {c:1,q:'纬线指示____方向。',a:'东西',alt:[],e:'纬线指示东西方向。'},
+    {c:1,q:'经线指示____方向。',a:'南北',alt:[],e:'经线指示南北方向。'},
+    {c:1,q:'东西半球的分界线是 20°W 和____°E。',a:'160',alt:[],e:'20°W 与 160°E 组成经线圈，划分东西半球。'},
+
+    {c:2,q:'地球自转周期约为____小时。',a:'24',alt:[],e:'地球自转一周约 24 小时。'},
+    {c:2,q:'地球公转周期为____。',a:'一年',alt:['1年','365天'],e:'地球公转一周约一年。'},
+    {c:2,q:'地球自转产生昼夜____现象。',a:'更替',alt:[],e:'自转产生昼夜更替和地方时差。'},
+    {c:2,q:'北半球夏至日太阳直射____。',a:'北回归线',alt:[],e:'夏至日太阳直射北回归线，北半球昼最长。'},
+    {c:2,q:'五带中四季分明的是____。',a:'温带',alt:['南温带','北温带'],e:'回归线与极圈之间为温带，四季变化明显。'},
+    {c:2,q:'有极昼极夜现象的是____带。',a:'寒',alt:['寒带'],e:'极圈以内的寒带有极昼极夜。'},
+
+    {c:3,q:'地图三要素是方向、比例尺、____和注记。',a:'图例',alt:[],e:'地图三要素：方向、比例尺、图例和注记。'},
+    {c:3,q:'比例尺 = 图上距离 ÷ ____距离。',a:'实地',alt:[],e:'比例尺是图上距离与实地距离之比。'},
+    {c:3,q:'地面某点高出海平面的垂直距离叫____。',a:'海拔',alt:['绝对高度'],e:'海拔又叫绝对高度。'},
+    {c:3,q:'等高线越密集，坡度越____。',a:'陡',alt:[],e:'等高线密集坡陡，稀疏坡缓。'},
+    {c:3,q:'等高线向海拔高处凸出的是____。',a:'山谷',alt:[],e:'山谷是集水线，可能发育河流。'},
+    {c:3,q:'两个山顶之间的部位叫____。',a:'鞍部',alt:[],e:'两山顶之间的低洼部位是鞍部。'},
+
+    {c:4,q:'地球表面约____%是海洋。',a:'71',alt:[],e:'海洋约占 71%，陆地约占 29%。'},
+    {c:4,q:'面积最大的大洲是____。',a:'亚洲',alt:[],e:'亚洲面积最大。'},
+    {c:4,q:'面积最大的大洋是____。',a:'太平洋',alt:[],e:'太平洋面积最大、最深。'},
+    {c:4,q:'亚洲与非洲的分界线是____运河。',a:'苏伊士',alt:[],e:'苏伊士运河是亚非分界线。'},
+    {c:4,q:'大陆漂移假说由____提出。',a:'魏格纳',alt:[],e:'魏格纳提出大陆漂移假说。'},
+    {c:4,q:'全球大致划分为____大板块。',a:'六',alt:['6'],e:'全球大致分为六大板块。'},
+
+    {c:5,q:'天气是一个地方____时间里的大气状况。',a:'短',alt:[],e:'天气是短时间的、多变的。'},
+    {c:5,q:'气候是一个地方____年的天气平均状况。',a:'多',alt:['多年'],e:'气候是多年的天气平均状况。'},
+    {c:5,q:'气温的常用单位是____。',a:'摄氏度',alt:['℃'],e:'气温用摄氏度（℃）表示。'},
+    {c:5,q:'一天中最高气温出现在午后____时左右。',a:'2',alt:['14'],e:'午后 2 时左右气温最高。'},
+    {c:5,q:'测量降水量的工具是____。',a:'雨量器',alt:[],e:'降水量用雨量器测量。'},
+    {c:5,q:'海拔每升高100米，气温约下降____℃。',a:'0.6',alt:[],e:'每升高 100 米，气温约降 0.6℃。'},
+
+    {c:6,q:'人口自然增长率 = 出生率 − ____。',a:'死亡率',alt:[],e:'自然增长率 = 出生率 − 死亡率。'},
+    {c:6,q:'世界人口稠密区主要位于中低纬度的____平原地区。',a:'近海',alt:[],e:'中低纬度近海平原人口稠密。'},
+    {c:6,q:'世界上使用人数最多的语言是____。',a:'汉语',alt:[],e:'汉语使用人数最多。'},
+    {c:6,q:'世界上流传最广的语言是____。',a:'英语',alt:[],e:'英语流传最广。'},
+    {c:6,q:'聚落分为城市聚落和____聚落。',a:'乡村',alt:[],e:'聚落分为城市与乡村两类。'},
+    {c:6,q:'发达国家与发展中国家之间的商谈称为"____对话"。',a:'南北',alt:[],e:'发达国家与发展中国家之间的商谈叫"南北对话"。'}
+  ];
+
+  const KNOW = [
+    ['地球是两极稍扁、赤道略鼓的不规则球体','证据：麦哲伦环球航行、地球卫星照片、月食','大小：平均半径6371千米，赤道周长约4万千米，表面积约5.1亿平方千米','地轴是假想轴，与地球表面交点为南北两极','纬线指示东西方向，形状为圆，赤道最长；纬度从赤道向两极增大','经线指示南北方向，是连接两极的半圆，所有经线等长','低纬0°—30°，中纬30°—60°，高纬60°—90°','东西半球分界线：20°W 和 160°E'],
+    ['自转：绕地轴旋转，方向自西向东，周期约24小时','北极上空看自转为逆时针，南极上空看为顺时针','自转产生：昼夜更替、地方时差、日月星辰东升西落','公转：绕太阳运动，方向自西向东，周期一年，地轴始终指向北极星附近','公转产生：四季变化、昼夜长短变化、五带划分','春分3月21日前后、夏至6月22日前后、秋分9月23日前后、冬至12月22日前后','夏至太阳直射北回归线，北半球昼最长；冬至直射南回归线','五带：热带（有直射）、温带（四季分明）、寒带（有极昼极夜）'],
+    ['地图三要素：方向、比例尺、图例和注记','定向：一般上北下南左西右东；指向标箭头指北；经纬网定向','比例尺 = 图上距离 ÷ 实地距离；有数字式、线段式、文字式','比例尺越大，范围越小，内容越详细','海拔是高出海平面的垂直距离；相对高度是两点海拔之差','等高线密集坡陡，稀疏坡缓','山顶：闭合曲线中间高；山脊：向低处凸；山谷：向高处凸，易发育河流','鞍部在两山顶之间；陡崖处等高线重合'],
+    ['地球表面约71%海洋、29%陆地，即七分海洋三分陆地','七大洲：亚洲、非洲、北美洲、南美洲、南极洲、欧洲、大洋洲','四大洋：太平洋、大西洋、印度洋、北冰洋','亚欧分界：乌拉尔山、乌拉尔河、里海、大高加索山脉、黑海、土耳其海峡','亚非分界：苏伊士运河；南北美分界：巴拿马运河；亚洲与北美：白令海峡','大陆漂移假说由魏格纳提出','板块构造学说：全球大致六大板块，内部稳定，交界处活跃','两大火山地震带：环太平洋、地中海—喜马拉雅'],
+    ['天气：短时间、多变；气候：多年平均状况，比较稳定','卫星云图：绿色陆地、蓝色海洋、白色云区，云越白降水概率越大','气温用摄氏度表示；最高气温在午后2时左右，最低在日出前后','气温日较差 = 最高气温 − 最低气温','世界气温从低纬向高纬递减；同纬度夏季陆地高于海洋，冬季相反','海拔每升高100米，气温约下降0.6℃','降水量单位毫米，用雨量器测量；赤道多、两极少，迎风坡多、背风坡少','影响气候因素：纬度位置、海陆位置、地形'],
+    ['人口自然增长率 = 出生率 − 死亡率','人口稠密区：中低纬度近海平原；稀疏区：沙漠、雨林、高纬、高原','人口过快：资源环境压力大、就业住房紧张；过慢：老龄化、劳动力短缺','三大人种：黄色、白色、黑色，无优劣之分','汉语使用人数最多，英语流传最广；联合国工作语言有汉语、英语、法语、俄语、西班牙语、阿拉伯语','三大宗教：基督教（最多）、伊斯兰教、佛教','聚落分城市与乡村；形成条件：地形平坦、水源充足、交通便利','发达国家多在欧洲、北美洲、大洋洲；南北对话、南南合作']
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'grade7GeoWrong_v1';
+  const COUNT_KEY = 'grade7GeoWrongCounts_v1';
+  const NEED_RIGHT = 3, FILL_BASE = 1000;
+  let mode = 'chapter', chapter = 1, fillChapter = 1, knowChapter = 1;
+  let queue = [], idx = 0, right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
+  let wrongSet = new Set(), wrongCounts = {};
+
+  function loadWrong() {
+    try { wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { wrongSet = new Set(); }
+    try {
+      const raw = JSON.parse(localStorage.getItem(COUNT_KEY) || '{}');
+      wrongCounts = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (e) { wrongCounts = {}; }
+  }
+  function saveWrong() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet]));
+      localStorage.setItem(COUNT_KEY, JSON.stringify(wrongCounts));
+    } catch (e) {}
+  }
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function isFill(id) { return id >= FILL_BASE; }
+  function getQ(id) { return isFill(id) ? FILL[id - FILL_BASE] : Q[id]; }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/[\s\u3000，,。．\.、；;：:（）()\[\]【】"'“”‘’_\-—°]/g, '');
+  }
+  function checkFill(val, q) {
+    const v = norm(val);
+    if (!v) return false;
+    return v === norm(q.a) || (q.alt || []).some(x => norm(x) === v);
+  }
+
+  function buildChapterButtons(el, opts, current, onPick) {
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'chapter' + (opt.c === current ? ' active' : '');
+      b.textContent = opt.c === 0 ? '全部章节' : (opt.c + '. ' + opt.name);
+      b.addEventListener('click', () => {
+        el.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(opt.c);
+      });
+      el.appendChild(b);
+    });
+  }
+  const named = CHAPTERS.map((name, i) => ({ c: i + 1, name: name }));
+  buildChapterButtons($('chapters'), named, 1, c => { if (mode === 'chapter') { chapter = c; startGame(); } });
+  buildChapterButtons($('fillChapters'), [{ c: 0, name: '全部章节' }].concat(named), 1, c => { if (mode === 'fill') { fillChapter = c; startGame(); } });
+  buildChapterButtons($('knowChapters'), named, 1, c => { if (mode === 'know') { knowChapter = c; renderKnowledge(); } });
+
+  function renderKnowledge() {
+    $('knowBox').innerHTML = '<h3>' + CHAPTERS[knowChapter - 1] + ' · 知识点清单</h3><ul>' +
+      KNOW[knowChapter - 1].map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  }
+  function updateWrongCount() { $('wrongCount').textContent = wrongSet.size; }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      document.querySelectorAll('.mode-body').forEach(x => x.classList.remove('show'));
+      $('body-' + mode).classList.add('show');
+      if (mode === 'know') {
+        renderKnowledge();
+        $('question').textContent = '知识点已列在上方，看完后切到其他玩法练习。';
+        $('options').innerHTML = ''; $('explain').className = 'explain';
+        $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+        return;
+      }
+      startGame();
+    });
+  });
+
+  function startGame() {
+    $('overlay').classList.add('hidden');
+    if (mode === 'chapter') {
+      queue = shuffle(Q.map((q, i) => i).filter(i => Q[i].c === chapter));
+    } else if (mode === 'random') {
+      queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
+    } else if (mode === 'fill') {
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i).filter(id => fillChapter === 0 || FILL[id - FILL_BASE].c === fillChapter));
+    } else {
+      queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
+      if (!queue.length) {
+        $('question').textContent = '错题本是空的，先去做几道题吧。';
+        $('options').innerHTML = ''; $('qTag').textContent = '错题本';
+        $('qNum').textContent = '0 题'; $('explain').className = 'explain';
+        $('nextBtn').className = 'next'; $('resultLine').textContent = '';
+        $('bar').style.width = '0%'; updateHUD(); return;
+      }
+    }
+    idx = 0; right = 0; wrong = 0; streak = 0; answered = false; mistakes = [];
+    updateHUD(); render();
+  }
+
+  function updateHUD() {
+    $('hProgress').textContent = Math.min(idx + (answered ? 1 : 0), queue.length) + ' / ' + queue.length;
+    $('hRight').textContent = right; $('hWrong').textContent = wrong; $('hStreak').textContent = streak;
+    $('bar').style.width = queue.length ? (Math.min(idx + (answered ? 1 : 0), queue.length) / queue.length * 100) + '%' : '0%';
+  }
+
+  function render() {
+    if (idx >= queue.length) { finish(); return; }
+    const i = queue[idx], q = getQ(i);
+    answered = false;
+    const left = NEED_RIGHT - (wrongCounts[i] || 0);
+    $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
+    $('qNum').textContent = '第 ' + (idx + 1) + ' / ' + queue.length + ' 题';
+    $('question').textContent = q.q;
+    $('explain').className = 'explain'; $('explain').innerHTML = '';
+    $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+    const box = $('options'); box.innerHTML = '';
+    if (isFill(i)) {
+      box.className = 'fill-box';
+      const inp = document.createElement('input');
+      inp.className = 'fill-input'; inp.id = 'fillInput'; inp.type = 'text';
+      inp.placeholder = '输入答案后按回车'; inp.autocomplete = 'off';
+      const btn = document.createElement('button');
+      btn.className = 'submit'; btn.id = 'submitBtn'; btn.textContent = '提交答案';
+      btn.addEventListener('click', submitFill);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitFill(); } });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      box.className = 'options';
+      q.o.forEach((text, k) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
+        b.addEventListener('click', () => answer(k));
+        box.appendChild(b);
+      });
+    }
+    updateHUD();
+  }
+
+  function submitFill() {
+    if (answered) return;
+    const inp = $('fillInput'); if (!inp) return;
+    const q = getQ(queue[idx]);
+    resolveAnswer(checkFill(inp.value, q), q.a, inp);
+  }
+  function answer(k) {
+    if (answered) return;
+    const i = queue[idx], q = getQ(i), ok = k === q.a;
+    document.querySelectorAll('.opt').forEach((b, n) => {
+      b.disabled = true;
+      if (n === q.a) b.classList.add('correct');
+      if (n === k && !ok) b.classList.add('wrong');
+    });
+    resolveAnswer(ok, q.o[q.a]);
+  }
+  function resolveAnswer(ok, correctText, inputEl) {
+    if (answered) return;
+    answered = true;
+    const i = queue[idx], q = getQ(i);
+    if (inputEl) {
+      inputEl.disabled = true; inputEl.classList.add(ok ? 'correct' : 'wrong');
+      const btn = $('submitBtn'); if (btn) btn.disabled = true;
+    }
+    if (ok) {
+      right++; streak++;
+      $('resultLine').className = 'result-line ok';
+      if (wrongSet.has(i)) {
+        const n = (wrongCounts[i] || 0) + 1;
+        if (n >= NEED_RIGHT) {
+          wrongSet.delete(i); delete wrongCounts[i];
+          $('resultLine').textContent = '✓ 答对了！这道错题已掌握，移出错题本。';
+        } else {
+          wrongCounts[i] = n;
+          $('resultLine').textContent = '✓ 答对了！还需答对 ' + (NEED_RIGHT - n) + ' 次才移出错题本。';
+        }
+        saveWrong(); updateWrongCount();
+      } else { $('resultLine').textContent = '✓ 答对了！'; }
+    } else {
+      wrong++; streak = 0;
+      wrongSet.add(i); wrongCounts[i] = 0; saveWrong(); updateWrongCount(); mistakes.push(i);
+      $('resultLine').className = 'result-line no';
+      $('resultLine').textContent = '✗ 正确答案：' + correctText + '（错题计数已重置）';
+    }
+    const ex = $('explain');
+    ex.className = 'explain show' + (ok ? '' : ' bad');
+    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e + (isFill(i) ? '<br>正确答案：<b>' + correctText + '</b>' : '');
+    $('nextBtn').className = 'next show';
+    $('nextBtn').textContent = idx === queue.length - 1 ? '查看结果 →' : '下一题 →';
+    updateHUD();
+  }
+
+  $('nextBtn').addEventListener('click', () => { idx++; answered = false; render(); });
+
+  function finish() {
+    const total = queue.length;
+    const rate = total ? Math.round(right / total * 100) : 0;
+    const emoji = rate >= 90 ? '🏆' : rate >= 70 ? '🎉' : '💪';
+    let review = '';
+    if (mistakes.length) {
+      review = '<div class="review"><h3>本次错题回顾</h3>' + mistakes.map(i => {
+        const q = getQ(i), ans = isFill(i) ? q.a : q.o[q.a];
+        const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
+        return '<div class="item"><b>' + q.q + '</b><br>正确答案：' + ans + '　' + q.e + tip + '</div>';
+      }).join('') + '</div>';
+    }
+    const label = mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' :
+      mode === 'fill' ? '填空挑战 · ' + (fillChapter === 0 ? '全部章节' : CHAPTERS[fillChapter - 1]) : '错题重练';
+    $('resultCard').innerHTML =
+      '<div class="icon">' + emoji + '</div>' +
+      '<h2>' + (rate >= 90 ? '太棒了！' : rate >= 70 ? '不错，继续练！' : '再练几遍就熟了') + '</h2>' +
+      '<p>' + label + ' 完成</p>' +
+      '<div class="rgrid"><div><span>正确率</span><strong>' + rate + '%</strong></div>' +
+      '<div><span>答对 / 总数</span><strong>' + right + ' / ' + total + '</strong></div>' +
+      '<div><span>错题本</span><strong>' + wrongSet.size + '</strong></div></div>' + review +
+      '<div class="btn-row"><button class="btn-sub" id="backBtn">换个玩法</button><button class="btn-main" id="againBtn">再来一局</button></div>';
+    $('overlay').classList.remove('hidden');
+    $('againBtn').addEventListener('click', startGame);
+    $('backBtn').addEventListener('click', () => { $('overlay').classList.add('hidden'); });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!$('overlay').classList.contains('hidden')) return;
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { $('nextBtn').click(); return; }
+    if (answered || !queue.length || idx >= queue.length || isFill(queue[idx])) return;
+    const k = 'ABCD'.indexOf(e.key.toUpperCase());
+    if (k >= 0 && k < 4) answer(k);
+  });
+
+  loadWrong(); updateWrongCount(); renderKnowledge(); startGame();
+})();
+</script>
+</body>
+</html>
