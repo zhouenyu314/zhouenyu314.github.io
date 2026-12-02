@@ -79,6 +79,19 @@
   .opt.wrong { border-color: var(--red); background: #fdf0ef; }
   .opt.wrong .k { background: var(--red); color: #fff; }
   .opt:disabled { cursor: default; }
+  .fill-box { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fill-input {
+    flex: 1; min-width: 200px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px;
+    font: inherit; font-size: 15px; outline: none; background: #fff; color: var(--ink);
+  }
+  .fill-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(102,126,234,.12); }
+  .fill-input.correct { border-color: var(--green); background: #f0fbf6; }
+  .fill-input.wrong { border-color: var(--red); background: #fff5f4; }
+  .submit {
+    padding: 12px 24px; border: 0; border-radius: 11px; color: #fff; font: inherit;
+    font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--purple), #764ba2);
+  }
+  .submit:disabled { opacity: .5; cursor: default; }
   .explain { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #f7f8ff; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.8; color: #555b75; }
   .explain.show { display: block; }
   .explain b { color: var(--purple); }
@@ -139,6 +152,7 @@
     <div class="tabs">
       <button class="tab active" data-mode="chapter">章节练习</button>
       <button class="tab" data-mode="random">随机挑战</button>
+      <button class="tab" data-mode="fill">填空挑战</button>
       <button class="tab tab-wrong" data-mode="wrong">错题本 <span id="wrongCount">0</span></button>
     </div>
     <div class="mode-body show" id="body-chapter">
@@ -147,8 +161,11 @@
     <div class="mode-body" id="body-random">
       <div class="mode-hint">从全部 72 道题中随机抽 20 道，打乱顺序，适合综合复习。</div>
     </div>
+    <div class="mode-body" id="body-fill">
+      <div class="mode-hint">36 道填空题，自己打字作答。支持常见写法（如"米"和"m"），答对 3 次才移出错题本。</div>
+    </div>
     <div class="mode-body" id="body-wrong">
-      <div class="mode-hint">这里是你做错过的题。答对 <b>3 次</b> 才会从错题本移除；中途答错会重新计数。</div>
+      <div class="mode-hint">这里是你做错过的题（选择、填空都收）。答对 <b>3 次</b> 才会从错题本移除；中途答错会重新计数。</div>
     </div>
   </div>
 
@@ -283,6 +300,56 @@
     {c:6,q:'鉴别物质时常依据物质的？',o:['质量','体积','密度','形状'],a:2,e:'密度是物质的特性，可以用来鉴别物质。'}
   ];
 
+  const FILL = [
+    // 机械运动
+    {c:1,q:'国际单位制中，长度的基本单位是____。',a:'米',alt:['m'],e:'长度基本单位是米，符号 m。'},
+    {c:1,q:'速度的公式是 v = ____。',a:'s/t',alt:['s÷t','路程/时间','s／t'],e:'速度等于路程除以时间：v = s/t。'},
+    {c:1,q:'1 m/s = ____ km/h。',a:'3.6',alt:[],e:'1 m/s = 3.6 km/h，换算时乘以 3.6。'},
+    {c:1,q:'判断物体运动或静止时，被选作标准的物体叫____。',a:'参照物',alt:[],e:'被选作标准的物体叫参照物，运动和静止是相对的。'},
+    {c:1,q:'物体在任意相等时间内通过的路程都相等，这种运动叫____直线运动。',a:'匀速',alt:[],e:'速度不变的直线运动叫匀速直线运动。'},
+    {c:1,q:'测量平均速度时，斜面坡度要较____，才便于准确计时。',a:'小',alt:['较小'],e:'坡度小，小车下滑慢，测量时间更准确。'},
+
+    // 声现象
+    {c:2,q:'声音是由物体的____产生的。',a:'振动',alt:[],e:'一切声音都由物体振动产生，振动停止发声也停止。'},
+    {c:2,q:'真空____传声。',a:'不能',alt:['不可以','无法'],e:'声音传播需要介质，真空不能传声。'},
+    {c:2,q:'15℃ 空气中声速约为 ____ m/s。',a:'340',alt:[],e:'15℃ 空气中声速约 340 m/s。'},
+    {c:2,q:'音调的高低由发声体的____决定。',a:'频率',alt:[],e:'频率越高音调越高，单位是赫兹（Hz）。'},
+    {c:2,q:'频率高于 ____ Hz 的声波叫超声波。',a:'20000',alt:['2×10^4'],e:'高于 20000 Hz 是超声波，低于 20 Hz 是次声波。'},
+    {c:2,q:'回声测距公式是 s = ____（用 v、t 表示）。',a:'vt/2',alt:['vt÷2','v×t/2','v t / 2'],e:'声音往返一次，所以距离 s = vt/2。'},
+
+    // 物态变化
+    {c:3,q:'标准大气压下，冰水混合物的温度是 ____ ℃。',a:'0',alt:[],e:'冰水混合物规定为 0℃，沸水为 100℃。'},
+    {c:3,q:'常用液体温度计利用液体____的性质制成。',a:'热胀冷缩',alt:[],e:'液体温度计根据液体热胀冷缩的规律工作。'},
+    {c:3,q:'晶体在熔化过程中，温度____。',a:'不变',alt:['保持不变'],e:'晶体有固定熔点，熔化时吸热但温度不变。'},
+    {c:3,q:'物质由液态变成气态的过程叫____。',a:'汽化',alt:[],e:'汽化有蒸发和沸腾两种方式，都需要吸热。'},
+    {c:3,q:'冬天看到的"白气"其实是小____。',a:'水滴',alt:['水珠'],e:'水蒸气无色，"白气"是水蒸气遇冷液化成的小水滴。'},
+    {c:3,q:'物质由气态直接变成固态的过程叫____。',a:'凝华',alt:[],e:'气态直接变固态是凝华，放热；相反是升华。'},
+
+    // 光现象
+    {c:4,q:'光在同种均匀介质中沿____传播。',a:'直线',alt:[],e:'光在同种均匀介质中沿直线传播。'},
+    {c:4,q:'真空中光速约为 3×10^____ m/s。',a:'8',alt:[],e:'真空光速约 3×10⁸ m/s。'},
+    {c:4,q:'平面镜成的是正立、等大的____像。',a:'虚',alt:['虚像'],e:'平面镜成正立等大的虚像，由光的反射形成。'},
+    {c:4,q:'在反射现象中，反射角____入射角。',a:'等于',alt:[],e:'光的反射定律：反射角等于入射角。'},
+    {c:4,q:'光从空气斜射入水中时，折射角____入射角。',a:'小于',alt:[],e:'从空气斜射入水，折射角小于入射角，光路可逆。'},
+    {c:4,q:'色光的三原色是红、绿、____。',a:'蓝',alt:[],e:'色光三原色是红、绿、蓝。'},
+
+    // 透镜及其应用
+    {c:5,q:'凸透镜对光有____作用。',a:'会聚',alt:[],e:'凸透镜中间厚边缘薄，对光有会聚作用。'},
+    {c:5,q:'物距小于焦距时，凸透镜成放大、正立的____像。',a:'虚',alt:['虚像'],e:'u<f 时成正立放大虚像，应用是放大镜。'},
+    {c:5,q:'u>2f 时，凸透镜成倒立、____的实像。',a:'缩小',alt:[],e:'u>2f 时成倒立缩小实像，应用是照相机。'},
+    {c:5,q:'投影仪利用 f<u<____f 的成像规律。',a:'2',alt:[],e:'f<u<2f 时成倒立放大实像，应用是投影仪。'},
+    {c:5,q:'近视眼应佩戴____透镜矫正。',a:'凹',alt:['凹透镜'],e:'近视眼像成在视网膜前，用凹透镜发散光线矫正。'},
+    {c:5,q:'能承接在光屏上的像是____像。',a:'实',alt:['实像'],e:'实像能呈现在光屏上，虚像不能。'},
+
+    // 质量与密度
+    {c:6,q:'质量的国际基本单位是____。',a:'千克',alt:['kg'],e:'质量基本单位是千克（kg）。'},
+    {c:6,q:'密度的定义式是 ρ = ____。',a:'m/V',alt:['m/v','质量/体积'],e:'密度等于质量除以体积：ρ = m/V。'},
+    {c:6,q:'水的密度是 1.0×10^____ kg/m³。',a:'3',alt:[],e:'水的密度是 1.0×10³ kg/m³，即 1 g/cm³。'},
+    {c:6,q:'1 g/cm³ = ____ kg/m³。',a:'1000',alt:['10³'],e:'1 g/cm³ = 1000 kg/m³。'},
+    {c:6,q:'用天平称量时要"左物右____"。',a:'码',alt:['砝码'],e:'天平使用规则：左盘放物体，右盘放砝码。'},
+    {c:6,q:'量筒读数时，视线要与凹液面____处相平。',a:'最低',alt:['最低处'],e:'视线与凹液面最低处保持水平，读数才准确。'}
+  ];
+
   const $ = (id) => document.getElementById(id);
   const STORE_KEY = 'grade8PhysicsWrong_v1';
   const COUNT_KEY = 'grade8PhysicsWrongCounts_v1';
@@ -313,6 +380,19 @@
       [r[i], r[j]] = [r[j], r[i]];
     }
     return r;
+  }
+  const FILL_BASE = 1000;
+  function isFill(id) { return id >= FILL_BASE; }
+  function getQ(id) { return isFill(id) ? FILL[id - FILL_BASE] : Q[id]; }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/[\s\u3000，,。．\.、；;：:（）()\[\]【】"'“”‘’_]/g, '');
+  }
+  function checkFill(val, q) {
+    const v = norm(val);
+    if (!v) return false;
+    return v === norm(q.a) || (q.alt || []).some(x => norm(x) === v);
   }
 
   const chaptersEl = $('chapters');
@@ -350,8 +430,10 @@
       queue = shuffle(Q.map((q, i) => i).filter(i => Q[i].c === chapter));
     } else if (mode === 'random') {
       queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
+    } else if (mode === 'fill') {
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i));
     } else {
-      queue = shuffle([...wrongSet].filter(i => i >= 0 && i < Q.length));
+      queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
       if (!queue.length) {
         $('question').textContent = '错题本是空的，先去做几道题吧。';
         $('options').innerHTML = ''; $('qTag').textContent = '错题本';
@@ -375,7 +457,7 @@
 
   function render() {
     if (idx >= queue.length) { finish(); return; }
-    const i = queue[idx], q = Q[i];
+    const i = queue[idx], q = getQ(i);
     answered = false;
     const left = NEED_RIGHT - (wrongCounts[i] || 0);
     $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
@@ -385,27 +467,63 @@
     $('explain').innerHTML = '';
     $('resultLine').textContent = '';
     $('nextBtn').className = 'next';
-    const box = $('options'); box.innerHTML = '';
-    q.o.forEach((text, k) => {
-      const b = document.createElement('button');
-      b.className = 'opt';
-      b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
-      b.addEventListener('click', () => answer(k));
-      box.appendChild(b);
-    });
+    const box = $('options');
+    box.innerHTML = '';
+    if (isFill(i)) {
+      box.className = 'fill-box';
+      const inp = document.createElement('input');
+      inp.className = 'fill-input'; inp.id = 'fillInput'; inp.type = 'text';
+      inp.placeholder = '输入答案后按回车'; inp.autocomplete = 'off';
+      const btn = document.createElement('button');
+      btn.className = 'submit'; btn.id = 'submitBtn'; btn.textContent = '提交答案';
+      btn.addEventListener('click', submitFill);
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitFill(); }
+      });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      box.className = 'options';
+      q.o.forEach((text, k) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
+        b.addEventListener('click', () => answer(k));
+        box.appendChild(b);
+      });
+    }
     updateHUD();
+  }
+
+  function submitFill() {
+    if (answered) return;
+    const inp = $('fillInput'); if (!inp) return;
+    const q = getQ(queue[idx]);
+    const ok = checkFill(inp.value, q);
+    resolveAnswer(ok, q.a, inp);
   }
 
   function answer(k) {
     if (answered) return;
-    answered = true;
-    const i = queue[idx], q = Q[i];
+    const i = queue[idx], q = getQ(i);
     const ok = k === q.a;
     document.querySelectorAll('.opt').forEach((b, n) => {
       b.disabled = true;
       if (n === q.a) b.classList.add('correct');
       if (n === k && !ok) b.classList.add('wrong');
     });
+    resolveAnswer(ok, q.o[q.a]);
+  }
+
+  function resolveAnswer(ok, correctText, inputEl) {
+    if (answered) return;
+    answered = true;
+    const i = queue[idx], q = getQ(i);
+    if (inputEl) {
+      inputEl.disabled = true;
+      inputEl.classList.add(ok ? 'correct' : 'wrong');
+      const btn = $('submitBtn'); if (btn) btn.disabled = true;
+    }
     if (ok) {
       right++; streak++;
       $('resultLine').className = 'result-line ok';
@@ -430,11 +548,12 @@
       saveWrong(); updateWrongCount();
       mistakes.push(i);
       $('resultLine').className = 'result-line no';
-      $('resultLine').textContent = '✗ 正确答案：' + 'ABCD'[q.a] + '（错题计数已重置）';
+      $('resultLine').textContent = '✗ 正确答案：' + correctText + '（错题计数已重置）';
     }
     const ex = $('explain');
     ex.className = 'explain show' + (ok ? '' : ' bad');
-    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e;
+    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e +
+      (isFill(i) ? '<br>正确答案：<b>' + correctText + '</b>' : '');
     $('nextBtn').className = 'next show';
     $('nextBtn').textContent = idx === queue.length - 1 ? '查看结果 →' : '下一题 →';
     updateHUD();
@@ -452,8 +571,10 @@
     if (mistakes.length) {
       review = '<div class="review"><h3>本次错题回顾</h3>' +
         mistakes.map(i => {
+          const q = getQ(i);
+          const ans = isFill(i) ? q.a : q.o[q.a];
           const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
-          return '<div class="item"><b>' + Q[i].q + '</b><br>正确答案：' + Q[i].o[Q[i].a] + '　' + Q[i].e + tip + '</div>';
+          return '<div class="item"><b>' + q.q + '</b><br>正确答案：' + ans + '　' + q.e + tip + '</div>';
         }).join('') +
         '</div>';
     }
@@ -476,6 +597,8 @@
     if (!$('overlay').classList.contains('hidden')) return;
     if (answered && (e.key === 'Enter' || e.key === ' ')) { $('nextBtn').click(); return; }
     if (answered) return;
+    if (!queue.length || idx >= queue.length) return;
+    if (isFill(queue[idx])) return;
     const k = 'ABCD'.indexOf(e.key.toUpperCase());
     if (k >= 0 && k < 4) answer(k);
   });
