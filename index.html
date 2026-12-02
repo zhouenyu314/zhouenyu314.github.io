@@ -65,8 +65,8 @@
   .hobby-card p { font-size:14px; color:#888; line-height:1.7; }
   .hobby-card.cube { cursor:pointer; }
 
-  /* 足球弹跳 */
-  #football { animation:bounceBall 1.6s ease-in-out infinite; display:inline-block; }
+  /* 守门手套弹跳 */
+  #keeperGlove { animation:bounceBall 1.6s ease-in-out infinite; display:inline-block; }
   @keyframes bounceBall { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-18px) rotate(120deg)} 60%{transform:translateY(0) rotate(240deg)} }
 
   /* ===== 魔方展示区 ===== */
@@ -153,11 +153,11 @@
         <h1>你好，我是<span class="gradient"> 恩语 </span>👋</h1>
         <div class="tagline">
           喜欢动手动脑，转得来魔方，跑得动球场。<br>
-          相信每一次旋转和每一脚传球，都是通往更好的自己的路。
+          相信每一次旋转和每一次扑救，都是通往更好的自己的路。
         </div>
         <div class="tags">
           <span class="tag purple">🧩 魔方玩家</span>
-          <span class="tag blue">⚽ 足球少年</span>
+          <span class="tag blue">🧤 守门员</span>
           <span class="tag pink">📚 爱学习</span>
           <span class="tag orange">💻 会一点编程</span>
         </div>
@@ -174,9 +174,9 @@
           <p>六面还原不在话下，<br>享受指尖飞转的快感</p>
         </div>
         <div class="hobby-card">
-          <span class="emoji" id="football">⚽</span>
-          <h3>踢足球</h3>
-          <p>绿茵场上撒欢奔跑，<br>进球的瞬间最快乐</p>
+          <span class="emoji" id="keeperGlove">🧤</span>
+          <h3>当守门员</h3>
+          <p>守在最后一道防线，<br>扑出必进球最过瘾</p>
         </div>
         <div class="hobby-card">
           <span class="emoji">🧪</span>
@@ -277,8 +277,8 @@
     cube.style.animationDuration = '1.2s';
     setTimeout(() => { cube.style.animationDuration = '12s'; }, 3000);
   });
-  /* 足球点击彩蛋：飞出去再回来 */
-  document.getElementById('football').addEventListener('click', function(){
+  /* 手套点击彩蛋：飞出去再回来 */
+  document.getElementById('keeperGlove').addEventListener('click', function(){
     this.style.transition = 'transform .6s cubic-bezier(.3,1.4,.5,1)';
     this.style.transform = 'translate(120px,-80px) rotate(720deg)';
     setTimeout(() => { this.style.transform = 'translate(0,0) rotate(0)'; }, 650);
