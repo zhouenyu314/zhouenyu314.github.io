@@ -148,7 +148,7 @@
       <div class="mode-hint">从全部 72 道题中随机抽 20 道，打乱顺序，适合综合复习。</div>
     </div>
     <div class="mode-body" id="body-wrong">
-      <div class="mode-hint">这里是你做错过的题。答对一次就会从错题本移除。</div>
+      <div class="mode-hint">这里是你做错过的题。答对 <b>3 次</b> 才会从错题本移除；中途答错会重新计数。</div>
     </div>
   </div>
 
@@ -285,16 +285,26 @@
 
   const $ = (id) => document.getElementById(id);
   const STORE_KEY = 'grade8PhysicsWrong_v1';
+  const COUNT_KEY = 'grade8PhysicsWrongCounts_v1';
+  const NEED_RIGHT = 3;
   let mode = 'chapter', chapter = 1, queue = [], idx = 0;
   let right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
   let wrongSet = new Set();
+  let wrongCounts = {};
 
   function loadWrong() {
     try { wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); }
     catch (e) { wrongSet = new Set(); }
+    try {
+      const raw = JSON.parse(localStorage.getItem(COUNT_KEY) || '{}');
+      wrongCounts = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (e) { wrongCounts = {}; }
   }
   function saveWrong() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet])); } catch (e) {}
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet]));
+      localStorage.setItem(COUNT_KEY, JSON.stringify(wrongCounts));
+    } catch (e) {}
   }
   function shuffle(a) {
     const r = a.slice();
@@ -367,7 +377,8 @@
     if (idx >= queue.length) { finish(); return; }
     const i = queue[idx], q = Q[i];
     answered = false;
-    $('qTag').textContent = CHAPTERS[q.c - 1];
+    const left = NEED_RIGHT - (wrongCounts[i] || 0);
+    $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
     $('qNum').textContent = '第 ' + (idx + 1) + ' / ' + queue.length + ' 题';
     $('question').textContent = q.q;
     $('explain').className = 'explain';
@@ -398,14 +409,28 @@
     if (ok) {
       right++; streak++;
       $('resultLine').className = 'result-line ok';
-      $('resultLine').textContent = '✓ 答对了！';
-      if (mode === 'wrong') { wrongSet.delete(i); saveWrong(); updateWrongCount(); }
+      if (wrongSet.has(i)) {
+        const n = (wrongCounts[i] || 0) + 1;
+        if (n >= NEED_RIGHT) {
+          wrongSet.delete(i);
+          delete wrongCounts[i];
+          $('resultLine').textContent = '✓ 答对了！这道错题已掌握，移出错题本。';
+        } else {
+          wrongCounts[i] = n;
+          $('resultLine').textContent = '✓ 答对了！还需答对 ' + (NEED_RIGHT - n) + ' 次才移出错题本。';
+        }
+        saveWrong(); updateWrongCount();
+      } else {
+        $('resultLine').textContent = '✓ 答对了！';
+      }
     } else {
       wrong++; streak = 0;
-      wrongSet.add(i); saveWrong(); updateWrongCount();
+      wrongSet.add(i);
+      wrongCounts[i] = 0;
+      saveWrong(); updateWrongCount();
       mistakes.push(i);
       $('resultLine').className = 'result-line no';
-      $('resultLine').textContent = '✗ 正确答案：' + 'ABCD'[q.a];
+      $('resultLine').textContent = '✗ 正确答案：' + 'ABCD'[q.a] + '（错题计数已重置）';
     }
     const ex = $('explain');
     ex.className = 'explain show' + (ok ? '' : ' bad');
@@ -426,7 +451,10 @@
     let review = '';
     if (mistakes.length) {
       review = '<div class="review"><h3>本次错题回顾</h3>' +
-        mistakes.map(i => '<div class="item"><b>' + Q[i].q + '</b><br>正确答案：' + Q[i].o[Q[i].a] + '　' + Q[i].e + '</div>').join('') +
+        mistakes.map(i => {
+          const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
+          return '<div class="item"><b>' + Q[i].q + '</b><br>正确答案：' + Q[i].o[Q[i].a] + '　' + Q[i].e + tip + '</div>';
+        }).join('') +
         '</div>';
     }
     $('resultCard').innerHTML =
