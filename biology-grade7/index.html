@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>七年级生物上册 · 知识闯关</title>
+<style>
+  :root {
+    --purple: #667eea; --pink: #e84393; --orange: #f0932b; --green: #0ba360; --red: #e74c3c;
+    --ink: #2d2d44; --muted: #7a7f95; --line: #e5e8f5; --card: rgba(255,255,255,.94);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #f2f8ff 0%, #eafaf1 50%, #fff9e8 100%);
+    color: var(--ink); min-height: 100vh; padding: 26px 16px 50px; -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 27px; letter-spacing: 1px; }
+  header h1 .g { background: linear-gradient(90deg, var(--green), var(--purple), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 32px rgba(102,126,234,.12); }
+
+  .modes { padding: 18px 20px; margin-bottom: 14px; }
+  .modes h2 { font-size: 14px; margin-bottom: 12px; color: var(--muted); letter-spacing: .5px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 9px 17px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s; }
+  .tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,.16); }
+  .tab.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--purple), #764ba2); }
+  .tab.tab-wrong.active { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .tab.tab-know.active { background: linear-gradient(135deg, var(--green), #0ba360); }
+  .mode-body { display: none; }
+  .mode-body.show { display: block; }
+  .chapters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chapter { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: #fafbff; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .16s; }
+  .chapter:hover { border-color: var(--purple); color: var(--purple); }
+  .chapter.active { background: #eef1ff; border-color: var(--purple); color: var(--purple); }
+  .mode-hint { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; }
+  .know-box { margin-top: 12px; background: #f7fbf8; border: 1px solid #d8f0e2; border-radius: 14px; padding: 16px 18px; }
+  .know-box h3 { font-size: 15px; color: var(--green); margin-bottom: 10px; }
+  .know-box ul { list-style: none; }
+  .know-box li { position: relative; padding: 7px 0 7px 20px; font-size: 13px; line-height: 1.75; color: #4a5266; border-bottom: 1px dashed #e2eee6; }
+  .know-box li:last-child { border-bottom: 0; }
+  .know-box li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin-bottom: 14px; }
+  .hud .cell { background: rgba(255,255,255,.7); padding: 12px 6px; text-align: center; }
+  .hud .cell span { display: block; font-size: 11px; color: var(--muted); }
+  .hud .cell strong { display: block; font-size: 20px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .hud .cell.good strong { color: var(--green); }
+  .hud .cell.bad strong { color: var(--red); }
+  .hud .cell.streak strong { color: var(--orange); }
+
+  .quiz { padding: 26px 28px; }
+  .bar { height: 7px; border-radius: 6px; background: #edf0f8; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--green), var(--purple)); transition: width .3s; }
+  .qmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+  .qtag { background: #eaf8f0; color: var(--green); padding: 5px 11px; border-radius: 8px; font-weight: 700; }
+  .question { font-size: 19px; font-weight: 700; line-height: 1.7; margin-bottom: 20px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; transition: .15s; display: flex; gap: 10px; align-items: center; }
+  .opt:hover:not(:disabled) { border-color: var(--purple); background: #f7f8ff; transform: translateY(-1px); }
+  .opt .k { width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; background: #f0f2fa; color: var(--purple); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .opt.correct { border-color: var(--green); background: #eafaf3; }
+  .opt.correct .k { background: var(--green); color: #fff; }
+  .opt.wrong { border-color: var(--red); background: #fdf0ef; }
+  .opt.wrong .k { background: var(--red); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .fill-box { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fill-input { flex: 1; min-width: 200px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; outline: none; background: #fff; color: var(--ink); }
+  .fill-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(11,163,96,.12); }
+  .fill-input.correct { border-color: var(--green); background: #f0fbf6; }
+  .fill-input.wrong { border-color: var(--red); background: #fff5f4; }
+  .submit { padding: 12px 24px; border: 0; border-radius: 11px; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--green), #0ba360); }
+  .submit:disabled { opacity: .5; cursor: default; }
+  .explain { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #f7f8ff; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.8; color: #555b75; }
+  .explain.show { display: block; }
+  .explain b { color: var(--purple); }
+  .explain.bad { border-left-color: var(--red); background: #fff7f6; }
+  .explain.bad b { color: var(--red); }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .result-line { font-size: 13px; font-weight: 700; }
+  .result-line.ok { color: var(--green); }
+  .result-line.no { color: var(--red); }
+  .next { margin-left: auto; padding: 10px 22px; border: 0; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--green), #0ba360); display: none; }
+  .next.show { display: block; }
+  .side { margin-top: 14px; padding: 18px 20px; }
+  .side h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; }
+  .formula span { background: #f6f7fd; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #555b75; }
+  .formula span b { color: var(--green); }
+  .overlay { position: fixed; inset: 0; background: rgba(20,20,40,.45); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .result { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(20,20,60,.3); text-align: center; }
+  .result .icon { font-size: 40px; }
+  .result h2 { font-size: 23px; margin: 8px 0 6px; }
+  .result p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+  .rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .rgrid div { background: #f7f8fd; border-radius: 12px; padding: 12px 6px; }
+  .rgrid span { display: block; font-size: 11px; color: var(--muted); }
+  .rgrid strong { display: block; font-size: 20px; margin-top: 4px; }
+  .review { text-align: left; margin-bottom: 16px; }
+  .review h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .review .item { background: #fff7f6; border: 1px solid #f7dcd8; border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; font-size: 12px; line-height: 1.6; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button { flex: 1; padding: 12px; border: 0; border-radius: 11px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-main { color: #fff; background: linear-gradient(135deg, var(--green), #0ba360); }
+  .btn-sub { color: var(--ink); background: #f0f2fa; }
+  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } .hud { grid-template-columns: repeat(2, 1fr); } .quiz { padding: 20px; } .question { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>七年级生物上册 · <span class="g">知识闯关</span></h1>
+    <p>六个单元 · 72 道选择题 + 36 道填空题 · 知识点清单 · 错题本</p>
+  </header>
+
+  <div class="panel modes">
+    <h2>选择玩法</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="chapter">章节练习</button>
+      <button class="tab" data-mode="random">随机挑战</button>
+      <button class="tab" data-mode="fill">填空挑战</button>
+      <button class="tab tab-know" data-mode="know">知识点</button>
+      <button class="tab tab-wrong" data-mode="wrong">错题本 <span id="wrongCount">0</span></button>
+    </div>
+    <div class="mode-body show" id="body-chapter"><div class="chapters" id="chapters"></div></div>
+    <div class="mode-body" id="body-random"><div class="mode-hint">从全部 72 道选择题中随机抽 20 道，适合综合复习。</div></div>
+    <div class="mode-body" id="body-fill">
+      <div class="chapters" id="fillChapters"></div>
+      <div class="mode-hint">按章节练填空，也可选「全部章节」。自己打字作答，支持常见写法。</div>
+    </div>
+    <div class="mode-body" id="body-know">
+      <div class="chapters" id="knowChapters"></div>
+      <div class="know-box" id="knowBox"></div>
+    </div>
+    <div class="mode-body" id="body-wrong"><div class="mode-hint">选择题和填空题的错题都收在这里。答对 <b>3 次</b> 才移除，答错会重新计数。</div></div>
+  </div>
+
+  <div class="panel hud">
+    <div class="cell"><span>进度</span><strong id="hProgress">0 / 0</strong></div>
+    <div class="cell good"><span>答对</span><strong id="hRight">0</strong></div>
+    <div class="cell bad"><span>答错</span><strong id="hWrong">0</strong></div>
+    <div class="cell streak"><span>连对</span><strong id="hStreak">0</strong></div>
+  </div>
+
+  <div class="panel quiz" id="quiz">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qmeta"><span class="qtag" id="qTag">准备开始</span><span id="qNum">选择玩法后开始</span></div>
+    <div class="question" id="question">选择玩法，开始闯关吧。</div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain"></div>
+    <div class="footer-row">
+      <div class="result-line" id="resultLine"></div>
+      <button class="next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+
+  <div class="panel side">
+    <h3>高频考点速记</h3>
+    <div class="formula">
+      <span><b>生物特征</b> 营养/呼吸/排泄/反应/生长繁殖/遗传变异</span>
+      <span><b>生态因素</b> 非生物因素 + 生物因素</span>
+      <span><b>食物链</b> 生产者→消费者，箭头指向捕食者</span>
+      <span><b>显微镜</b> 放大倍数 = 目镜 × 物镜</span>
+      <span><b>植物细胞</b> 比动物细胞多细胞壁、液泡、叶绿体</span>
+      <span><b>结构层次</b> 动物有系统，植物没有</span>
+      <span><b>光合作用</b> 二氧化碳+水 → 有机物+氧气</span>
+      <span><b>呼吸作用</b> 有机物+氧气 → 二氧化碳+水+能量</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="result" id="resultCard"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const CHAPTERS = ['认识生物','生物与环境','细胞与显微镜','细胞的结构层次','绿色植物','光合与呼吸'];
+  const Q = [
+    // 第一章 认识生物
+    {c:1,q:'下列不属于生物基本特征的是？',o:['生活需要营养','能进行呼吸','能自由运动','能生长繁殖'],a:2,e:'生物不一定能自由运动，如植物不能自由运动，因此运动不是生物的基本特征。'},
+    {c:1,q:'生物排出体内废物的方式不包括？',o:['排汗','呼吸','排泄','开花'],a:3,e:'排汗、呼吸、排泄都是排出废物的方式，开花属于繁殖。'},
+    {c:1,q:'"种瓜得瓜，种豆得豆"体现生物的？',o:['遗传','变异','应激性','呼吸'],a:0,e:'亲子间的相似性叫遗传。'},
+    {c:1,q:'调查周边环境中的生物时，正确做法是？',o:['凭记忆记录','如实记录','只记录喜欢的','伤害生物'],a:1,e:'调查要如实记录，不能凭个人好恶，也不能伤害生物。'},
+    {c:1,q:'按形态结构特点，生物可分为？',o:['陆生和水生','植物、动物和其他生物','作物和家畜','有益和有害'],a:1,e:'按形态结构分为植物、动物和其他生物（细菌、真菌等）。'},
+    {c:1,q:'生物圈的范围包括？',o:['大气圈顶部、水圈、岩石圈','大气圈底部、水圈大部、岩石圈表面','整个地球','只包括陆地'],a:1,e:'生物圈包括大气圈的底部、水圈的大部和岩石圈的表面。'},
+    {c:1,q:'病毒与其他生物相比，特殊之处是？',o:['无细胞结构','不能繁殖','不需要营养','无遗传物质'],a:0,e:'病毒没有细胞结构，只能寄生在活细胞内。'},
+    {c:1,q:'下列生物中，属于生产者的是？',o:['蘑菇','兔子','草','细菌'],a:2,e:'绿色植物能进行光合作用制造有机物，是生产者。'},
+    {c:1,q:'含羞草受到触碰叶片合拢，说明生物能？',o:['生长','繁殖','对外界刺激作出反应','呼吸'],a:2,e:'生物能对外界刺激作出有规律的反应。'},
+    {c:1,q:'下列哪一项是生物？',o:['机器人','珊瑚礁','生石花','钟乳石'],a:2,e:'生石花是植物；机器人、珊瑚礁、钟乳石都不是生物。'},
+    {c:1,q:'"鲸属于哺乳动物而不是鱼"的主要依据是？',o:['生活在水中','用肺呼吸、胎生哺乳','会游泳','体型大'],a:1,e:'哺乳动物用肺呼吸、胎生哺乳，这是区别于鱼类的关键。'},
+    {c:1,q:'关于生物的生活需要营养，正确的是？',o:['植物不需要营养','动物自己制造有机物','绿色植物通过光合作用制造有机物','蘑菇进行光合作用'],a:2,e:'绿色植物能进行光合作用自己制造有机物。'},
+
+    // 第二章 生物与环境
+    {c:2,q:'环境中影响生物生活和分布的因素叫？',o:['生态因素','生态系统','生物因素','非生物因素'],a:0,e:'生态因素包括非生物因素和生物因素。'},
+    {c:2,q:'下列属于非生物因素的是？',o:['阳光','细菌','植物','动物'],a:0,e:'阳光、温度、水、空气等属于非生物因素。'},
+    {c:2,q:'骆驼刺根系非常发达，是对什么环境的适应？',o:['寒冷','干旱','高温多雨','黑暗'],a:1,e:'干旱环境中根系发达有利于吸收深层水分。'},
+    {c:2,q:'蚯蚓疏松土壤说明了？',o:['生物适应环境','生物影响环境','环境影响生物','生物依赖环境'],a:1,e:'蚯蚓的活动改变了土壤结构，体现生物影响环境。'},
+    {c:2,q:'生态系统中的生产者主要是？',o:['动物','植物','细菌','真菌'],a:1,e:'绿色植物是生态系统中的生产者。'},
+    {c:2,q:'下列食物链书写正确的是？',o:['阳光→草→兔','草←兔←狐','草→兔→狐','草→兔→细菌'],a:2,e:'食物链从生产者开始，箭头指向捕食者，不包括非生物部分和分解者。'},
+    {c:2,q:'食物链中的箭头指向？',o:['被捕食者','捕食者','生产者','分解者'],a:1,e:'箭头表示物质和能量流动方向，指向捕食者。'},
+    {c:2,q:'生态系统具有一定的？',o:['自动调节能力','无限恢复能力','没有调节能力','固定不变的结构'],a:0,e:'生态系统有一定自动调节能力，但这种能力是有限的。'},
+    {c:2,q:'下列生态系统中，最大的是？',o:['森林生态系统','海洋生态系统','生物圈','农田生态系统'],a:2,e:'生物圈是地球上最大的生态系统。'},
+    {c:2,q:'分解者主要包括？',o:['植物','动物','细菌和真菌','阳光'],a:2,e:'腐生细菌和真菌是生态系统中的分解者。'},
+    {c:2,q:'"螳螂捕蝉，黄雀在后"隐含的食物链起点是？',o:['蝉','螳螂','植物','黄雀'],a:2,e:'食物链必须从生产者（植物）开始。'},
+    {c:2,q:'湿地生态系统被称为？',o:['地球之肾','地球之肺','绿色水库','天然屏障'],a:0,e:'湿地生态系统有净化水质的作用，被称为"地球之肾"。'},
+
+    // 第三章 细胞与显微镜
+    {c:3,q:'显微镜的放大倍数等于？',o:['目镜+物镜','目镜×物镜','物镜-目镜','目镜'],a:1,e:'显微镜放大倍数 = 目镜倍数 × 物镜倍数。'},
+    {c:3,q:'对光时，应转动什么使低倍物镜对准通光孔？',o:['粗准焦螺旋','转换器','遮光器','反光镜'],a:1,e:'转换器上安装物镜，转动转换器可换用不同物镜。'},
+    {c:3,q:'观察玻片标本时，标本应正对？',o:['镜筒','通光孔中心','反光镜','镜臂'],a:1,e:'标本要正对通光孔中心，才能观察到物像。'},
+    {c:3,q:'转动粗准焦螺旋使镜筒下降时，眼睛要看？',o:['目镜','物镜','反光镜','载物台'],a:1,e:'眼看物镜，防止物镜压坏玻片标本。'},
+    {c:3,q:'显微镜下所成的像是？',o:['正立放大虚像','倒立放大虚像','倒立缩小实像','正立等大虚像'],a:1,e:'显微镜成倒立、放大的虚像，上下左右都颠倒。'},
+    {c:3,q:'放大倍数越大，视野中细胞数目？',o:['越多','越少','不变','无法确定'],a:1,e:'放大倍数越大，视野范围越小，细胞数目越少。'},
+    {c:3,q:'植物细胞特有的结构是？',o:['细胞膜','细胞质','细胞壁','细胞核'],a:2,e:'动物细胞没有细胞壁、液泡和叶绿体。'},
+    {c:3,q:'制作洋葱鳞片叶内表皮临时装片时，滴加的是？',o:['清水','生理盐水','酒精','碘液'],a:0,e:'植物细胞滴加清水，动物细胞滴加生理盐水。'},
+    {c:3,q:'制作人口腔上皮细胞临时装片时滴生理盐水的目的是？',o:['消毒','保持细胞正常形态','染色','杀死细胞'],a:1,e:'生理盐水可维持细胞正常形态，防止细胞吸水涨破或失水皱缩。'},
+    {c:3,q:'盖盖玻片时避免气泡的正确方法是？',o:['直接放下','一边先接触水滴再缓缓放下','用力压','多滴水'],a:1,e:'让盖玻片一边先接触水滴，再缓缓放下，可避免产生气泡。'},
+    {c:3,q:'细胞中的能量转换器是？',o:['细胞核和细胞膜','线粒体和叶绿体','细胞壁和液泡','细胞质和细胞核'],a:1,e:'叶绿体将光能转变成化学能，线粒体释放有机物中的能量。'},
+    {c:3,q:'细胞中的遗传信息库是？',o:['细胞膜','细胞质','细胞核','线粒体'],a:2,e:'细胞核是遗传信息库，是细胞生命活动的控制中心。'},
+
+    // 第四章 细胞的结构层次
+    {c:4,q:'细胞分裂时，首先一分为二的是？',o:['细胞膜','细胞质','细胞核','细胞壁'],a:2,e:'分裂时细胞核先一分为二，然后细胞质分成两份。'},
+    {c:4,q:'细胞分裂过程中染色体的变化是？',o:['不变化','先复制加倍再均分','随意分配','逐渐消失'],a:1,e:'染色体先复制加倍，再平均分配到两个新细胞中。'},
+    {c:4,q:'新细胞与原细胞所含的遗传物质？',o:['完全不同','相同','减半','加倍'],a:1,e:'染色体均分使新细胞与原细胞遗传物质相同。'},
+    {c:4,q:'细胞分化形成了？',o:['组织','器官','系统','个体'],a:0,e:'细胞分化形成形态相似、结构和功能相同的细胞群，即组织。'},
+    {c:4,q:'动物体中分布最广的组织是？',o:['上皮组织','肌肉组织','神经组织','结缔组织'],a:3,e:'结缔组织种类多、分布广，如血液、骨、肌腱等。'},
+    {c:4,q:'人体的结构层次是？',o:['细胞→组织→器官→人体','细胞→组织→器官→系统→人体','细胞→器官→组织→人体','组织→细胞→器官→系统→人体'],a:1,e:'动物体：细胞→组织→器官→系统→动物体。'},
+    {c:4,q:'植物体结构层次中没有？',o:['细胞','组织','器官','系统'],a:3,e:'植物体没有系统这一层次：细胞→组织→器官→植物体。'},
+    {c:4,q:'下列属于植物营养器官的是？',o:['花','果实','叶','种子'],a:2,e:'根、茎、叶是营养器官；花、果实、种子是生殖器官。'},
+    {c:4,q:'草履虫的运动结构是？',o:['鞭毛','纤毛','伪足','翅'],a:1,e:'草履虫靠体表纤毛的摆动在水中旋转前进。'},
+    {c:4,q:'草履虫进行气体交换的结构是？',o:['表膜','食物泡','伸缩泡','细胞核'],a:0,e:'草履虫通过表膜吸收氧、排出二氧化碳。'},
+    {c:4,q:'下列属于单细胞生物的是？',o:['草履虫','蘑菇','松树','蝗虫'],a:0,e:'草履虫、酵母菌、衣藻、变形虫都是单细胞生物。'},
+    {c:4,q:'组织的形成是细胞什么的结果？',o:['分裂','生长','分化','衰老'],a:2,e:'细胞分化产生不同的组织。'},
+
+    // 第五章 绿色植物
+    {c:5,q:'藻类植物的主要特征是？',o:['有根、茎、叶分化','无根、茎、叶分化','有花和果实','都生活在陆地'],a:1,e:'藻类植物结构简单，无根、茎、叶的分化。'},
+    {c:5,q:'可作为监测空气污染指示植物的是？',o:['海带','葫芦藓','肾蕨','松树'],a:1,e:'苔藓植物的叶只有一层细胞，对二氧化硫等有毒气体敏感。'},
+    {c:5,q:'蕨类植物靠什么繁殖？',o:['种子','孢子','果实','花'],a:1,e:'蕨类植物靠孢子繁殖，不产生种子。'},
+    {c:5,q:'裸子植物的种子？',o:['有果皮包被','裸露无果皮包被','没有胚','不能繁殖'],a:1,e:'裸子植物的种子裸露，没有果皮包被，如松、杉、银杏。'},
+    {c:5,q:'下列属于被子植物的是？',o:['松','杉','银杏','桃'],a:3,e:'桃的种子外有果皮包被，是被子植物。'},
+    {c:5,q:'种子的胚由哪几部分组成？',o:['种皮和胚乳','胚芽、胚轴、胚根、子叶','果皮和种子','根、茎、叶'],a:1,e:'胚由胚芽、胚轴、胚根和子叶组成，是新植物的幼体。'},
+    {c:5,q:'菜豆种子储存营养的结构是？',o:['胚乳','子叶','种皮','胚芽'],a:1,e:'菜豆是双子叶植物，营养储存在子叶中。'},
+    {c:5,q:'种子萌发的外界条件不包括？',o:['适宜的温度','一定的水分','充足的空气','阳光'],a:3,e:'种子萌发需要适宜温度、一定水分和充足空气，一般不需要光。'},
+    {c:5,q:'根尖吸收水分和无机盐的主要部位是？',o:['根冠','分生区','伸长区','成熟区'],a:3,e:'成熟区有大量根毛，是吸收水分和无机盐的主要部位。'},
+    {c:5,q:'植物需要量最多的无机盐是含？',o:['氮、磷、钾','钙、镁、铁','碳、氢、氧','锌、硼、锰'],a:0,e:'植物需要量最多的是含氮、含磷、含钾的无机盐。'},
+    {c:5,q:'花的主要结构是？',o:['花瓣和萼片','雄蕊和雌蕊','花托和花柄','子房和胚珠'],a:1,e:'雄蕊和雌蕊与果实和种子的形成有关，是花的主要结构。'},
+    {c:5,q:'受精后，子房发育成？',o:['种子','果实','胚','花'],a:1,e:'受精后子房发育成果实，胚珠发育成种子。'},
+
+    // 第六章 光合与呼吸
+    {c:6,q:'光合作用的场所是？',o:['线粒体','叶绿体','细胞核','液泡'],a:1,e:'光合作用在叶绿体中进行。'},
+    {c:6,q:'光合作用的原料是？',o:['有机物和氧气','二氧化碳和水','氧气和水','二氧化碳和有机物'],a:1,e:'光合作用以二氧化碳和水为原料。'},
+    {c:6,q:'光合作用的产物是？',o:['有机物和氧气','二氧化碳和水','氧气和水','有机物和二氧化碳'],a:0,e:'光合作用制造有机物并释放氧气。'},
+    {c:6,q:'"绿叶在光下制造有机物"实验中暗处理的目的是？',o:['让叶片变黄','消耗掉叶片内原有淀粉','增加光照','杀死细胞'],a:1,e:'暗处理让植物把原有淀粉运走耗尽，排除干扰。'},
+    {c:6,q:'实验中用酒精隔水加热的目的是？',o:['消毒','脱去叶绿素','增加淀粉','使叶片变蓝'],a:1,e:'酒精能溶解叶绿素，使叶片脱色，便于观察颜色变化。'},
+    {c:6,q:'滴加碘液后，叶片见光部分变成？',o:['蓝色','棕色','红色','黄色'],a:0,e:'淀粉遇碘变蓝，说明见光部分产生了淀粉。'},
+    {c:6,q:'呼吸作用的主要场所是？',o:['叶绿体','线粒体','细胞核','细胞膜'],a:1,e:'线粒体是呼吸作用的主要场所。'},
+    {c:6,q:'呼吸作用的实质是？',o:['合成有机物、释放能量','分解有机物、释放能量','合成有机物、储存能量','分解有机物、储存能量'],a:1,e:'呼吸作用分解有机物，释放其中储存的能量。'},
+    {c:6,q:'蒸腾作用的主要器官是？',o:['根','茎','叶','花'],a:2,e:'叶是蒸腾作用的主要器官。'},
+    {c:6,q:'气孔的开闭由什么控制？',o:['表皮细胞','保卫细胞','叶肉细胞','筛管'],a:1,e:'保卫细胞吸水膨胀或失水收缩，控制气孔开闭。'},
+    {c:6,q:'蒸腾作用的意义不包括？',o:['促进根吸水','促进水和无机盐运输','降低叶片温度','制造有机物'],a:3,e:'制造有机物是光合作用的功能，不是蒸腾作用。'},
+    {c:6,q:'绿色植物有助于维持生物圈的？',o:['碳—氧平衡','氮平衡','水盐平衡','温度恒定'],a:0,e:'光合作用吸收二氧化碳、释放氧气，维持碳—氧平衡。'}
+  ];
+
+  const FILL = [
+    {c:1,q:'除____外，生物都由细胞构成。',a:'病毒',alt:[],e:'病毒没有细胞结构，只能寄生生活。'},
+    {c:1,q:'生物能对外界刺激作出反应，这叫____。',a:'应激性',alt:['反应'],e:'应激性是生物的基本特征之一。'},
+    {c:1,q:'科学探究常用的方法之一是____。',a:'调查',alt:[],e:'调查是科学探究常用方法，要如实记录。'},
+    {c:1,q:'生物圈包括大气圈的底部、水圈的大部和____的表面。',a:'岩石圈',alt:[],e:'岩石圈表面是陆生生物的"立足点"。'},
+    {c:1,q:'"种瓜得瓜"体现生物的____现象。',a:'遗传',alt:[],e:'亲子间的相似性叫遗传。'},
+    {c:1,q:'生物的生活需要____。',a:'营养',alt:[],e:'生物的生活需要营养，绿色植物能自己制造有机物。'},
+
+    {c:2,q:'环境中影响生物生活和分布的因素叫____。',a:'生态因素',alt:[],e:'生态因素包括非生物因素和生物因素。'},
+    {c:2,q:'生物与环境组成____。',a:'生态系统',alt:[],e:'一定区域内生物与环境构成统一整体，叫生态系统。'},
+    {c:2,q:'生态系统中的生产者主要是____。',a:'植物',alt:['绿色植物'],e:'绿色植物制造有机物，是生产者。'},
+    {c:2,q:'食物链中的箭头指向____。',a:'捕食者',alt:[],e:'箭头表示物质和能量流动方向，指向捕食者。'},
+    {c:2,q:'生物圈是地球上____的生态系统。',a:'最大',alt:[],e:'生物圈包含地球上所有生物及其生活环境。'},
+    {c:2,q:'湿地生态系统被称为"地球之____"。',a:'肾',alt:[],e:'湿地能净化水质，被称为"地球之肾"。'},
+
+    {c:3,q:'显微镜放大倍数 = 目镜倍数 ____ 物镜倍数。',a:'乘',alt:['×','乘以'],e:'显微镜放大倍数是目镜与物镜倍数的乘积。'},
+    {c:3,q:'显微镜下成的是____、放大的虚像。',a:'倒立',alt:[],e:'显微镜成倒立放大的虚像，上下左右都颠倒。'},
+    {c:3,q:'植物细胞中起保护和支持作用的结构是____。',a:'细胞壁',alt:[],e:'细胞壁是植物细胞特有的结构，有保护和支持作用。'},
+    {c:3,q:'制作人口腔上皮细胞临时装片时滴加____。',a:'生理盐水',alt:[],e:'生理盐水可维持动物细胞正常形态。'},
+    {c:3,q:'细胞生命活动的控制中心是____。',a:'细胞核',alt:[],e:'细胞核是遗传信息库，控制细胞生命活动。'},
+    {c:3,q:'下降镜筒时，眼睛要从侧面注视____。',a:'物镜',alt:[],e:'防止物镜压坏玻片标本。'},
+
+    {c:4,q:'细胞分裂时，____先一分为二。',a:'细胞核',alt:[],e:'分裂时细胞核先分裂，随后细胞质分裂。'},
+    {c:4,q:'细胞分化形成____。',a:'组织',alt:[],e:'形态相似、结构和功能相同的细胞群叫组织。'},
+    {c:4,q:'动物体结构层次：细胞→组织→器官→____→动物体。',a:'系统',alt:[],e:'动物体有系统这一层次。'},
+    {c:4,q:'植物体结构层次中没有____。',a:'系统',alt:[],e:'植物体：细胞→组织→器官→植物体。'},
+    {c:4,q:'草履虫靠____运动。',a:'纤毛',alt:[],e:'草履虫靠纤毛摆动旋转前进。'},
+    {c:4,q:'草履虫靠____进行气体交换。',a:'表膜',alt:[],e:'氧和二氧化碳通过表膜进出。'},
+
+    {c:5,q:'藻类植物没有____、茎、叶的分化。',a:'根',alt:[],e:'藻类植物结构简单，无根茎叶分化。'},
+    {c:5,q:'苔藓植物可作为监测____污染的指示植物。',a:'空气',alt:[],e:'苔藓叶只有一层细胞，对有毒气体敏感。'},
+    {c:5,q:'蕨类植物靠____繁殖。',a:'孢子',alt:[],e:'蕨类植物用孢子繁殖，不产生种子。'},
+    {c:5,q:'种子植物包括裸子植物和____植物。',a:'被子',alt:[],e:'被子植物的种子外有果皮包被。'},
+    {c:5,q:'种子萌发需要适宜的温度、一定的水分和充足的____。',a:'空气',alt:[],e:'种子萌发需要充足空气进行呼吸作用。'},
+    {c:5,q:'花的主要结构是雄蕊和____。',a:'雌蕊',alt:[],e:'雄蕊和雌蕊与果实、种子的形成有关。'},
+
+    {c:6,q:'光合作用的场所是____。',a:'叶绿体',alt:[],e:'叶绿体是光合作用的场所。'},
+    {c:6,q:'光合作用的原料是二氧化碳和____。',a:'水',alt:[],e:'二氧化碳和水是光合作用的原料。'},
+    {c:6,q:'光合作用释放的气体是____。',a:'氧气',alt:[],e:'光合作用释放氧气，维持碳—氧平衡。'},
+    {c:6,q:'呼吸作用的主要场所是____。',a:'线粒体',alt:[],e:'线粒体是呼吸作用的主要场所。'},
+    {c:6,q:'植物蒸腾失水的"门户"是____。',a:'气孔',alt:[],e:'气孔由保卫细胞控制，是蒸腾失水和气体交换的门户。'},
+    {c:6,q:'绿色植物有助于维持生物圈的____平衡。',a:'碳—氧',alt:['碳氧','碳-氧'],e:'光合作用吸收二氧化碳释放氧气，维持碳—氧平衡。'}
+  ];
+
+  const KNOW = [
+    ['生物的生活需要营养','生物能进行呼吸','生物能排出体内产生的废物','生物能对外界刺激作出反应','生物能生长和繁殖','生物都有遗传和变异的特性','除病毒外，生物都由细胞构成','调查是科学探究常用方法，要如实记录'],
+    ['生态因素 = 非生物因素（光、温、水、空气、土壤等）+ 生物因素','生物适应环境：骆驼刺根系发达、海豹皮下脂肪厚','生物影响环境：蚯蚓松土、植物防风固沙','生态系统 = 生物部分（生产者、消费者、分解者）+ 非生物部分','食物链从生产者开始，箭头指向捕食者；不包括分解者和非生物部分','生态系统有一定自动调节能力，但有限度','生物圈是最大的生态系统；湿地被称为"地球之肾"'],
+    ['显微镜：取镜安放→对光→观察→清洁收镜','对光：低倍物镜对准通光孔，左眼注视目镜，看到白亮视野','下降镜筒时眼看物镜，防止压坏玻片','显微镜成倒立放大的虚像；放大倍数=目镜×物镜','放大倍数越大：细胞越大、数目越少、视野越暗','植物细胞特有：细胞壁、液泡、叶绿体（绿色部分）','制作装片：擦→滴→取→展→盖→染→吸；植物滴清水，动物滴生理盐水','细胞核是控制中心，叶绿体/线粒体是能量转换器'],
+    ['细胞分裂：细胞核先分裂→细胞质分裂→形成新细胞膜（植物还形成细胞壁）','染色体先复制加倍再均分，新细胞与原细胞遗传物质相同','细胞生长使体积增大；细胞分化形成组织','动物四大组织：上皮、肌肉、神经、结缔','动物层次：细胞→组织→器官→系统→动物体','植物层次：细胞→组织→器官→植物体（无系统）','营养器官：根、茎、叶；生殖器官：花、果实、种子','单细胞生物：草履虫靠纤毛运动、表膜呼吸、食物泡消化'],
+    ['藻类：无根茎叶分化，如海带、紫菜','苔藓：有茎叶无输导组织，假根，监测空气污染的指示植物','蕨类：有根茎叶和输导组织，靠孢子繁殖','裸子植物种子裸露；被子植物种子有果皮包被','种子结构：种皮 + 胚（胚芽、胚轴、胚根、子叶）','菜豆营养在子叶，玉米营养在胚乳','萌发条件：适宜温度、一定水分、充足空气','根尖成熟区（根毛区）吸收水和无机盐；需要最多的是含氮磷钾的无机盐','花的主要结构是雄蕊和雌蕊；子房→果实，胚珠→种子'],
+    ['光合作用：叶绿体利用光能，把二氧化碳和水变成有机物并释放氧气','实验：暗处理→遮光→光照→酒精脱色→滴碘液；见光部分变蓝','呼吸作用：线粒体分解有机物，消耗氧气，释放二氧化碳和能量','蒸腾作用：水分以气体形式散失，主要通过叶片气孔','气孔由保卫细胞控制，是蒸腾失水和气体交换的门户','蒸腾意义：促进吸水、促进水和无机盐运输、降低叶温','绿色植物维持生物圈碳—氧平衡']
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'grade7BioWrong_v1';
+  const COUNT_KEY = 'grade7BioWrongCounts_v1';
+  const NEED_RIGHT = 3, FILL_BASE = 1000;
+  let mode = 'chapter', chapter = 1, fillChapter = 1, knowChapter = 1;
+  let queue = [], idx = 0, right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
+  let wrongSet = new Set(), wrongCounts = {};
+
+  function loadWrong() {
+    try { wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { wrongSet = new Set(); }
+    try {
+      const raw = JSON.parse(localStorage.getItem(COUNT_KEY) || '{}');
+      wrongCounts = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (e) { wrongCounts = {}; }
+  }
+  function saveWrong() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet]));
+      localStorage.setItem(COUNT_KEY, JSON.stringify(wrongCounts));
+    } catch (e) {}
+  }
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function isFill(id) { return id >= FILL_BASE; }
+  function getQ(id) { return isFill(id) ? FILL[id - FILL_BASE] : Q[id]; }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/[\s\u3000，,。．\.、；;：:（）()\[\]【】"'“”‘’_\-—]/g, '');
+  }
+  function checkFill(val, q) {
+    const v = norm(val);
+    if (!v) return false;
+    return v === norm(q.a) || (q.alt || []).some(x => norm(x) === v);
+  }
+
+  function buildChapterButtons(el, opts, current, onPick) {
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'chapter' + (opt.c === current ? ' active' : '');
+      b.textContent = opt.c === 0 ? '全部章节' : (opt.c + '. ' + opt.name);
+      b.addEventListener('click', () => {
+        el.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(opt.c);
+      });
+      el.appendChild(b);
+    });
+  }
+  const named = CHAPTERS.map((name, i) => ({ c: i + 1, name: name }));
+  buildChapterButtons($('chapters'), named, 1, c => { if (mode === 'chapter') { chapter = c; startGame(); } });
+  buildChapterButtons($('fillChapters'), [{ c: 0, name: '全部章节' }].concat(named), 1, c => { if (mode === 'fill') { fillChapter = c; startGame(); } });
+  buildChapterButtons($('knowChapters'), named, 1, c => { if (mode === 'know') { knowChapter = c; renderKnowledge(); } });
+
+  function renderKnowledge() {
+    $('knowBox').innerHTML = '<h3>' + CHAPTERS[knowChapter - 1] + ' · 知识点清单</h3><ul>' +
+      KNOW[knowChapter - 1].map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  }
+  function updateWrongCount() { $('wrongCount').textContent = wrongSet.size; }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      document.querySelectorAll('.mode-body').forEach(x => x.classList.remove('show'));
+      $('body-' + mode).classList.add('show');
+      if (mode === 'know') {
+        renderKnowledge();
+        $('question').textContent = '知识点已列在上方，看完后切到其他玩法练习。';
+        $('options').innerHTML = ''; $('explain').className = 'explain';
+        $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+        return;
+      }
+      startGame();
+    });
+  });
+
+  function startGame() {
+    $('overlay').classList.add('hidden');
+    if (mode === 'chapter') {
+      queue = shuffle(Q.map((q, i) => i).filter(i => Q[i].c === chapter));
+    } else if (mode === 'random') {
+      queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
+    } else if (mode === 'fill') {
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i).filter(id => fillChapter === 0 || FILL[id - FILL_BASE].c === fillChapter));
+    } else {
+      queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
+      if (!queue.length) {
+        $('question').textContent = '错题本是空的，先去做几道题吧。';
+        $('options').innerHTML = ''; $('qTag').textContent = '错题本';
+        $('qNum').textContent = '0 题'; $('explain').className = 'explain';
+        $('nextBtn').className = 'next'; $('resultLine').textContent = '';
+        $('bar').style.width = '0%'; updateHUD(); return;
+      }
+    }
+    idx = 0; right = 0; wrong = 0; streak = 0; answered = false; mistakes = [];
+    updateHUD(); render();
+  }
+
+  function updateHUD() {
+    $('hProgress').textContent = Math.min(idx + (answered ? 1 : 0), queue.length) + ' / ' + queue.length;
+    $('hRight').textContent = right; $('hWrong').textContent = wrong; $('hStreak').textContent = streak;
+    $('bar').style.width = queue.length ? (Math.min(idx + (answered ? 1 : 0), queue.length) / queue.length * 100) + '%' : '0%';
+  }
+
+  function render() {
+    if (idx >= queue.length) { finish(); return; }
+    const i = queue[idx], q = getQ(i);
+    answered = false;
+    const left = NEED_RIGHT - (wrongCounts[i] || 0);
+    $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
+    $('qNum').textContent = '第 ' + (idx + 1) + ' / ' + queue.length + ' 题';
+    $('question').textContent = q.q;
+    $('explain').className = 'explain'; $('explain').innerHTML = '';
+    $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+    const box = $('options'); box.innerHTML = '';
+    if (isFill(i)) {
+      box.className = 'fill-box';
+      const inp = document.createElement('input');
+      inp.className = 'fill-input'; inp.id = 'fillInput'; inp.type = 'text';
+      inp.placeholder = '输入答案后按回车'; inp.autocomplete = 'off';
+      const btn = document.createElement('button');
+      btn.className = 'submit'; btn.id = 'submitBtn'; btn.textContent = '提交答案';
+      btn.addEventListener('click', submitFill);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitFill(); } });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      box.className = 'options';
+      q.o.forEach((text, k) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
+        b.addEventListener('click', () => answer(k));
+        box.appendChild(b);
+      });
+    }
+    updateHUD();
+  }
+
+  function submitFill() {
+    if (answered) return;
+    const inp = $('fillInput'); if (!inp) return;
+    const q = getQ(queue[idx]);
+    resolveAnswer(checkFill(inp.value, q), q.a, inp);
+  }
+  function answer(k) {
+    if (answered) return;
+    const i = queue[idx], q = getQ(i), ok = k === q.a;
+    document.querySelectorAll('.opt').forEach((b, n) => {
+      b.disabled = true;
+      if (n === q.a) b.classList.add('correct');
+      if (n === k && !ok) b.classList.add('wrong');
+    });
+    resolveAnswer(ok, q.o[q.a]);
+  }
+  function resolveAnswer(ok, correctText, inputEl) {
+    if (answered) return;
+    answered = true;
+    const i = queue[idx], q = getQ(i);
+    if (inputEl) {
+      inputEl.disabled = true; inputEl.classList.add(ok ? 'correct' : 'wrong');
+      const btn = $('submitBtn'); if (btn) btn.disabled = true;
+    }
+    if (ok) {
+      right++; streak++;
+      $('resultLine').className = 'result-line ok';
+      if (wrongSet.has(i)) {
+        const n = (wrongCounts[i] || 0) + 1;
+        if (n >= NEED_RIGHT) {
+          wrongSet.delete(i); delete wrongCounts[i];
+          $('resultLine').textContent = '✓ 答对了！这道错题已掌握，移出错题本。';
+        } else {
+          wrongCounts[i] = n;
+          $('resultLine').textContent = '✓ 答对了！还需答对 ' + (NEED_RIGHT - n) + ' 次才移出错题本。';
+        }
+        saveWrong(); updateWrongCount();
+      } else { $('resultLine').textContent = '✓ 答对了！'; }
+    } else {
+      wrong++; streak = 0;
+      wrongSet.add(i); wrongCounts[i] = 0; saveWrong(); updateWrongCount(); mistakes.push(i);
+      $('resultLine').className = 'result-line no';
+      $('resultLine').textContent = '✗ 正确答案：' + correctText + '（错题计数已重置）';
+    }
+    const ex = $('explain');
+    ex.className = 'explain show' + (ok ? '' : ' bad');
+    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e + (isFill(i) ? '<br>正确答案：<b>' + correctText + '</b>' : '');
+    $('nextBtn').className = 'next show';
+    $('nextBtn').textContent = idx === queue.length - 1 ? '查看结果 →' : '下一题 →';
+    updateHUD();
+  }
+
+  $('nextBtn').addEventListener('click', () => { idx++; answered = false; render(); });
+
+  function finish() {
+    const total = queue.length;
+    const rate = total ? Math.round(right / total * 100) : 0;
+    const emoji = rate >= 90 ? '🏆' : rate >= 70 ? '🎉' : '💪';
+    let review = '';
+    if (mistakes.length) {
+      review = '<div class="review"><h3>本次错题回顾</h3>' + mistakes.map(i => {
+        const q = getQ(i), ans = isFill(i) ? q.a : q.o[q.a];
+        const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
+        return '<div class="item"><b>' + q.q + '</b><br>正确答案：' + ans + '　' + q.e + tip + '</div>';
+      }).join('') + '</div>';
+    }
+    const label = mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' :
+      mode === 'fill' ? '填空挑战 · ' + (fillChapter === 0 ? '全部章节' : CHAPTERS[fillChapter - 1]) : '错题重练';
+    $('resultCard').innerHTML =
+      '<div class="icon">' + emoji + '</div>' +
+      '<h2>' + (rate >= 90 ? '太棒了！' : rate >= 70 ? '不错，继续练！' : '再练几遍就熟了') + '</h2>' +
+      '<p>' + label + ' 完成</p>' +
+      '<div class="rgrid"><div><span>正确率</span><strong>' + rate + '%</strong></div>' +
+      '<div><span>答对 / 总数</span><strong>' + right + ' / ' + total + '</strong></div>' +
+      '<div><span>错题本</span><strong>' + wrongSet.size + '</strong></div></div>' + review +
+      '<div class="btn-row"><button class="btn-sub" id="backBtn">换个玩法</button><button class="btn-main" id="againBtn">再来一局</button></div>';
+    $('overlay').classList.remove('hidden');
+    $('againBtn').addEventListener('click', startGame);
+    $('backBtn').addEventListener('click', () => { $('overlay').classList.add('hidden'); });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!$('overlay').classList.contains('hidden')) return;
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { $('nextBtn').click(); return; }
+    if (answered || !queue.length || idx >= queue.length || isFill(queue[idx])) return;
+    const k = 'ABCD'.indexOf(e.key.toUpperCase());
+    if (k >= 0 && k < 4) answer(k);
+  });
+
+  loadWrong(); updateWrongCount(); renderKnowledge(); startGame();
+})();
+</script>
+</body>
+</html>
