@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>七年级历史上册 · 知识闯关</title>
+<style>
+  :root {
+    --purple: #667eea; --pink: #e84393; --orange: #d35400; --green: #0ba360; --red: #e74c3c;
+    --ink: #2d2d44; --muted: #7a7f95; --line: #e5e8f5; --card: rgba(255,255,255,.94);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #fdf6ef 0%, #f3f0ff 50%, #fff9e8 100%);
+    color: var(--ink); min-height: 100vh; padding: 26px 16px 50px; -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 27px; letter-spacing: 1px; }
+  header h1 .g { background: linear-gradient(90deg, var(--orange), var(--purple), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 32px rgba(102,126,234,.12); }
+
+  .modes { padding: 18px 20px; margin-bottom: 14px; }
+  .modes h2 { font-size: 14px; margin-bottom: 12px; color: var(--muted); letter-spacing: .5px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 9px 17px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s; }
+  .tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,.16); }
+  .tab.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--purple), #764ba2); }
+  .tab.tab-wrong.active { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .tab.tab-know.active { background: linear-gradient(135deg, var(--orange), #e67e22); }
+  .mode-body { display: none; }
+  .mode-body.show { display: block; }
+  .chapters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chapter { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: #fafbff; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .16s; }
+  .chapter:hover { border-color: var(--purple); color: var(--purple); }
+  .chapter.active { background: #eef1ff; border-color: var(--purple); color: var(--purple); }
+  .mode-hint { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; }
+  .know-box { margin-top: 12px; background: #fff9f3; border: 1px solid #f3dcc4; border-radius: 14px; padding: 16px 18px; }
+  .know-box h3 { font-size: 15px; color: var(--orange); margin-bottom: 10px; }
+  .know-box ul { list-style: none; }
+  .know-box li { position: relative; padding: 7px 0 7px 20px; font-size: 13px; line-height: 1.75; color: #4a5266; border-bottom: 1px dashed #f0e1d2; }
+  .know-box li:last-child { border-bottom: 0; }
+  .know-box li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin-bottom: 14px; }
+  .hud .cell { background: rgba(255,255,255,.7); padding: 12px 6px; text-align: center; }
+  .hud .cell span { display: block; font-size: 11px; color: var(--muted); }
+  .hud .cell strong { display: block; font-size: 20px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .hud .cell.good strong { color: var(--green); }
+  .hud .cell.bad strong { color: var(--red); }
+  .hud .cell.streak strong { color: var(--orange); }
+
+  .quiz { padding: 26px 28px; }
+  .bar { height: 7px; border-radius: 6px; background: #edf0f8; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--orange), var(--purple)); transition: width .3s; }
+  .qmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+  .qtag { background: #fbeee4; color: var(--orange); padding: 5px 11px; border-radius: 8px; font-weight: 700; }
+  .question { font-size: 19px; font-weight: 700; line-height: 1.7; margin-bottom: 20px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; transition: .15s; display: flex; gap: 10px; align-items: center; }
+  .opt:hover:not(:disabled) { border-color: var(--purple); background: #f7f8ff; transform: translateY(-1px); }
+  .opt .k { width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; background: #f0f2fa; color: var(--purple); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .opt.correct { border-color: var(--green); background: #eafaf3; }
+  .opt.correct .k { background: var(--green); color: #fff; }
+  .opt.wrong { border-color: var(--red); background: #fdf0ef; }
+  .opt.wrong .k { background: var(--red); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .fill-box { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fill-input { flex: 1; min-width: 200px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; outline: none; background: #fff; color: var(--ink); }
+  .fill-input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(211,84,0,.12); }
+  .fill-input.correct { border-color: var(--green); background: #f0fbf6; }
+  .fill-input.wrong { border-color: var(--red); background: #fff5f4; }
+  .submit { padding: 12px 24px; border: 0; border-radius: 11px; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--orange), #e67e22); }
+  .submit:disabled { opacity: .5; cursor: default; }
+  .explain { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #f7f8ff; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.8; color: #555b75; }
+  .explain.show { display: block; }
+  .explain b { color: var(--purple); }
+  .explain.bad { border-left-color: var(--red); background: #fff7f6; }
+  .explain.bad b { color: var(--red); }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .result-line { font-size: 13px; font-weight: 700; }
+  .result-line.ok { color: var(--green); }
+  .result-line.no { color: var(--red); }
+  .next { margin-left: auto; padding: 10px 22px; border: 0; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--orange), #e67e22); display: none; }
+  .next.show { display: block; }
+  .side { margin-top: 14px; padding: 18px 20px; }
+  .side h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; }
+  .formula span { background: #f6f7fd; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #555b75; }
+  .formula span b { color: var(--orange); }
+  .overlay { position: fixed; inset: 0; background: rgba(20,20,40,.45); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .result { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(20,20,60,.3); text-align: center; }
+  .result .icon { font-size: 40px; }
+  .result h2 { font-size: 23px; margin: 8px 0 6px; }
+  .result p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+  .rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .rgrid div { background: #f7f8fd; border-radius: 12px; padding: 12px 6px; }
+  .rgrid span { display: block; font-size: 11px; color: var(--muted); }
+  .rgrid strong { display: block; font-size: 20px; margin-top: 4px; }
+  .review { text-align: left; margin-bottom: 16px; }
+  .review h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .review .item { background: #fff7f6; border: 1px solid #f7dcd8; border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; font-size: 12px; line-height: 1.6; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button { flex: 1; padding: 12px; border: 0; border-radius: 11px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-main { color: #fff; background: linear-gradient(135deg, var(--orange), #e67e22); }
+  .btn-sub { color: var(--ink); background: #f0f2fa; }
+  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } .hud { grid-template-columns: repeat(2, 1fr); } .quiz { padding: 20px; } .question { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>七年级历史上册 · <span class="g">知识闯关</span></h1>
+    <p>六个单元 · 72 道选择题 + 36 道填空题 · 知识点清单 · 错题本</p>
+  </header>
+
+  <div class="panel modes">
+    <h2>选择玩法</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="chapter">章节练习</button>
+      <button class="tab" data-mode="random">随机挑战</button>
+      <button class="tab" data-mode="fill">填空挑战</button>
+      <button class="tab tab-know" data-mode="know">知识点</button>
+      <button class="tab tab-wrong" data-mode="wrong">错题本 <span id="wrongCount">0</span></button>
+    </div>
+    <div class="mode-body show" id="body-chapter"><div class="chapters" id="chapters"></div></div>
+    <div class="mode-body" id="body-random"><div class="mode-hint">从全部 72 道选择题中随机抽 20 道，适合综合复习。</div></div>
+    <div class="mode-body" id="body-fill">
+      <div class="chapters" id="fillChapters"></div>
+      <div class="mode-hint">按章节练填空，也可选「全部章节」。自己打字作答，支持常见写法。</div>
+    </div>
+    <div class="mode-body" id="body-know">
+      <div class="chapters" id="knowChapters"></div>
+      <div class="know-box" id="knowBox"></div>
+    </div>
+    <div class="mode-body" id="body-wrong"><div class="mode-hint">选择题和填空题的错题都收在这里。答对 <b>3 次</b> 才移除，答错会重新计数。</div></div>
+  </div>
+
+  <div class="panel hud">
+    <div class="cell"><span>进度</span><strong id="hProgress">0 / 0</strong></div>
+    <div class="cell good"><span>答对</span><strong id="hRight">0</strong></div>
+    <div class="cell bad"><span>答错</span><strong id="hWrong">0</strong></div>
+    <div class="cell streak"><span>连对</span><strong id="hStreak">0</strong></div>
+  </div>
+
+  <div class="panel quiz" id="quiz">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qmeta"><span class="qtag" id="qTag">准备开始</span><span id="qNum">选择玩法后开始</span></div>
+    <div class="question" id="question">选择玩法，开始闯关吧。</div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain"></div>
+    <div class="footer-row">
+      <div class="result-line" id="resultLine"></div>
+      <button class="next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+
+  <div class="panel side">
+    <h3>高频考点速记</h3>
+    <div class="formula">
+      <span><b>最早古人类</b> 元谋人（约170万年）</span>
+      <span><b>第一个王朝</b> 夏朝（约前2070年）</span>
+      <span><b>文字可考</b> 从商朝甲骨文开始</span>
+      <span><b>第一个霸主</b> 齐桓公</span>
+      <span><b>秦统一</b> 前221年，嬴政</span>
+      <span><b>第一次农民起义</b> 陈胜吴广起义</span>
+      <span><b>三国鼎立基础</b> 赤壁之战</span>
+      <span><b>医圣</b> 张仲景；《史记》司马迁</span>
+      <span><b>书圣</b> 王羲之</span>
+      <span><b>圆周率</b> 祖冲之（小数点后第七位）</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="result" id="resultCard"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const CHAPTERS = ['史前与农耕文明','夏商周早期国家','春秋战国与百家','秦与西汉','东汉与三国两晋','科技文化与交融'];
+  const Q = [
+    // 第一单元 史前与农耕文明
+    {c:1,q:'我国境内目前已确认的最早古人类是？',o:['元谋人','北京人','山顶洞人','半坡人'],a:0,e:'元谋人距今约170万年，是我国境内目前已确认的最早古人类。'},
+    {c:1,q:'元谋人距今约？',o:['170万年','70万年','20万年','3万年'],a:0,e:'元谋人距今约170万年。'},
+    {c:1,q:'北京人遗址位于？',o:['云南元谋','北京周口店','浙江余姚','陕西西安'],a:1,e:'北京人遗址位于北京西南周口店龙骨山。'},
+    {c:1,q:'北京人使用的工具是？',o:['打制石器','磨制石器','铁器','青铜器'],a:0,e:'北京人使用打制石器，处于旧石器时代。'},
+    {c:1,q:'北京人已经学会？',o:['人工取火','使用火并长时间保存火种','种植水稻','制作彩陶'],a:1,e:'北京人会使用天然火，并能保存火种。'},
+    {c:1,q:'山顶洞人比北京人进步的表现是？',o:['使用打制石器','掌握磨光和钻孔技术、会人工取火','过群居生活','使用天然火'],a:1,e:'山顶洞人掌握磨光和钻孔技术，会人工取火，有爱美意识。'},
+    {c:1,q:'河姆渡人种植的农作物是？',o:['粟','水稻','小麦','玉米'],a:1,e:'河姆渡人种植水稻，是长江流域农耕文明的代表。'},
+    {c:1,q:'半坡人居住的房屋是？',o:['干栏式房屋','半地穴式圆形房屋','四合院','竹楼'],a:1,e:'半坡人住半地穴式圆形房屋；河姆渡人住干栏式房屋。'},
+    {c:1,q:'河姆渡人生活在？',o:['长江流域','黄河流域','珠江流域','黑龙江流域'],a:0,e:'河姆渡遗址在浙江余姚，属于长江流域。'},
+    {c:1,q:'半坡人制作的陶器是？',o:['白陶','彩陶','黑陶','青瓷'],a:1,e:'半坡人会制作彩陶，代表器物有人面鱼纹彩陶盆。'},
+    {c:1,q:'被尊崇为中华民族人文初祖的是？',o:['尧和舜','炎帝和黄帝','大禹和启','蚩尤'],a:1,e:'炎帝和黄帝被后人尊崇为中华民族的人文初祖。'},
+    {c:1,q:'原始社会后期部落联盟首领更替的办法是？',o:['世袭制','禅让制','分封制','郡县制'],a:1,e:'禅让制是通过民主推举产生部落联盟首领的制度。'},
+
+    // 第二单元 夏商周早期国家
+    {c:2,q:'我国历史上第一个王朝是？',o:['夏朝','商朝','西周','秦朝'],a:0,e:'约公元前2070年禹建立夏朝，是我国历史上第一个王朝。'},
+    {c:2,q:'夏朝的建立者是？',o:['禹','启','汤','周武王'],a:0,e:'禹建立夏朝；他的儿子启继位后，世袭制代替禅让制。'},
+    {c:2,q:'世袭制代替禅让制开始于？',o:['禹','启','汤','纣'],a:1,e:'启继承父位，"公天下"变成"家天下"，世袭制开始。'},
+    {c:2,q:'商朝的建立者是？',o:['禹','汤','周武王','盘庚'],a:1,e:'约公元前1600年，汤灭夏建立商朝。'},
+    {c:2,q:'西周建立的时间是？',o:['公元前2070年','公元前1600年','公元前1046年','公元前770年'],a:2,e:'公元前1046年，周武王在牧野之战中灭商，建立西周。'},
+    {c:2,q:'西周实行的政治制度是？',o:['禅让制','分封制','郡县制','科举制'],a:1,e:'西周实行分封制，把土地和人民分封给宗亲、功臣等。'},
+    {c:2,q:'西周分封的对象不包括？',o:['宗亲','功臣','先代贵族','奴隶'],a:3,e:'分封对象是宗亲、功臣和先代贵族，不包括奴隶。'},
+    {c:2,q:'迄今世界上出土最重的青铜器是？',o:['四羊方尊','司母戊鼎','利簋','青铜神树'],a:1,e:'司母戊鼎是迄今世界上出土最重的青铜器。'},
+    {c:2,q:'甲骨文刻写在？',o:['竹简','龟甲和兽骨','丝帛','青铜器'],a:1,e:'商朝人把文字刻在龟甲和兽骨上，称为甲骨文。'},
+    {c:2,q:'我国有文字可考的历史从哪个朝代开始？',o:['夏朝','商朝','西周','春秋'],a:1,e:'甲骨文是我国已发现年代最早、体系较完整的文字，有文字可考的历史从商朝开始。'},
+    {c:2,q:'东周开始的标志是？',o:['牧野之战','盘庚迁殷','周平王东迁洛邑','商汤灭夏'],a:2,e:'公元前770年周平王东迁洛邑，东周开始。'},
+    {c:2,q:'西周灭亡是因为？',o:['商汤灭夏','犬戎攻破镐京','秦灭六国','赤壁之战'],a:1,e:'公元前771年，犬戎族攻破镐京，西周灭亡。'},
+
+    // 第三单元 春秋战国与百家
+    {c:3,q:'春秋时期生产力提高的重要标志是？',o:['青铜器使用','铁制农具和牛耕','曲辕犁','筒车'],a:1,e:'春秋后期铁制农具和牛耕出现，促进了生产力发展。'},
+    {c:3,q:'春秋时期第一位霸主是？',o:['晋文公','齐桓公','楚庄王','秦穆公'],a:1,e:'齐桓公任用管仲改革，成为春秋时期第一位霸主。'},
+    {c:3,q:'齐桓公称霸得益于谁的改革？',o:['商鞅','管仲','李冰','吴起'],a:1,e:'管仲辅佐齐桓公改革内政、发展生产，使齐国强大。'},
+    {c:3,q:'战国七雄中不包括？',o:['齐','楚','秦','晋'],a:3,e:'战国七雄是齐、楚、燕、韩、赵、魏、秦，晋国已被三家分晋。'},
+    {c:3,q:'商鞅变法发生在哪个国家？',o:['齐国','楚国','秦国','赵国'],a:2,e:'公元前356年，商鞅在秦孝公支持下变法。'},
+    {c:3,q:'商鞅变法的支持者是？',o:['秦孝公','秦始皇','汉武帝','周武王'],a:0,e:'秦孝公支持商鞅变法。'},
+    {c:3,q:'商鞅变法中调动农民生产积极性的措施是？',o:['奖励军功','奖励耕织','推行县制','严明法度'],a:1,e:'奖励耕织，生产粮食布帛多的人可免除徭役。'},
+    {c:3,q:'都江堰的主持修建者是？',o:['商鞅','李冰','管仲','大禹'],a:1,e:'公元前256年，秦国蜀郡太守李冰主持修建都江堰。'},
+    {c:3,q:'孔子的核心思想是？',o:['仁','法','道','兼爱'],a:0,e:'孔子是儒家创始人，核心思想是"仁"，主张以德治国。'},
+    {c:3,q:'主张"兼爱""非攻"的是？',o:['儒家','道家','墨家','法家'],a:2,e:'墨子创立墨家，主张兼爱、非攻，提倡节俭。'},
+    {c:3,q:'主张以法治国、建立中央集权的是？',o:['儒家','道家','墨家','法家'],a:3,e:'韩非是法家的集大成者，主张以法治国、树立君主权威。'},
+    {c:3,q:'百家争鸣出现的根本原因是？',o:['社会大变革','皇帝喜爱','外来文化','科举制度'],a:0,e:'春秋战国社会大变革，促进了思想学术的繁荣。'},
+
+    // 第四单元 秦与西汉
+    {c:4,q:'秦朝建立的时间是？',o:['公元前221年','公元前202年','公元前207年','公元前209年'],a:0,e:'公元前221年，秦王嬴政建立秦朝，定都咸阳。'},
+    {c:4,q:'秦朝的建立者是？',o:['嬴政','刘邦','项羽','陈胜'],a:0,e:'秦王嬴政统一六国，建立秦朝。'},
+    {c:4,q:'秦朝定都？',o:['长安','咸阳','洛阳','镐京'],a:1,e:'秦朝定都咸阳。'},
+    {c:4,q:'秦朝在地方推行的制度是？',o:['分封制','郡县制','禅让制','行省制'],a:1,e:'秦朝废除分封制，在全国推行郡县制。'},
+    {c:4,q:'秦朝统一使用的文字是？',o:['甲骨文','金文','小篆','楷书'],a:2,e:'秦朝把小篆作为全国规范文字，后来推广隶书。'},
+    {c:4,q:'秦朝统一的货币是？',o:['刀币','布币','圆形方孔半两钱','五铢钱'],a:2,e:'秦始皇统一货币为圆形方孔半两钱。'},
+    {c:4,q:'秦长城的起止点是？',o:['临洮—辽东','嘉峪关—山海关','敦煌—辽东','临洮—嘉峪关'],a:0,e:'秦长城西起临洮，东到辽东。'},
+    {c:4,q:'中国历史上第一次农民大起义是？',o:['黄巾起义','陈胜吴广起义','黄巢起义','李自成起义'],a:1,e:'公元前209年陈胜、吴广在大泽乡起义，是第一次农民大起义。'},
+    {c:4,q:'陈胜吴广起义的地点是？',o:['大泽乡','巨鹿','咸阳','长安'],a:0,e:'起义发生在大泽乡。'},
+    {c:4,q:'西汉的建立者是？',o:['刘邦','刘彻','刘秀','项羽'],a:0,e:'公元前202年，刘邦建立汉朝，定都长安，史称西汉。'},
+    {c:4,q:'"文景之治"出现在？',o:['西汉初年','西汉末年','东汉初年','秦朝'],a:0,e:'汉文帝、汉景帝休养生息，出现"文景之治"。'},
+    {c:4,q:'汉武帝加强中央集权在思想上的措施是？',o:['焚书坑儒','罢黜百家，独尊儒术','无为而治','八股取士'],a:1,e:'汉武帝接受董仲舒建议，"罢黜百家，独尊儒术"。'},
+
+    // 第五单元 东汉与三国两晋
+    {c:5,q:'东汉的建立者是？',o:['刘邦','刘秀','刘彻','曹丕'],a:1,e:'公元25年，刘秀建立东汉，定都洛阳。'},
+    {c:5,q:'东汉定都？',o:['长安','洛阳','咸阳','建康'],a:1,e:'东汉定都洛阳。'},
+    {c:5,q:'黄巾起义的领导者是？',o:['陈胜','张角','黄巢','李自成'],a:1,e:'184年，张角领导黄巾起义，沉重打击了东汉统治。'},
+    {c:5,q:'为三国鼎立局面奠定基础的战役是？',o:['官渡之战','赤壁之战','巨鹿之战','淝水之战'],a:1,e:'208年赤壁之战，孙刘联军打败曹操，奠定三国鼎立基础。'},
+    {c:5,q:'220年建立魏国的是？',o:['曹操','曹丕','刘备','孙权'],a:1,e:'220年曹丕称帝，建立魏国，定都洛阳。'},
+    {c:5,q:'三国中吴国的都城是？',o:['洛阳','成都','建业','长安'],a:2,e:'孙权建立吴国，定都建业（今南京）。'},
+    {c:5,q:'西晋的建立者是？',o:['司马炎','司马睿','司马懿','拓跋珪'],a:0,e:'266年，司马炎建立西晋，定都洛阳。'},
+    {c:5,q:'西晋灭吴完成统一是在？',o:['266年','280年','316年','383年'],a:1,e:'280年，西晋灭吴，完成统一。'},
+    {c:5,q:'东晋建立的时间是？',o:['266年','317年','383年','420年'],a:1,e:'317年，司马睿建立东晋，定都建康。'},
+    {c:5,q:'淝水之战中东晋打败的是？',o:['前秦','北魏','西晋','曹魏'],a:0,e:'383年淝水之战，东晋以少胜多打败前秦。'},
+    {c:5,q:'江南地区得到开发的最主要原因是？',o:['自然条件优越','北方人口南迁带来劳动力和技术','统治者重视','海外贸易'],a:1,e:'北方人口大量南迁，带来劳动力和先进生产技术。'},
+    {c:5,q:'北魏孝文帝改革的内容不包括？',o:['迁都洛阳','说汉语','改汉姓','推行分封制'],a:3,e:'孝文帝推行汉化：迁都洛阳、说汉语、穿汉服、改汉姓、与汉族通婚。'},
+
+    // 第六单元 科技文化与交融
+    {c:6,q:'改进造纸术的是？',o:['蔡伦','毕昇','张衡','华佗'],a:0,e:'东汉蔡伦改进造纸术，纸的质量提高、原料易得。'},
+    {c:6,q:'被后世称为"医圣"的是？',o:['华佗','张仲景','扁鹊','李时珍'],a:1,e:'张仲景著有《伤寒杂病论》，被尊称为"医圣"。'},
+    {c:6,q:'发明"麻沸散"的是？',o:['张仲景','华佗','蔡伦','司马迁'],a:1,e:'华佗发明麻沸散，还创编了"五禽戏"。'},
+    {c:6,q:'《史记》的作者是？',o:['班固','司马迁','司马光','班超'],a:1,e:'西汉司马迁著有《史记》。'},
+    {c:6,q:'《史记》的体例是？',o:['编年体','纪传体通史','国别体','断代史'],a:1,e:'《史记》是我国第一部纪传体通史。'},
+    {c:6,q:'佛教传入中国大约在？',o:['秦朝','西汉末年','东汉末年','三国'],a:1,e:'佛教在西汉末年传入中国。'},
+    {c:6,q:'道教兴起于？',o:['西汉','东汉末年','秦朝','南北朝'],a:1,e:'道教在东汉末年兴起。'},
+    {c:6,q:'把圆周率精确到小数点后第七位的科学家是？',o:['祖冲之','贾思勰','郦道元','张衡'],a:0,e:'南朝祖冲之把圆周率精确到小数点后第七位，领先世界近千年。'},
+    {c:6,q:'我国现存最早的一部完整农书是？',o:['《齐民要术》','《农政全书》','《天工开物》','《本草纲目》'],a:0,e:'北朝贾思勰的《齐民要术》是我国现存最早的一部完整农书。'},
+    {c:6,q:'《水经注》的作者是？',o:['郦道元','贾思勰','祖冲之','顾恺之'],a:0,e:'北魏郦道元著有《水经注》，是综合性地理学著作。'},
+    {c:6,q:'被称为"书圣"的是？',o:['王羲之','顾恺之','颜真卿','柳公权'],a:0,e:'东晋王羲之被称为"书圣"，代表作《兰亭集序》。'},
+    {c:6,q:'云冈石窟和龙门石窟主要开凿于？',o:['秦朝','西汉','三国','南北朝'],a:3,e:'云冈石窟和龙门石窟是南北朝时期的雕塑艺术代表。'}
+  ];
+
+  const FILL = [
+    {c:1,q:'我国境内目前已确认的最早古人类是____。',a:'元谋人',alt:[],e:'元谋人距今约170万年。'},
+    {c:1,q:'北京人使用____石器。',a:'打制',alt:[],e:'北京人使用打制石器，处于旧石器时代。'},
+    {c:1,q:'河姆渡人种植____。',a:'水稻',alt:[],e:'河姆渡人是长江流域农耕文明代表。'},
+    {c:1,q:'半坡人种植____。',a:'粟',alt:[],e:'半坡人是黄河流域农耕文明代表。'},
+    {c:1,q:'炎帝和黄帝被尊崇为中华民族的____。',a:'人文初祖',alt:[],e:'炎黄联盟逐渐形成华夏族。'},
+    {c:1,q:'尧舜禹时期部落联盟首领的推举制度叫____。',a:'禅让制',alt:['禅让'],e:'禅让制是民主推举首领的制度。'},
+
+    {c:2,q:'我国历史上第一个王朝是____朝。',a:'夏',alt:[],e:'约前2070年禹建立夏朝。'},
+    {c:2,q:'西周的建立者是周____。',a:'武王',alt:[],e:'周武王在牧野之战后建立西周。'},
+    {c:2,q:'西周实行____制以巩固统治。',a:'分封',alt:['分封制'],e:'分封制巩固了统治，扩大了疆域。'},
+    {c:2,q:'迄今世界上出土最重的青铜器是____鼎。',a:'司母戊',alt:[],e:'司母戊鼎是商朝青铜器的代表。'},
+    {c:2,q:'我国有文字可考的历史从____朝开始。',a:'商',alt:[],e:'商朝甲骨文是最早的成熟文字。'},
+    {c:2,q:'公元前770年，周平王东迁____，东周开始。',a:'洛邑',alt:[],e:'洛邑在今河南洛阳。'},
+
+    {c:3,q:'春秋时期，____和牛耕的使用是生产力提高的重要标志。',a:'铁制农具',alt:['铁农具'],e:'铁农具和牛耕促进生产力发展。'},
+    {c:3,q:'春秋时期第一位霸主是____。',a:'齐桓公',alt:[],e:'齐桓公任用管仲改革，成为首位霸主。'},
+    {c:3,q:'战国时期，秦国进行的变法叫____变法。',a:'商鞅',alt:[],e:'商鞅变法使秦国国富兵强。'},
+    {c:3,q:'都江堰的主持修建者是____。',a:'李冰',alt:[],e:'李冰是秦国蜀郡太守。'},
+    {c:3,q:'孔子的核心思想是"____"。',a:'仁',alt:[],e:'孔子主张以德治国，反对苛政。'},
+    {c:3,q:'主张"兼爱""非攻"的是____家。',a:'墨',alt:[],e:'墨子创立墨家学派。'},
+
+    {c:4,q:'公元前221年，____建立秦朝。',a:'嬴政',alt:['秦始皇'],e:'嬴政统一六国，建立秦朝。'},
+    {c:4,q:'秦朝在地方推行____制。',a:'郡县',alt:['郡县制'],e:'郡县制加强了中央集权。'},
+    {c:4,q:'秦朝统一文字为____。',a:'小篆',alt:[],e:'小篆是秦朝统一后的标准文字。'},
+    {c:4,q:'中国历史上第一次农民大起义是____起义。',a:'陈胜吴广',alt:['大泽乡'],e:'公元前209年大泽乡起义。'},
+    {c:4,q:'西汉的建立者是____。',a:'刘邦',alt:['汉高祖'],e:'刘邦建立汉朝，定都长安。'},
+    {c:4,q:'汉武帝接受董仲舒建议，"罢黜百家，____"。',a:'独尊儒术',alt:[],e:'儒学从此成为正统思想。'},
+
+    {c:5,q:'东汉的建立者是____。',a:'刘秀',alt:['光武帝'],e:'刘秀建立东汉，出现光武中兴。'},
+    {c:5,q:'奠定三国鼎立基础的战役是____之战。',a:'赤壁',alt:[],e:'208年赤壁之战。'},
+    {c:5,q:'229年，____建立吴国，定都建业。',a:'孙权',alt:[],e:'吴国定都建业。'},
+    {c:5,q:'东晋的都城是____。',a:'建康',alt:[],e:'司马睿建立东晋，定都建康。'},
+    {c:5,q:'383年，东晋在____之战中以少胜多打败前秦。',a:'淝水',alt:[],e:'淝水之战是著名以少胜多战役。'},
+    {c:5,q:'北魏孝文帝把都城迁到____。',a:'洛阳',alt:[],e:'494年孝文帝迁都洛阳。'},
+
+    {c:6,q:'东汉改进造纸术的是____。',a:'蔡伦',alt:[],e:'蔡伦改进造纸术，被称为"蔡侯纸"。'},
+    {c:6,q:'被尊称为"医圣"的是____。',a:'张仲景',alt:[],e:'张仲景著《伤寒杂病论》。'},
+    {c:6,q:'我国第一部纪传体通史是《____》。',a:'史记',alt:[],e:'司马迁所著《史记》。'},
+    {c:6,q:'南朝科学家____把圆周率精确到小数点后第七位。',a:'祖冲之',alt:[],e:'祖冲之领先世界近千年。'},
+    {c:6,q:'我国现存最早的一部完整农书是《____》。',a:'齐民要术',alt:[],e:'贾思勰所著。'},
+    {c:6,q:'东晋书法家____被称为"书圣"。',a:'王羲之',alt:[],e:'代表作《兰亭集序》。'}
+  ];
+
+  const KNOW = [
+    ['元谋人：距今约170万年，云南元谋县，我国境内目前已确认的最早古人类','北京人：距今约70万—20万年，北京周口店，使用打制石器，会使用并保存火种，过群居生活','山顶洞人：距今约3万年，掌握磨光和钻孔技术，会人工取火，有爱美意识','河姆渡人：长江流域，浙江余姚，距今约7000年，种植水稻，住干栏式房屋','半坡人：黄河流域，陕西西安，距今约6000年，种植粟，住半地穴式圆形房屋，制作彩陶','农耕差异的根本原因是自然环境不同','炎黄联盟在涿鹿之战中打败蚩尤；炎帝和黄帝被尊为人文初祖','禅让制：民主推举部落联盟首领；大禹治水，"三过家门而不入"'],
+    ['约前2070年禹建立夏朝，是我国历史上第一个王朝；启继位，世袭制代替禅让制','约前1600年汤灭夏建商；盘庚迁殷；商纣王暴政导致灭亡','前1046年周武王在牧野之战灭商，建立西周，定都镐京','分封制：周天子把土地和人民分给宗亲、功臣、先代贵族；诸侯要服从命令、纳贡、服役','前771年犬戎攻破镐京，西周灭亡；前770年周平王东迁洛邑，东周开始','商周是青铜器鼎盛时期；司母戊鼎是最重的青铜器，四羊方尊是精品','甲骨文：商朝刻在龟甲兽骨上的文字，我国有文字可考的历史从商朝开始'],
+    ['春秋（前770—前476）：铁制农具和牛耕出现，生产力提高；王室衰微，诸侯争霸','齐桓公任用管仲改革，成为春秋首霸；还有晋文公、楚庄王、秦穆公等','战国（前475—前221）：七雄并立（齐楚燕韩赵魏秦），战争频繁','商鞅变法（前356年，秦孝公支持）：奖励耕织、奖励军功、废除井田、推行县制','商鞅变法使秦国国富兵强，为以后统一全国奠定基础','都江堰：前256年秦国蜀郡太守李冰主持修建，使成都平原成为"天府之国"','儒家：孔子（仁、以德治国、有教无类）、孟子（仁政、民贵君轻）','道家：老子（顺应自然、对立转化）；墨家：墨子（兼爱、非攻）；法家：韩非（以法治国、中央集权）','百家争鸣是中国古代第一次思想文化发展的高峰'],
+    ['前221年秦王嬴政统一六国，建立秦朝，定都咸阳，是第一个统一的多民族封建国家','中央实行皇帝制度，设丞相、太尉、御史大夫；地方推行郡县制','统一文字（小篆）、货币（圆形方孔半两钱）、度量衡、车轨；修驰道、灵渠','秦长城西起临洮，东到辽东；北击匈奴','秦暴政：繁重徭役兵役、沉重赋税、严酷刑法','前209年陈胜吴广在大泽乡起义，是中国历史上第一次农民大起义','巨鹿之战项羽以少胜多；前207年刘邦攻入咸阳，秦朝灭亡','前202年刘邦建立西汉，定都长安；文景之治休养生息','汉武帝：推恩令、罢黜百家独尊儒术、盐铁专卖、北击匈奴、张骞通西域，西汉进入鼎盛'],
+    ['25年刘秀建立东汉，定都洛阳，出现"光武中兴"；东汉中后期外戚宦官交替专权','184年张角领导黄巾起义，沉重打击东汉统治','200年官渡之战曹操以少胜多败袁绍；208年赤壁之战孙刘联军败曹操，奠定三国鼎立基础','220年曹丕建魏（洛阳），221年刘备建蜀（成都），229年孙权建吴（建业）','266年司马炎建立西晋，280年灭吴统一；八王之乱耗竭国力；316年匈奴灭西晋','北方各族内迁：匈奴、鲜卑、羯、氐、羌','317年司马睿建立东晋，定都建康；383年淝水之战东晋以少胜多败前秦','江南开发原因：北方人口南迁带来劳动力和先进技术、自然条件优越、社会相对安定','439年北魏统一北方；494年孝文帝迁都洛阳并推行汉化，促进民族交融'],
+    ['西汉出现麻纸；东汉蔡伦改进造纸术，促进文化传播','张仲景：东汉，《伤寒杂病论》，"医圣"；华佗：麻沸散、五禽戏','司马迁：西汉，《史记》，我国第一部纪传体通史，记述黄帝到汉武帝','佛教西汉末年传入中国；道教东汉末年兴起','祖冲之：南朝，圆周率精确到小数点后第七位，领先世界近千年','贾思勰：北朝，《齐民要术》，我国现存最早完整农书；郦道元：《水经注》','王羲之：东晋"书圣"，《兰亭集序》；顾恺之：《女史箴图》《洛神赋图》','云冈石窟、龙门石窟是南北朝雕塑艺术代表']
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'grade7HistoryWrong_v1';
+  const COUNT_KEY = 'grade7HistoryWrongCounts_v1';
+  const NEED_RIGHT = 3, FILL_BASE = 1000;
+  let mode = 'chapter', chapter = 1, fillChapter = 1, knowChapter = 1;
+  let queue = [], idx = 0, right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
+  let wrongSet = new Set(), wrongCounts = {};
+
+  function loadWrong() {
+    try { wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { wrongSet = new Set(); }
+    try {
+      const raw = JSON.parse(localStorage.getItem(COUNT_KEY) || '{}');
+      wrongCounts = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (e) { wrongCounts = {}; }
+  }
+  function saveWrong() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet]));
+      localStorage.setItem(COUNT_KEY, JSON.stringify(wrongCounts));
+    } catch (e) {}
+  }
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function isFill(id) { return id >= FILL_BASE; }
+  function getQ(id) { return isFill(id) ? FILL[id - FILL_BASE] : Q[id]; }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/[\s\u3000，,。．\.、；;：:（）()\[\]【】"'“”‘’_\-—]/g, '');
+  }
+  function checkFill(val, q) {
+    const v = norm(val);
+    if (!v) return false;
+    return v === norm(q.a) || (q.alt || []).some(x => norm(x) === v);
+  }
+
+  function buildChapterButtons(el, opts, current, onPick) {
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'chapter' + (opt.c === current ? ' active' : '');
+      b.textContent = opt.c === 0 ? '全部章节' : (opt.c + '. ' + opt.name);
+      b.addEventListener('click', () => {
+        el.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(opt.c);
+      });
+      el.appendChild(b);
+    });
+  }
+  const named = CHAPTERS.map((name, i) => ({ c: i + 1, name: name }));
+  buildChapterButtons($('chapters'), named, 1, c => { if (mode === 'chapter') { chapter = c; startGame(); } });
+  buildChapterButtons($('fillChapters'), [{ c: 0, name: '全部章节' }].concat(named), 1, c => { if (mode === 'fill') { fillChapter = c; startGame(); } });
+  buildChapterButtons($('knowChapters'), named, 1, c => { if (mode === 'know') { knowChapter = c; renderKnowledge(); } });
+
+  function renderKnowledge() {
+    $('knowBox').innerHTML = '<h3>' + CHAPTERS[knowChapter - 1] + ' · 知识点清单</h3><ul>' +
+      KNOW[knowChapter - 1].map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  }
+  function updateWrongCount() { $('wrongCount').textContent = wrongSet.size; }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      document.querySelectorAll('.mode-body').forEach(x => x.classList.remove('show'));
+      $('body-' + mode).classList.add('show');
+      if (mode === 'know') {
+        renderKnowledge();
+        $('question').textContent = '知识点已列在上方，看完后切到其他玩法练习。';
+        $('options').innerHTML = ''; $('explain').className = 'explain';
+        $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+        return;
+      }
+      startGame();
+    });
+  });
+
+  function startGame() {
+    $('overlay').classList.add('hidden');
+    if (mode === 'chapter') {
+      queue = shuffle(Q.map((q, i) => i).filter(i => Q[i].c === chapter));
+    } else if (mode === 'random') {
+      queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
+    } else if (mode === 'fill') {
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i).filter(id => fillChapter === 0 || FILL[id - FILL_BASE].c === fillChapter));
+    } else {
+      queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
+      if (!queue.length) {
+        $('question').textContent = '错题本是空的，先去做几道题吧。';
+        $('options').innerHTML = ''; $('qTag').textContent = '错题本';
+        $('qNum').textContent = '0 题'; $('explain').className = 'explain';
+        $('nextBtn').className = 'next'; $('resultLine').textContent = '';
+        $('bar').style.width = '0%'; updateHUD(); return;
+      }
+    }
+    idx = 0; right = 0; wrong = 0; streak = 0; answered = false; mistakes = [];
+    updateHUD(); render();
+  }
+
+  function updateHUD() {
+    $('hProgress').textContent = Math.min(idx + (answered ? 1 : 0), queue.length) + ' / ' + queue.length;
+    $('hRight').textContent = right; $('hWrong').textContent = wrong; $('hStreak').textContent = streak;
+    $('bar').style.width = queue.length ? (Math.min(idx + (answered ? 1 : 0), queue.length) / queue.length * 100) + '%' : '0%';
+  }
+
+  function render() {
+    if (idx >= queue.length) { finish(); return; }
+    const i = queue[idx], q = getQ(i);
+    answered = false;
+    const left = NEED_RIGHT - (wrongCounts[i] || 0);
+    $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
+    $('qNum').textContent = '第 ' + (idx + 1) + ' / ' + queue.length + ' 题';
+    $('question').textContent = q.q;
+    $('explain').className = 'explain'; $('explain').innerHTML = '';
+    $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+    const box = $('options'); box.innerHTML = '';
+    if (isFill(i)) {
+      box.className = 'fill-box';
+      const inp = document.createElement('input');
+      inp.className = 'fill-input'; inp.id = 'fillInput'; inp.type = 'text';
+      inp.placeholder = '输入答案后按回车'; inp.autocomplete = 'off';
+      const btn = document.createElement('button');
+      btn.className = 'submit'; btn.id = 'submitBtn'; btn.textContent = '提交答案';
+      btn.addEventListener('click', submitFill);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitFill(); } });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      box.className = 'options';
+      q.o.forEach((text, k) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
+        b.addEventListener('click', () => answer(k));
+        box.appendChild(b);
+      });
+    }
+    updateHUD();
+  }
+
+  function submitFill() {
+    if (answered) return;
+    const inp = $('fillInput'); if (!inp) return;
+    const q = getQ(queue[idx]);
+    resolveAnswer(checkFill(inp.value, q), q.a, inp);
+  }
+  function answer(k) {
+    if (answered) return;
+    const i = queue[idx], q = getQ(i), ok = k === q.a;
+    document.querySelectorAll('.opt').forEach((b, n) => {
+      b.disabled = true;
+      if (n === q.a) b.classList.add('correct');
+      if (n === k && !ok) b.classList.add('wrong');
+    });
+    resolveAnswer(ok, q.o[q.a]);
+  }
+  function resolveAnswer(ok, correctText, inputEl) {
+    if (answered) return;
+    answered = true;
+    const i = queue[idx], q = getQ(i);
+    if (inputEl) {
+      inputEl.disabled = true; inputEl.classList.add(ok ? 'correct' : 'wrong');
+      const btn = $('submitBtn'); if (btn) btn.disabled = true;
+    }
+    if (ok) {
+      right++; streak++;
+      $('resultLine').className = 'result-line ok';
+      if (wrongSet.has(i)) {
+        const n = (wrongCounts[i] || 0) + 1;
+        if (n >= NEED_RIGHT) {
+          wrongSet.delete(i); delete wrongCounts[i];
+          $('resultLine').textContent = '✓ 答对了！这道错题已掌握，移出错题本。';
+        } else {
+          wrongCounts[i] = n;
+          $('resultLine').textContent = '✓ 答对了！还需答对 ' + (NEED_RIGHT - n) + ' 次才移出错题本。';
+        }
+        saveWrong(); updateWrongCount();
+      } else { $('resultLine').textContent = '✓ 答对了！'; }
+    } else {
+      wrong++; streak = 0;
+      wrongSet.add(i); wrongCounts[i] = 0; saveWrong(); updateWrongCount(); mistakes.push(i);
+      $('resultLine').className = 'result-line no';
+      $('resultLine').textContent = '✗ 正确答案：' + correctText + '（错题计数已重置）';
+    }
+    const ex = $('explain');
+    ex.className = 'explain show' + (ok ? '' : ' bad');
+    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e + (isFill(i) ? '<br>正确答案：<b>' + correctText + '</b>' : '');
+    $('nextBtn').className = 'next show';
+    $('nextBtn').textContent = idx === queue.length - 1 ? '查看结果 →' : '下一题 →';
+    updateHUD();
+  }
+
+  $('nextBtn').addEventListener('click', () => { idx++; answered = false; render(); });
+
+  function finish() {
+    const total = queue.length;
+    const rate = total ? Math.round(right / total * 100) : 0;
+    const emoji = rate >= 90 ? '🏆' : rate >= 70 ? '🎉' : '💪';
+    let review = '';
+    if (mistakes.length) {
+      review = '<div class="review"><h3>本次错题回顾</h3>' + mistakes.map(i => {
+        const q = getQ(i), ans = isFill(i) ? q.a : q.o[q.a];
+        const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
+        return '<div class="item"><b>' + q.q + '</b><br>正确答案：' + ans + '　' + q.e + tip + '</div>';
+      }).join('') + '</div>';
+    }
+    const label = mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' :
+      mode === 'fill' ? '填空挑战 · ' + (fillChapter === 0 ? '全部章节' : CHAPTERS[fillChapter - 1]) : '错题重练';
+    $('resultCard').innerHTML =
+      '<div class="icon">' + emoji + '</div>' +
+      '<h2>' + (rate >= 90 ? '太棒了！' : rate >= 70 ? '不错，继续练！' : '再练几遍就熟了') + '</h2>' +
+      '<p>' + label + ' 完成</p>' +
+      '<div class="rgrid"><div><span>正确率</span><strong>' + rate + '%</strong></div>' +
+      '<div><span>答对 / 总数</span><strong>' + right + ' / ' + total + '</strong></div>' +
+      '<div><span>错题本</span><strong>' + wrongSet.size + '</strong></div></div>' + review +
+      '<div class="btn-row"><button class="btn-sub" id="backBtn">换个玩法</button><button class="btn-main" id="againBtn">再来一局</button></div>';
+    $('overlay').classList.remove('hidden');
+    $('againBtn').addEventListener('click', startGame);
+    $('backBtn').addEventListener('click', () => { $('overlay').classList.add('hidden'); });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!$('overlay').classList.contains('hidden')) return;
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { $('nextBtn').click(); return; }
+    if (answered || !queue.length || idx >= queue.length || isFill(queue[idx])) return;
+    const k = 'ABCD'.indexOf(e.key.toUpperCase());
+    if (k >= 0 && k < 4) answer(k);
+  });
+
+  loadWrong(); updateWrongCount(); renderKnowledge(); startGame();
+})();
+</script>
+</body>
+</html>
