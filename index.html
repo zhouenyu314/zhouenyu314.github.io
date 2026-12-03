@@ -69,29 +69,34 @@
   #keeperGlove { animation:bounceBall 1.6s ease-in-out infinite; display:inline-block; }
   @keyframes bounceBall { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-18px) rotate(120deg)} 60%{transform:translateY(0) rotate(240deg)} }
 
-  /* ===== 魔方展示区 ===== */
+  /* ===== 可交互 3D 魔方 ===== */
   .cube-showcase {
     background:#fff; border-radius:20px; padding:30px; margin-top:18px;
     box-shadow:0 6px 20px rgba(0,0,0,.07);
     display:flex; align-items:center; gap:36px; flex-wrap:wrap; justify-content:center;
   }
-  .cube-scene { width:130px; height:130px; perspective:600px; }
-  .cube3d { width:100%; height:100%; position:relative; transform-style:preserve-3d;
-    animation:spinCube 12s linear infinite; transform:rotateX(-20deg) rotateY(0deg); }
-  .cube-showcase:hover .cube3d { animation-play-state:paused; }
-  @keyframes spinCube { from{transform:rotateX(-20deg) rotateY(0)} to{transform:rotateX(-20deg) rotateY(360deg)} }
-  .face { position:absolute; width:130px; height:130px; display:grid;
-    grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
-    gap:4px; padding:6px; background:#111; border-radius:8px; }
-  .face span { border-radius:4px; }
-  .face.front  { transform:translateZ(65px); }
-  .face.back   { transform:rotateY(180deg) translateZ(65px); }
-  .face.right  { transform:rotateY(90deg) translateZ(65px); }
-  .face.left   { transform:rotateY(-90deg) translateZ(65px); }
-  .face.top    { transform:rotateX(90deg) translateZ(65px); }
-  .face.bottom { transform:rotateX(-90deg) translateZ(65px); }
-  .sticker-w{background:#fff}.sticker-y{background:#ffd500}.sticker-r{background:#e33}
-  .sticker-o{background:#f80}.sticker-b{background:#06f}.sticker-g{background:#2c3}
+  .cube-left { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .cube-scene { width:180px; height:180px; perspective:900px; cursor:grab; touch-action:none; }
+  .cube-scene:active { cursor:grabbing; }
+  .rubiks { width:100%; height:100%; position:relative; transform-style:preserve-3d; transform:rotateX(-22deg) rotateY(-28deg); }
+  .cubie { position:absolute; left:50%; top:50%; width:40px; height:40px; margin-left:-20px; margin-top:-20px;
+    transform-style:preserve-3d; transition:transform .26s cubic-bezier(.2,.8,.3,1); }
+  .cubie .face { position:absolute; width:40px; height:40px; border-radius:5px;
+    border:1px solid rgba(0,0,0,.45); box-sizing:border-box; backface-visibility:hidden; }
+  .cubie .f-z { transform:translateZ(20px); }
+  .cubie .b-z { transform:rotateY(180deg) translateZ(20px); }
+  .cubie .f-x { transform:rotateY(90deg) translateZ(20px); }
+  .cubie .b-x { transform:rotateY(-90deg) translateZ(20px); }
+  .cubie .f-y { transform:rotateX(90deg) translateZ(20px); }
+  .cubie .b-y { transform:rotateX(-90deg) translateZ(20px); }
+  .c-W{background:#f7f7f7}.c-Y{background:#ffd500}.c-R{background:#e33}
+  .c-O{background:#ff8800}.c-B{background:#1677ff}.c-G{background:#22c55e}
+  .c-X{background:#151515}
+  .cube-controls { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; max-width:250px; }
+  .cube-controls button { font:inherit; font-size:11px; font-weight:700; padding:5px 9px; border-radius:7px;
+    border:1px solid #dfe3f0; background:#f7f8fd; color:#555b75; cursor:pointer; }
+  .cube-controls button:hover { background:#667eea; color:#fff; border-color:#667eea; }
+  .cube-controls button.act { background:#eef1ff; border-color:#667eea; color:#667eea; }
   .cube-text { flex:1; min-width:220px; }
   .cube-text h3 { font-size:19px; margin-bottom:8px; }
   .cube-text p { font-size:14.5px; color:#666; line-height:1.9; }
@@ -138,11 +143,7 @@
   @media (max-width:600px){
     .hero { padding:30px 24px; gap:20px; }
     .hero-info h1 { font-size:32px; }
-    .cube-scene { width:100px; height:100px; }
-    .face { width:100px; height:100px; }
-    .face.front{transform:translateZ(50px)} .face.back{transform:rotateY(180deg) translateZ(50px)}
-    .face.right{transform:rotateY(90deg) translateZ(50px)} .face.left{transform:rotateY(-90deg) translateZ(50px)}
-    .face.top{transform:rotateX(90deg) translateZ(50px)} .face.bottom{transform:rotateX(-90deg) translateZ(50px)}
+    .cube-scene { width:150px; height:150px; }
   }
 </style>
 </head>
@@ -195,45 +196,24 @@
 
       <!-- 3D 魔方展示 -->
       <div class="cube-showcase">
-        <div class="cube-scene">
-          <div class="cube3d">
-            <div class="face front">
-              <span class="sticker-w"></span><span class="sticker-r"></span><span class="sticker-w"></span>
-              <span class="sticker-b"></span><span class="sticker-r"></span><span class="sticker-g"></span>
-              <span class="sticker-w"></span><span class="sticker-o"></span><span class="sticker-r"></span>
-            </div>
-            <div class="face back">
-              <span class="sticker-y"></span><span class="sticker-g"></span><span class="sticker-y"></span>
-              <span class="sticker-o"></span><span class="sticker-g"></span><span class="sticker-b"></span>
-              <span class="sticker-y"></span><span class="sticker-w"></span><span class="sticker-g"></span>
-            </div>
-            <div class="face right">
-              <span class="sticker-b"></span><span class="sticker-o"></span><span class="sticker-b"></span>
-              <span class="sticker-r"></span><span class="sticker-o"></span><span class="sticker-y"></span>
-              <span class="sticker-b"></span><span class="sticker-g"></span><span class="sticker-o"></span>
-            </div>
-            <div class="face left">
-              <span class="sticker-g"></span><span class="sticker-b"></span><span class="sticker-g"></span>
-              <span class="sticker-y"></span><span class="sticker-b"></span><span class="sticker-r"></span>
-              <span class="sticker-g"></span><span class="sticker-o"></span><span class="sticker-b"></span>
-            </div>
-            <div class="face top">
-              <span class="sticker-r"></span><span class="sticker-y"></span><span class="sticker-o"></span>
-              <span class="sticker-w"></span><span class="sticker-y"></span><span class="sticker-g"></span>
-              <span class="sticker-r"></span><span class="sticker-b"></span><span class="sticker-y"></span>
-            </div>
-            <div class="face bottom">
-              <span class="sticker-o"></span><span class="sticker-w"></span><span class="sticker-b"></span>
-              <span class="sticker-g"></span><span class="sticker-w"></span><span class="sticker-o"></span>
-              <span class="sticker-y"></span><span class="sticker-r"></span><span class="sticker-w"></span>
-            </div>
+        <div class="cube-left">
+          <div class="cube-scene" id="cubeScene"><div class="rubiks" id="rubiks"></div></div>
+          <div class="cube-controls" id="cubeControls">
+            <button data-move="U">U</button><button data-move="U'">U'</button>
+            <button data-move="D">D</button><button data-move="D'">D'</button>
+            <button data-move="L">L</button><button data-move="L'">L'</button>
+            <button data-move="R">R</button><button data-move="R'">R'</button>
+            <button data-move="F">F</button><button data-move="F'">F'</button>
+            <button data-move="B">B</button><button data-move="B'">B'</button>
+            <button id="cubeScramble">打乱</button><button id="cubeReset">复原</button>
           </div>
         </div>
         <div class="cube-text">
           <h3>🎯 魔方小目标</h3>
-          <p>三阶魔方是我的主力玩具。打乱容易复原难，每一次还原都像解一道谜题。</p>
-          <span class="stat">🎯 目标：30 秒内还原</span>
+          <p>拖动魔方可以任意旋转视角；点击色块或按钮转动一层（Shift + 点击为反向）。每一步都可逆，你可以自己把它转回六面同色。</p>
+          <span class="stat">🎯 目标：sub10</span>
           <span class="stat">📚 下一步：学 CFOP 高级公式</span>
+          <span class="stat" id="cubeStatus">状态：已复原 · 0 步</span>
         </div>
       </div>
     </div>
@@ -311,12 +291,137 @@
   </div>
 
 <script>
-  /* 魔方卡片点击彩蛋：加速旋转 3 秒 */
-  document.querySelector('.hobby-card.cube').addEventListener('click', () => {
-    const cube = document.querySelector('.cube3d');
-    cube.style.animationDuration = '1.2s';
-    setTimeout(() => { cube.style.animationDuration = '12s'; }, 3000);
-  });
+  /* 可拖动、可复原的 3D 魔方 */
+  (function () {
+    const scene = document.getElementById('cubeScene');
+    const root = document.getElementById('rubiks');
+    const statusEl = document.getElementById('cubeStatus');
+    const controls = document.getElementById('cubeControls');
+    const UNIT = 40;
+    const COLOR = { 'x+':'R','x-':'O','y+':'W','y-':'Y','z+':'G','z-':'B' };
+    const cubies = [];
+    let rx = -22, ry = -28, dragging = false, moved = false, sx = 0, sy = 0, srx = 0, sry = 0, steps = 0;
+
+    function ident() { return [[1,0,0],[0,1,0],[0,0,1]]; }
+    function mul(A, B) {
+      const C = [[0,0,0],[0,0,0],[0,0,0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+        for (let k = 0; k < 3; k++) C[i][j] += A[i][k] * B[k][j];
+      return C;
+    }
+    function apply(M, v) {
+      return [
+        M[0][0]*v[0] + M[0][1]*v[1] + M[0][2]*v[2],
+        M[1][0]*v[0] + M[1][1]*v[1] + M[1][2]*v[2],
+        M[2][0]*v[0] + M[2][1]*v[1] + M[2][2]*v[2]
+      ];
+    }
+    function rot(axis, dir) {
+      if (axis === 0) return dir > 0 ? [[1,0,0],[0,0,-1],[0,1,0]] : [[1,0,0],[0,0,1],[0,-1,0]];
+      if (axis === 1) return dir > 0 ? [[0,0,1],[0,1,0],[-1,0,0]] : [[0,0,-1],[0,1,0],[1,0,0]];
+      return dir > 0 ? [[0,-1,0],[1,0,0],[0,0,1]] : [[0,1,0],[-1,0,0],[0,0,1]];
+    }
+    function mat3d(M) {
+      return 'matrix3d(' + M[0][0]+','+M[1][0]+','+M[2][0]+',0,' +
+        M[0][1]+','+M[1][1]+','+M[2][1]+',0,' +
+        M[0][2]+','+M[1][2]+','+M[2][2]+',0,0,0,0,1)';
+    }
+    function draw(c) {
+      c.el.style.transform = 'translate3d(' + (c.pos[0]*UNIT) + 'px,' + (c.pos[1]*UNIT) + 'px,' + (c.pos[2]*UNIT) + 'px) ' + mat3d(c.orient);
+    }
+    function build() {
+      root.innerHTML = '';
+      cubies.length = 0;
+      const defs = [
+        ['z+','f-z',null],['z-','b-z',null],['x+','f-x',null],
+        ['x-','b-x',null],['y+','f-y',null],['y-','b-y',null]
+      ];
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+        if (x === 0 && y === 0 && z === 0) continue;
+        const el = document.createElement('div');
+        el.className = 'cubie';
+        const sides = { 'z+':z===1,'z-':z===-1,'x+':x===1,'x-':x===-1,'y+':y===1,'y-':y===-1 };
+        defs.forEach(d => {
+          const f = document.createElement('div');
+          f.className = 'face ' + d[1] + ' c-' + (sides[d[0]] ? COLOR[d[0]] : 'X');
+          f.dataset.face = d[0];
+          el.appendChild(f);
+        });
+        root.appendChild(el);
+        cubies.push({ el: el, pos: [x,y,z], solved: [x,y,z], orient: ident() });
+      }
+      cubies.forEach(c => { c.el.style.transition = 'none'; draw(c); });
+      setTimeout(() => cubies.forEach(c => c.el.style.transition = ''), 30);
+    }
+    function turn(axis, layer, dir) {
+      const R = rot(axis, dir);
+      cubies.forEach(c => {
+        if (c.pos[axis] === layer) {
+          c.pos = apply(R, c.pos);
+          c.orient = mul(R, c.orient);
+          draw(c);
+        }
+      });
+      steps++;
+      check();
+    }
+    function check() {
+      const solved = cubies.every(c =>
+        c.pos[0] === c.solved[0] && c.pos[1] === c.solved[1] && c.pos[2] === c.solved[2] &&
+        c.orient.every((row,i) => row.every((v,j) => v === (i === j ? 1 : 0))));
+      statusEl.textContent = solved ? (steps ? '🎉 已复原！共 ' + steps + ' 步' : '状态：已复原 · 0 步') : '状态：打乱中 · ' + steps + ' 步';
+    }
+    const MOVES = {
+      'U':[1,1,1], "U'":[1,1,-1], 'D':[1,-1,-1], "D'":[1,-1,1],
+      'L':[0,-1,-1], "L'":[0,-1,1], 'R':[0,1,1], "R'":[0,1,-1],
+      'F':[2,1,1], "F'":[2,1,-1], 'B':[2,-1,-1], "B'":[2,-1,1]
+    };
+    function doMove(name) { const m = MOVES[name]; if (m) turn(m[0], m[1], m[2]); }
+    function faceTurn(key, reverse) {
+      const axis = key[0] === 'x' ? 0 : key[0] === 'y' ? 1 : 2;
+      const layer = key[1] === '+' ? 1 : -1;
+      const dir = (reverse ? -1 : 1) * (layer > 0 ? 1 : -1);
+      turn(axis, layer, dir);
+    }
+    controls.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'cubeReset') {
+        cubies.forEach(c => { c.el.style.transition = ''; c.pos = c.solved.slice(); c.orient = ident(); draw(c); });
+        steps = 0; check(); return;
+      }
+      if (b.id === 'cubeScramble') {
+        cubies.forEach(c => c.el.style.transition = 'none');
+        const names = Object.keys(MOVES);
+        for (let i = 0; i < 22; i++) doMove(names[Math.floor(Math.random() * names.length)]);
+        steps = 0;
+        setTimeout(() => {
+          cubies.forEach(c => c.el.style.transition = '');
+          check();
+          statusEl.textContent = '状态：已打乱 · 试试把它转回去';
+        }, 40);
+        return;
+      }
+      if (b.dataset.move) doMove(b.dataset.move);
+    });
+    scene.addEventListener('pointerdown', e => {
+      dragging = true; moved = false; sx = e.clientX; sy = e.clientY; srx = rx; sry = ry;
+      scene.setPointerCapture(e.pointerId);
+    });
+    scene.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+      ry = sry + dx * 0.5; rx = srx - dy * 0.5;
+      root.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+    });
+    scene.addEventListener('pointerup', e => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved && e.target.dataset && e.target.dataset.face) faceTurn(e.target.dataset.face, e.shiftKey);
+    });
+    root.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+    build(); check();
+  })();
   /* 手套点击彩蛋：飞出去再回来 */
   document.getElementById('keeperGlove').addEventListener('click', function(){
     this.style.transition = 'transform .6s cubic-bezier(.3,1.4,.5,1)';
