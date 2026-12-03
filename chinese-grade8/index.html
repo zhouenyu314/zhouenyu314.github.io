@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>八年级语文上册 · 知识闯关</title>
+<style>
+  :root {
+    --purple: #667eea; --pink: #e84393; --orange: #d35400; --green: #0ba360; --red: #e74c3c;
+    --ink: #2d2d44; --muted: #7a7f95; --line: #e5e8f5; --card: rgba(255,255,255,.94);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #fff6f0 0%, #f3f0ff 50%, #f0fbf6 100%);
+    color: var(--ink); min-height: 100vh; padding: 26px 16px 50px; -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 27px; letter-spacing: 1px; }
+  header h1 .g { background: linear-gradient(90deg, var(--pink), var(--purple), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 32px rgba(102,126,234,.12); }
+
+  .modes { padding: 18px 20px; margin-bottom: 14px; }
+  .modes h2 { font-size: 14px; margin-bottom: 12px; color: var(--muted); letter-spacing: .5px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 9px 17px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s; }
+  .tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,.16); }
+  .tab.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--purple), #764ba2); }
+  .tab.tab-wrong.active { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .tab.tab-know.active { background: linear-gradient(135deg, var(--pink), #e84393); }
+  .mode-body { display: none; }
+  .mode-body.show { display: block; }
+  .chapters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chapter { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: #fafbff; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .16s; }
+  .chapter:hover { border-color: var(--purple); color: var(--purple); }
+  .chapter.active { background: #eef1ff; border-color: var(--purple); color: var(--purple); }
+  .mode-hint { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; }
+  .know-box { margin-top: 12px; background: #fff5f9; border: 1px solid #f7d8e6; border-radius: 14px; padding: 16px 18px; }
+  .know-box h3 { font-size: 15px; color: var(--pink); margin-bottom: 10px; }
+  .know-box ul { list-style: none; }
+  .know-box li { position: relative; padding: 7px 0 7px 20px; font-size: 13px; line-height: 1.75; color: #4a5266; border-bottom: 1px dashed #f3dce8; }
+  .know-box li:last-child { border-bottom: 0; }
+  .know-box li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin-bottom: 14px; }
+  .hud .cell { background: rgba(255,255,255,.7); padding: 12px 6px; text-align: center; }
+  .hud .cell span { display: block; font-size: 11px; color: var(--muted); }
+  .hud .cell strong { display: block; font-size: 20px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .hud .cell.good strong { color: var(--green); }
+  .hud .cell.bad strong { color: var(--red); }
+  .hud .cell.streak strong { color: var(--orange); }
+
+  .quiz { padding: 26px 28px; }
+  .bar { height: 7px; border-radius: 6px; background: #edf0f8; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--pink), var(--purple)); transition: width .3s; }
+  .qmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+  .qtag { background: #fdeef5; color: var(--pink); padding: 5px 11px; border-radius: 8px; font-weight: 700; }
+  .question { font-size: 19px; font-weight: 700; line-height: 1.7; margin-bottom: 20px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; transition: .15s; display: flex; gap: 10px; align-items: center; }
+  .opt:hover:not(:disabled) { border-color: var(--purple); background: #f7f8ff; transform: translateY(-1px); }
+  .opt .k { width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; background: #f0f2fa; color: var(--purple); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .opt.correct { border-color: var(--green); background: #eafaf3; }
+  .opt.correct .k { background: var(--green); color: #fff; }
+  .opt.wrong { border-color: var(--red); background: #fdf0ef; }
+  .opt.wrong .k { background: var(--red); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .fill-box { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fill-input { flex: 1; min-width: 200px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; outline: none; background: #fff; color: var(--ink); }
+  .fill-input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(232,67,147,.12); }
+  .fill-input.correct { border-color: var(--green); background: #f0fbf6; }
+  .fill-input.wrong { border-color: var(--red); background: #fff5f4; }
+  .submit { padding: 12px 24px; border: 0; border-radius: 11px; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--pink), #e84393); }
+  .submit:disabled { opacity: .5; cursor: default; }
+  .explain { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #f7f8ff; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.8; color: #555b75; }
+  .explain.show { display: block; }
+  .explain b { color: var(--purple); }
+  .explain.bad { border-left-color: var(--red); background: #fff7f6; }
+  .explain.bad b { color: var(--red); }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .result-line { font-size: 13px; font-weight: 700; }
+  .result-line.ok { color: var(--green); }
+  .result-line.no { color: var(--red); }
+  .next { margin-left: auto; padding: 10px 22px; border: 0; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--pink), #e84393); display: none; }
+  .next.show { display: block; }
+  .side { margin-top: 14px; padding: 18px 20px; }
+  .side h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; }
+  .formula span { background: #f6f7fd; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #555b75; }
+  .formula span b { color: var(--pink); }
+  .overlay { position: fixed; inset: 0; background: rgba(20,20,40,.45); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .result { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(20,20,60,.3); text-align: center; }
+  .result .icon { font-size: 40px; }
+  .result h2 { font-size: 23px; margin: 8px 0 6px; }
+  .result p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+  .rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .rgrid div { background: #f7f8fd; border-radius: 12px; padding: 12px 6px; }
+  .rgrid span { display: block; font-size: 11px; color: var(--muted); }
+  .rgrid strong { display: block; font-size: 20px; margin-top: 4px; }
+  .review { text-align: left; margin-bottom: 16px; }
+  .review h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .review .item { background: #fff7f6; border: 1px solid #f7dcd8; border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; font-size: 12px; line-height: 1.6; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button { flex: 1; padding: 12px; border: 0; border-radius: 11px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-main { color: #fff; background: linear-gradient(135deg, var(--pink), #e84393); }
+  .btn-sub { color: var(--ink); background: #f0f2fa; }
+  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } .hud { grid-template-columns: repeat(2, 1fr); } .quiz { padding: 20px; } .question { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>八年级语文上册 · <span class="g">知识闯关</span></h1>
+    <p>六个专题 · 72 道选择题 + 36 道填空题 · 知识点清单 · 错题本</p>
+  </header>
+
+  <div class="panel modes">
+    <h2>选择玩法</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="chapter">章节练习</button>
+      <button class="tab" data-mode="random">随机挑战</button>
+      <button class="tab" data-mode="fill">填空挑战</button>
+      <button class="tab tab-know" data-mode="know">知识点</button>
+      <button class="tab tab-wrong" data-mode="wrong">错题本 <span id="wrongCount">0</span></button>
+    </div>
+    <div class="mode-body show" id="body-chapter"><div class="chapters" id="chapters"></div></div>
+    <div class="mode-body" id="body-random"><div class="mode-hint">从全部 72 道选择题中随机抽 20 道，适合综合复习。</div></div>
+    <div class="mode-body" id="body-fill">
+      <div class="chapters" id="fillChapters"></div>
+      <div class="mode-hint">按章节练填空，也可选「全部章节」。自己打字作答，支持常见写法。</div>
+    </div>
+    <div class="mode-body" id="body-know">
+      <div class="chapters" id="knowChapters"></div>
+      <div class="know-box" id="knowBox"></div>
+    </div>
+    <div class="mode-body" id="body-wrong"><div class="mode-hint">选择题和填空题的错题都收在这里。答对 <b>3 次</b> 才移除，答错会重新计数。</div></div>
+  </div>
+
+  <div class="panel hud">
+    <div class="cell"><span>进度</span><strong id="hProgress">0 / 0</strong></div>
+    <div class="cell good"><span>答对</span><strong id="hRight">0</strong></div>
+    <div class="cell bad"><span>答错</span><strong id="hWrong">0</strong></div>
+    <div class="cell streak"><span>连对</span><strong id="hStreak">0</strong></div>
+  </div>
+
+  <div class="panel quiz" id="quiz">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qmeta"><span class="qtag" id="qTag">准备开始</span><span id="qNum">选择玩法后开始</span></div>
+    <div class="question" id="question">选择玩法，开始闯关吧。</div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain"></div>
+    <div class="footer-row">
+      <div class="result-line" id="resultLine"></div>
+      <button class="next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+
+  <div class="panel side">
+    <h3>高频考点速记</h3>
+    <div class="formula">
+      <span><b>新闻结构</b> 标题、导语、主体、背景、结语</span>
+      <span><b>《藤野先生》</b> 鲁迅《朝花夕拾》</span>
+      <span><b>《背影》</b> 朱自清</span>
+      <span><b>《白杨礼赞》</b> 茅盾，象征手法</span>
+      <span><b>《苏州园林》</b> 叶圣陶</span>
+      <span><b>《三峡》</b> 郦道元《水经注》</span>
+      <span><b>苏轼</b> 字子瞻，号东坡居士</span>
+      <span><b>《史记》</b> 司马迁，纪传体通史</span>
+      <span><b>《红星照耀中国》</b> 斯诺，又名《西行漫记》</span>
+      <span><b>《昆虫记》</b> 法布尔，昆虫的史诗</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="result" id="resultCard"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const CHAPTERS = ['新闻与传记','现代散文','说明文','三峡山水小品','唐诗与诸子古文','诗词名著综合'];
+  const Q = [
+    // 第一单元 新闻与传记
+    {c:1,q:'新闻的结构不包括下列哪一项？',o:['标题','导语','主体','小说情节'],a:3,e:'新闻结构一般包括标题、导语、主体、背景和结语，不包括小说情节。'},
+    {c:1,q:'新闻的导语通常是？',o:['最后一段','开头第一句或第一段','标题','背景材料'],a:1,e:'导语是新闻开头的第一句或第一段，概括最核心的事实。'},
+    {c:1,q:'《消息二则》的作者是？',o:['毛泽东','朱德','鲁迅','茅盾'],a:0,e:'《消息二则》是毛泽东同志撰写的渡江战役新闻稿。'},
+    {c:1,q:'《"飞天"凌空》的体裁是？',o:['消息','新闻特写','通讯','散文'],a:1,e:'《"飞天"凌空》是新闻特写，集中描绘吕伟跳水的精彩瞬间。'},
+    {c:1,q:'《一着惊海天》报道的事件是？',o:['奥运夺冠','航母舰载战斗机首次着舰','诺贝尔奖颁发','渡江战役'],a:1,e:'《一着惊海天》报道我国航母舰载战斗机首架次成功着舰。'},
+    {c:1,q:'《藤野先生》选自鲁迅的哪部作品集？',o:['《呐喊》','《朝花夕拾》','《彷徨》','《野草》'],a:1,e:'《藤野先生》选自回忆性散文集《朝花夕拾》。'},
+    {c:1,q:'鲁迅原名是？',o:['周树人','周作人','周建人','茅盾'],a:0,e:'鲁迅原名周树人，字豫才。'},
+    {c:1,q:'鲁迅在仙台决定弃医从文的直接原因是？',o:['藤野先生建议','看幻灯片事件','成绩不好','家庭变故'],a:1,e:'幻灯片事件中同胞围观麻木，使鲁迅认识到精神救国更重要。'},
+    {c:1,q:'《回忆我的母亲》的作者是？',o:['朱德','毛泽东','周恩来','彭德怀'],a:0,e:'《回忆我的母亲》是朱德同志回忆母亲的散文。'},
+    {c:1,q:'《列夫·托尔斯泰》的作者茨威格是哪国作家？',o:['德国','奥地利','法国','俄国'],a:1,e:'茨威格是奥地利作家。'},
+    {c:1,q:'下列不是托尔斯泰代表作的是？',o:['《战争与和平》','《安娜·卡列尼娜》','《复活》','《巴黎圣母院》'],a:3,e:'《巴黎圣母院》作者是法国作家雨果。'},
+    {c:1,q:'《美丽的颜色》中"美丽的颜色"指的是？',o:['居里夫人发现的镭的颜色','实验室的颜色','春天的花园','极光'],a:0,e:'题目既指镭的荧光，也象征居里夫人追求科学的精神之美。'},
+
+    // 第二单元 现代散文
+    {c:2,q:'《背影》的作者是？',o:['朱自清','茅盾','汪曾祺','老舍'],a:0,e:'《背影》是朱自清的叙事散文名篇。'},
+    {c:2,q:'朱自清的字是？',o:['佩弦','子瞻','太白','务观'],a:0,e:'朱自清，字佩弦，散文家、诗人、学者。'},
+    {c:2,q:'《背影》中父亲买橘子的地点是？',o:['南京浦口车站','北京车站','上海车站','杭州车站'],a:0,e:'文中父亲在南京浦口车站爬月台为"我"买橘子。'},
+    {c:2,q:'《背影》刻画父亲形象最突出的描写方法是？',o:['语言描写','动作描写','心理描写','环境描写'],a:1,e:'买橘子时的动作描写（攀、缩、倾）最动人。'},
+    {c:2,q:'《白杨礼赞》的作者是？',o:['茅盾','巴金','老舍','沈从文'],a:0,e:'《白杨礼赞》作者是茅盾。'},
+    {c:2,q:'茅盾的原名是？',o:['沈德鸿','周树人','李尧棠','舒庆春'],a:0,e:'茅盾原名沈德鸿，字雁冰。'},
+    {c:2,q:'《白杨礼赞》主要运用的表现手法是？',o:['象征','对比','夸张','拟人'],a:0,e:'文章用白杨树象征北方的抗日军民。'},
+    {c:2,q:'白杨树在文中象征？',o:['南方妇女','北方抗日军民','城市工人','青年学生'],a:1,e:'白杨树象征坚强不屈的北方抗日军民。'},
+    {c:2,q:'《我为什么而活着》的作者罗素是？',o:['英国人','法国人','德国人','美国人'],a:0,e:'罗素是英国哲学家、数学家、作家。'},
+    {c:2,q:'罗素一生追求的三件事不包括？',o:['对爱情的渴望','对知识的追求','对人类苦难的同情','对财富的追求'],a:3,e:'罗素追求爱情、知识和对人类苦难的同情。'},
+    {c:2,q:'《昆明的雨》的作者是？',o:['汪曾祺','朱自清','茅盾','严文井'],a:0,e:'《昆明的雨》作者是汪曾祺。'},
+    {c:2,q:'散文的主要特点是？',o:['形散神聚','情节曲折','严格押韵','必须以事为主'],a:0,e:'散文形散而神不散，中心凝聚。'},
+
+    // 第三单元 说明文
+    {c:3,q:'《中国石拱桥》的作者是？',o:['茅以升','叶圣陶','法布尔','竺可桢'],a:0,e:'茅以升是我国著名桥梁专家。'},
+    {c:3,q:'赵州桥的设计者是？',o:['李春','鲁班','茅以升','张择端'],a:0,e:'赵州桥由隋朝石匠李春设计建造。'},
+    {c:3,q:'赵州桥修建于？',o:['隋朝','唐朝','宋朝','明朝'],a:0,e:'赵州桥建于隋代，是世界上现存最古老的石拱桥之一。'},
+    {c:3,q:'《苏州园林》的作者是？',o:['叶圣陶','茅盾','朱自清','老舍'],a:0,e:'《苏州园林》作者是叶圣陶。'},
+    {c:3,q:'叶圣陶的原名是？',o:['叶绍钧','沈德鸿','周树人','李尧棠'],a:0,e:'叶圣陶原名叶绍钧，作家、教育家。'},
+    {c:3,q:'苏州园林的总体特征是？',o:['眼前总是一幅完美的图画','规模宏大','色彩鲜艳','完全对称'],a:0,e:'课文原句：务必使游览者无论站在哪个点上，眼前总是一幅完美的图画。'},
+    {c:3,q:'《蝉》的作者法布尔是？',o:['法国人','英国人','德国人','美国人'],a:0,e:'法布尔是法国著名昆虫学家。'},
+    {c:3,q:'《昆虫记》被称为？',o:['昆虫的史诗','科学的诗篇','自然百科','动物传奇'],a:0,e:'《昆虫记》被誉为"昆虫的史诗"。'},
+    {c:3,q:'《梦回繁华》介绍的名画是？',o:['《清明上河图》','《千里江山图》','《洛神赋图》','《女史箴图》'],a:0,e:'《梦回繁华》介绍张择端的《清明上河图》。'},
+    {c:3,q:'《清明上河图》的作者是？',o:['张择端','顾恺之','吴道子','阎立本'],a:0,e:'张择端是北宋画家，《清明上河图》描绘东京汴梁繁华景象。'},
+    {c:3,q:'常见的说明方法不包括？',o:['举例子','列数字','打比方','抒情'],a:3,e:'抒情是表达方式，不是说明方法。'},
+    {c:3,q:'说明文常见的说明顺序不包括？',o:['时间顺序','空间顺序','逻辑顺序','情感顺序'],a:3,e:'说明顺序一般是时间、空间、逻辑顺序。'},
+
+    // 第四单元 三峡山水小品
+    {c:4,q:'《三峡》的作者是？',o:['郦道元','陶弘景','吴均','苏轼'],a:0,e:'《三峡》作者是北魏地理学家郦道元。'},
+    {c:4,q:'郦道元是哪个朝代的地理学家？',o:['北魏','唐朝','宋朝','明朝'],a:0,e:'郦道元是北魏时期地理学家。'},
+    {c:4,q:'《三峡》选自？',o:['《水经注》','《山海经》','《徐霞客游记》','《梦溪笔谈》'],a:0,e:'《三峡》选自郦道元的《水经注》。'},
+    {c:4,q:'下列不含"三峡"的是？',o:['瞿塘峡','巫峡','西陵峡','虎跳峡'],a:3,e:'三峡指瞿塘峡、巫峡、西陵峡。'},
+    {c:4,q:'《答谢中书书》的作者是？',o:['陶弘景','郦道元','苏轼','吴均'],a:0,e:'《答谢中书书》作者是南朝齐梁时陶弘景。'},
+    {c:4,q:'"山川之美"的下一句是？',o:['古来共谈','天下独绝','清流见底','猿鸟乱鸣'],a:0,e:'原文：山川之美，古来共谈。'},
+    {c:4,q:'《记承天寺夜游》的作者是？',o:['苏轼','苏辙','苏洵','欧阳修'],a:0,e:'《记承天寺夜游》作者是苏轼。'},
+    {c:4,q:'苏轼的号是？',o:['东坡居士','青莲居士','易安居士','六一居士'],a:0,e:'苏轼，字子瞻，号东坡居士。'},
+    {c:4,q:'《记承天寺夜游》中描写月色的名句是？',o:['庭下如积水空明','大漠孤烟直','采菊东篱下','山随平野尽'],a:0,e:'"庭下如积水空明，水中藻、荇交横，盖竹柏影也"写月色澄澈。'},
+    {c:4,q:'《与朱元思书》的作者是？',o:['吴均','陶弘景','郦道元','苏轼'],a:0,e:'《与朱元思书》作者是南朝梁吴均。'},
+    {c:4,q:'《与朱元思书》中总领全文的句子是？',o:['奇山异水，天下独绝','风烟俱净','天山共色','鸢飞戾天者'],a:0,e:'"奇山异水，天下独绝"总括富春江山水特点。'},
+    {c:4,q:'"但少闲人如吾两人者耳"表达作者怎样的心境？',o:['贬谪的悲凉与豁达','愤怒','喜悦','思乡'],a:0,e:'"闲人"含贬谪失意，也含自我排遣的旷达。'},
+
+    // 第五单元 唐诗与诸子古文
+    {c:5,q:'"树树皆秋色，山山唯落晖"出自？',o:['《野望》','《黄鹤楼》','《使至塞上》','《钱塘湖春行》'],a:0,e:'这是王绩《野望》中的名句。'},
+    {c:5,q:'"晴川历历汉阳树，芳草萋萋鹦鹉洲"的作者是？',o:['崔颢','王绩','王维','白居易'],a:0,e:'出自崔颢《黄鹤楼》。'},
+    {c:5,q:'"大漠孤烟直，长河落日圆"的作者是？',o:['王维','李白','杜甫','王绩'],a:0,e:'出自王维《使至塞上》。'},
+    {c:5,q:'"山随平野尽，江入大荒流"出自？',o:['《渡荆门送别》','《使至塞上》','《野望》','《黄鹤楼》'],a:0,e:'出自李白《渡荆门送别》。'},
+    {c:5,q:'"几处早莺争暖树，谁家新燕啄春泥"描写的是？',o:['早春西湖','秋天山林','边塞大漠','长江夜晚'],a:0,e:'出自白居易《钱塘湖春行》，写早春西湖。'},
+    {c:5,q:'孟子名？',o:['轲','丘','周','况'],a:0,e:'孟子名轲，字子舆。'},
+    {c:5,q:'孟子是哪家学派的代表人物？',o:['儒家','道家','墨家','法家'],a:0,e:'孟子是战国时期儒家代表人物。'},
+    {c:5,q:'"富贵不能淫，贫贱不能移，威武不能屈"体现的是？',o:['大丈夫气节','隐居生活','战争策略','学习态度'],a:0,e:'这是孟子对"大丈夫"的定义。'},
+    {c:5,q:'《愚公移山》选自？',o:['《列子》','《孟子》','《史记》','《庄子》'],a:0,e:'《愚公移山》选自《列子·汤问》。'},
+    {c:5,q:'《周亚夫军细柳》选自？',o:['《史记》','《汉书》','《资治通鉴》','《左传》'],a:0,e:'选自《史记·绛侯周勃世家》。'},
+    {c:5,q:'《史记》的作者是？',o:['司马迁','司马光','班固','陈寿'],a:0,e:'《史记》作者是西汉史学家司马迁。'},
+    {c:5,q:'《史记》是我国第一部？',o:['纪传体通史','编年体史书','国别体史书','断代史'],a:0,e:'《史记》是我国第一部纪传体通史。'},
+
+    // 第六单元 诗词名著综合
+    {c:6,q:'"采菊东篱下，悠然见南山"的作者是？',o:['陶渊明','杜甫','李贺','杜牧'],a:0,e:'出自陶渊明《饮酒（其五）》。'},
+    {c:6,q:'"国破山河在，城春草木深"出自？',o:['《春望》','《饮酒》','《赤壁》','《渔家傲》'],a:0,e:'出自杜甫《春望》。'},
+    {c:6,q:'"烽火连三月，家书抵万金"的作者是？',o:['杜甫','李白','白居易','王维'],a:0,e:'出自杜甫《春望》。'},
+    {c:6,q:'"黑云压城城欲摧，甲光向日金鳞开"出自？',o:['《雁门太守行》','《春望》','《赤壁》','《饮酒》'],a:0,e:'出自李贺《雁门太守行》。'},
+    {c:6,q:'"东风不与周郎便，铜雀春深锁二乔"的作者是？',o:['杜牧','李贺','杜甫','陶渊明'],a:0,e:'出自杜牧《赤壁》。'},
+    {c:6,q:'"九万里风鹏正举"出自李清照的？',o:['《渔家傲》','《如梦令》','《浣溪沙》','《采桑子》'],a:0,e:'出自李清照《渔家傲》。'},
+    {c:6,q:'《红星照耀中国》的作者是？',o:['埃德加·斯诺','法布尔','托尔斯泰','茨威格'],a:0,e:'作者是美国记者埃德加·斯诺。'},
+    {c:6,q:'《红星照耀中国》又名？',o:['《西行漫记》','《昆虫记》','《朝花夕拾》','《呐喊》'],a:0,e:'该书又名《西行漫记》，是纪实作品。'},
+    {c:6,q:'斯诺是哪国记者？',o:['美国','英国','法国','俄国'],a:0,e:'埃德加·斯诺是美国记者。'},
+    {c:6,q:'《昆虫记》的作者是？',o:['法布尔','斯诺','陶渊明','杜甫'],a:0,e:'《昆虫记》作者是法国昆虫学家法布尔。'},
+    {c:6,q:'"老骥伏枥，志在千里"出自曹操的？',o:['《龟虽寿》','《观沧海》','《短歌行》','《归园田居》'],a:0,e:'出自曹操《龟虽寿》。'},
+    {c:6,q:'《赠从弟（其二）》的作者是？',o:['刘桢','曹植','曹操','陶渊明'],a:0,e:'《赠从弟》作者是东汉诗人刘桢。'}
+  ];
+
+  const FILL = [
+    {c:1,q:'新闻的结构包括标题、导语、主体、背景和____。',a:'结语',alt:[],e:'新闻五部分：标题、导语、主体、背景、结语。'},
+    {c:1,q:'新闻六要素：人物、时间、地点、起因、经过和____。',a:'结果',alt:[],e:'新闻六要素即记叙文六要素。'},
+    {c:1,q:'《藤野先生》的作者是____。',a:'鲁迅',alt:[],e:'选自《朝花夕拾》。'},
+    {c:1,q:'鲁迅原名____。',a:'周树人',alt:[],e:'鲁迅原名周树人，字豫才。'},
+    {c:1,q:'《回忆我的母亲》作者是____。',a:'朱德',alt:[],e:'朱德同志回忆母亲的文章。'},
+    {c:1,q:'《美丽的颜色》的作者是____。',a:'艾芙·居里',alt:[],e:'她是居里夫人的女儿。'},
+
+    {c:2,q:'《背影》的作者是____。',a:'朱自清',alt:[],e:'朱自清，字佩弦。'},
+    {c:2,q:'《白杨礼赞》的作者是____。',a:'茅盾',alt:[],e:'茅盾原名沈德鸿。'},
+    {c:2,q:'《白杨礼赞》运用____手法，借白杨树赞美北方抗日军民。',a:'象征',alt:[],e:'象征是本文主要表现手法。'},
+    {c:2,q:'《我为什么而活着》的作者是英国作家____。',a:'罗素',alt:[],e:'罗素是哲学家、数学家、作家。'},
+    {c:2,q:'《昆明的雨》的作者是____。',a:'汪曾祺',alt:[],e:'汪曾祺，当代作家。'},
+    {c:2,q:'散文的特点是"形散而____聚"。',a:'神',alt:[],e:'形散神聚是散文的基本特征。'},
+
+    {c:3,q:'《中国石拱桥》的作者是桥梁专家____。',a:'茅以升',alt:[],e:'茅以升主持修建钱塘江大桥。'},
+    {c:3,q:'赵州桥是____朝石匠李春设计建造的。',a:'隋',alt:['隋朝'],e:'赵州桥建于隋代。'},
+    {c:3,q:'《苏州园林》的作者是____。',a:'叶圣陶',alt:[],e:'叶圣陶原名叶绍钧。'},
+    {c:3,q:'《蝉》的作者是法国昆虫学家____。',a:'法布尔',alt:[],e:'著有《昆虫记》。'},
+    {c:3,q:'《昆虫记》被誉为"____的史诗"。',a:'昆虫',alt:[],e:'鲁迅称《昆虫记》为"昆虫的史诗"。'},
+    {c:3,q:'《清明上河图》的作者是北宋画家____。',a:'张择端',alt:[],e:'描绘北宋东京汴梁繁华景象。'},
+
+    {c:4,q:'《三峡》的作者是北魏地理学家____。',a:'郦道元',alt:[],e:'著有《水经注》。'},
+    {c:4,q:'《三峡》选自《____》。',a:'水经注',alt:[],e:'《水经注》是地理名著。'},
+    {c:4,q:'《答谢中书书》的作者是____。',a:'陶弘景',alt:[],e:'号华阳隐居。'},
+    {c:4,q:'《记承天寺夜游》的作者是苏轼，号____。',a:'东坡居士',alt:[],e:'苏轼字子瞻，号东坡居士。'},
+    {c:4,q:'《与朱元思书》的作者是____。',a:'吴均',alt:[],e:'南朝梁文学家。'},
+    {c:4,q:'"庭下如积水空明，水中藻、荇交横，盖____影也。"',a:'竹柏',alt:[],e:'写月光下竹柏的影子。'},
+
+    {c:5,q:'"树树皆秋色，山山唯落____。"',a:'晖',alt:[],e:'出自王绩《野望》。'},
+    {c:5,q:'"大漠孤烟直，长河落日____。"',a:'圆',alt:[],e:'出自王维《使至塞上》。'},
+    {c:5,q:'《黄鹤楼》的作者是____。',a:'崔颢',alt:[],e:'唐代诗人崔颢。'},
+    {c:5,q:'《使至塞上》的作者是____。',a:'王维',alt:[],e:'王维，字摩诘，唐代诗人。'},
+    {c:5,q:'"富贵不能淫，贫贱不能移，威武不能屈，此之谓____。"',a:'大丈夫',alt:[],e:'出自《孟子》。'},
+    {c:5,q:'《史记》的作者是西汉史学家____。',a:'司马迁',alt:[],e:'《史记》是纪传体通史。'},
+
+    {c:6,q:'"采菊东篱下，悠然见____。"',a:'南山',alt:[],e:'出自陶渊明《饮酒（其五）》。'},
+    {c:6,q:'"烽火连三月，家书抵____金。"',a:'万',alt:[],e:'出自杜甫《春望》。'},
+    {c:6,q:'《春望》的作者是____。',a:'杜甫',alt:[],e:'杜甫，字子美，号少陵野老。'},
+    {c:6,q:'《红星照耀中国》的作者是美国记者____。',a:'埃德加·斯诺',alt:['斯诺'],e:'又名《西行漫记》。'},
+    {c:6,q:'《昆虫记》的作者是____。',a:'法布尔',alt:[],e:'法国昆虫学家。'},
+    {c:6,q:'"老骥伏枥，志在千里"出自曹操的《____》。',a:'龟虽寿',alt:[],e:'曹操《龟虽寿》。'}
+  ];
+
+  const KNOW = [
+    ['新闻六要素：人物、时间、地点、起因、经过、结果','新闻结构：标题、导语、主体、背景、结语','导语是新闻开头第一句或第一段，概括核心事实','新闻体裁：消息、新闻特写、通讯、新闻评论','《消息二则》作者毛泽东，报道渡江战役','《"飞天"凌空》是新闻特写，写吕伟跳水','《一着惊海天》是通讯，写航母舰载机首次着舰','《藤野先生》作者鲁迅，选自《朝花夕拾》，回忆性散文','鲁迅原名周树人，字豫才；弃医从文源于幻灯片事件','《回忆我的母亲》作者朱德；《列夫·托尔斯泰》作者茨威格（奥地利）','《美丽的颜色》作者艾芙·居里；居里夫人发现钋和镭，两次获诺贝尔奖'],
+    ['《背影》作者朱自清，字佩弦，散文家、诗人、学者','《背影》以动作描写刻画父亲，买橘子的背影最感人','《白杨礼赞》作者茅盾，原名沈德鸿，字雁冰','象征手法：白杨树象征北方抗日军民','《永久的生命》作者严文井；《我为什么而活着》作者罗素（英国）','罗素追求：爱情、知识、对人类苦难的同情','《昆明的雨》作者汪曾祺','散文特点：形散而神聚'],
+    ['说明顺序：时间顺序、空间顺序、逻辑顺序','说明方法：举例子、列数字、作比较、打比方、分类别、下定义等','《中国石拱桥》作者茅以升，桥梁专家','赵州桥：隋朝李春设计，世界上最古老石拱桥之一；卢沟桥','《苏州园林》作者叶圣陶，原名叶绍钧','苏州园林总特征：无论站在哪个点上，眼前总是一幅完美的图画','《蝉》作者法布尔，法国昆虫学家，《昆虫记》被誉为"昆虫的史诗"','《梦回繁华》介绍张择端《清明上河图》，描绘北宋东京汴梁'],
+    ['《三峡》作者郦道元，北魏地理学家，选自《水经注》','三峡：瞿塘峡、巫峡、西陵峡','《答谢中书书》作者陶弘景，南朝齐梁，"山川之美，古来共谈"','《记承天寺夜游》作者苏轼，北宋，字子瞻，号东坡居士','"庭下如积水空明，水中藻、荇交横，盖竹柏影也"写月色','"但少闲人如吾两人者耳"含贬谪悲凉与旷达','《与朱元思书》作者吴均，南朝梁','"奇山异水，天下独绝"总领全文'],
+    ['王绩《野望》：树树皆秋色，山山唯落晖','崔颢《黄鹤楼》：晴川历历汉阳树，芳草萋萋鹦鹉洲','王维《使至塞上》：大漠孤烟直，长河落日圆','李白《渡荆门送别》：山随平野尽，江入大荒流','白居易《钱塘湖春行》：几处早莺争暖树，谁家新燕啄春泥','孟子名轲，字子舆，战国儒家代表','"得道多助，失道寡助""富贵不能淫……此之谓大丈夫""生于忧患，死于安乐"','《愚公移山》选自《列子·汤问》','《周亚夫军细柳》选自《史记》，司马迁，第一部纪传体通史'],
+    ['陶渊明《饮酒》：采菊东篱下，悠然见南山','杜甫《春望》：国破山河在，城春草木深；烽火连三月，家书抵万金','李贺《雁门太守行》：黑云压城城欲摧，甲光向日金鳞开','杜牧《赤壁》：东风不与周郎便，铜雀春深锁二乔','李清照《渔家傲》：九万里风鹏正举','《红星照耀中国》作者埃德加·斯诺，美国记者，又名《西行漫记》，纪实作品','《昆虫记》作者法布尔，被誉为"昆虫的史诗"','课外古诗词：龟虽寿（曹操）、赠从弟（刘桢）、梁甫行（曹植）等']
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'grade8ChineseWrong_v1';
+  const COUNT_KEY = 'grade8ChineseWrongCounts_v1';
+  const NEED_RIGHT = 3, FILL_BASE = 1000;
+  let mode = 'chapter', chapter = 1, fillChapter = 1, knowChapter = 1;
+  let queue = [], idx = 0, right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
+  let wrongSet = new Set(), wrongCounts = {};
+
+  function loadWrong() {
+    try { wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { wrongSet = new Set(); }
+    try {
+      const raw = JSON.parse(localStorage.getItem(COUNT_KEY) || '{}');
+      wrongCounts = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (e) { wrongCounts = {}; }
+  }
+  function saveWrong() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet]));
+      localStorage.setItem(COUNT_KEY, JSON.stringify(wrongCounts));
+    } catch (e) {}
+  }
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function isFill(id) { return id >= FILL_BASE; }
+  function getQ(id) { return isFill(id) ? FILL[id - FILL_BASE] : Q[id]; }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/[\s\u3000，,。．\.、；;：:（）()\[\]【】"'“”‘’_\-—《》]/g, '');
+  }
+  function checkFill(val, q) {
+    const v = norm(val);
+    if (!v) return false;
+    return v === norm(q.a) || (q.alt || []).some(x => norm(x) === v);
+  }
+
+  function buildChapterButtons(el, opts, current, onPick) {
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'chapter' + (opt.c === current ? ' active' : '');
+      b.textContent = opt.c === 0 ? '全部章节' : (opt.c + '. ' + opt.name);
+      b.addEventListener('click', () => {
+        el.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(opt.c);
+      });
+      el.appendChild(b);
+    });
+  }
+  const named = CHAPTERS.map((name, i) => ({ c: i + 1, name: name }));
+  buildChapterButtons($('chapters'), named, 1, c => { if (mode === 'chapter') { chapter = c; startGame(); } });
+  buildChapterButtons($('fillChapters'), [{ c: 0, name: '全部章节' }].concat(named), 1, c => { if (mode === 'fill') { fillChapter = c; startGame(); } });
+  buildChapterButtons($('knowChapters'), named, 1, c => { if (mode === 'know') { knowChapter = c; renderKnowledge(); } });
+
+  function renderKnowledge() {
+    $('knowBox').innerHTML = '<h3>' + CHAPTERS[knowChapter - 1] + ' · 知识点清单</h3><ul>' +
+      KNOW[knowChapter - 1].map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  }
+  function updateWrongCount() { $('wrongCount').textContent = wrongSet.size; }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      document.querySelectorAll('.mode-body').forEach(x => x.classList.remove('show'));
+      $('body-' + mode).classList.add('show');
+      if (mode === 'know') {
+        renderKnowledge();
+        $('question').textContent = '知识点已列在上方，看完后切到其他玩法练习。';
+        $('options').innerHTML = ''; $('explain').className = 'explain';
+        $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+        return;
+      }
+      startGame();
+    });
+  });
+
+  function startGame() {
+    $('overlay').classList.add('hidden');
+    if (mode === 'chapter') {
+      queue = shuffle(Q.map((q, i) => i).filter(i => Q[i].c === chapter));
+    } else if (mode === 'random') {
+      queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
+    } else if (mode === 'fill') {
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i).filter(id => fillChapter === 0 || FILL[id - FILL_BASE].c === fillChapter));
+    } else {
+      queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
+      if (!queue.length) {
+        $('question').textContent = '错题本是空的，先去做几道题吧。';
+        $('options').innerHTML = ''; $('qTag').textContent = '错题本';
+        $('qNum').textContent = '0 题'; $('explain').className = 'explain';
+        $('nextBtn').className = 'next'; $('resultLine').textContent = '';
+        $('bar').style.width = '0%'; updateHUD(); return;
+      }
+    }
+    idx = 0; right = 0; wrong = 0; streak = 0; answered = false; mistakes = [];
+    updateHUD(); render();
+  }
+
+  function updateHUD() {
+    $('hProgress').textContent = Math.min(idx + (answered ? 1 : 0), queue.length) + ' / ' + queue.length;
+    $('hRight').textContent = right; $('hWrong').textContent = wrong; $('hStreak').textContent = streak;
+    $('bar').style.width = queue.length ? (Math.min(idx + (answered ? 1 : 0), queue.length) / queue.length * 100) + '%' : '0%';
+  }
+
+  function render() {
+    if (idx >= queue.length) { finish(); return; }
+    const i = queue[idx], q = getQ(i);
+    answered = false;
+    const left = NEED_RIGHT - (wrongCounts[i] || 0);
+    $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
+    $('qNum').textContent = '第 ' + (idx + 1) + ' / ' + queue.length + ' 题';
+    $('question').textContent = q.q;
+    $('explain').className = 'explain'; $('explain').innerHTML = '';
+    $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+    const box = $('options'); box.innerHTML = '';
+    if (isFill(i)) {
+      box.className = 'fill-box';
+      const inp = document.createElement('input');
+      inp.className = 'fill-input'; inp.id = 'fillInput'; inp.type = 'text';
+      inp.placeholder = '输入答案后按回车'; inp.autocomplete = 'off';
+      const btn = document.createElement('button');
+      btn.className = 'submit'; btn.id = 'submitBtn'; btn.textContent = '提交答案';
+      btn.addEventListener('click', submitFill);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitFill(); } });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      box.className = 'options';
+      q.o.forEach((text, k) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
+        b.addEventListener('click', () => answer(k));
+        box.appendChild(b);
+      });
+    }
+    updateHUD();
+  }
+
+  function submitFill() {
+    if (answered) return;
+    const inp = $('fillInput'); if (!inp) return;
+    const q = getQ(queue[idx]);
+    resolveAnswer(checkFill(inp.value, q), q.a, inp);
+  }
+  function answer(k) {
+    if (answered) return;
+    const i = queue[idx], q = getQ(i), ok = k === q.a;
+    document.querySelectorAll('.opt').forEach((b, n) => {
+      b.disabled = true;
+      if (n === q.a) b.classList.add('correct');
+      if (n === k && !ok) b.classList.add('wrong');
+    });
+    resolveAnswer(ok, q.o[q.a]);
+  }
+  function resolveAnswer(ok, correctText, inputEl) {
+    if (answered) return;
+    answered = true;
+    const i = queue[idx], q = getQ(i);
+    if (inputEl) {
+      inputEl.disabled = true; inputEl.classList.add(ok ? 'correct' : 'wrong');
+      const btn = $('submitBtn'); if (btn) btn.disabled = true;
+    }
+    if (ok) {
+      right++; streak++;
+      $('resultLine').className = 'result-line ok';
+      if (wrongSet.has(i)) {
+        const n = (wrongCounts[i] || 0) + 1;
+        if (n >= NEED_RIGHT) {
+          wrongSet.delete(i); delete wrongCounts[i];
+          $('resultLine').textContent = '✓ 答对了！这道错题已掌握，移出错题本。';
+        } else {
+          wrongCounts[i] = n;
+          $('resultLine').textContent = '✓ 答对了！还需答对 ' + (NEED_RIGHT - n) + ' 次才移出错题本。';
+        }
+        saveWrong(); updateWrongCount();
+      } else { $('resultLine').textContent = '✓ 答对了！'; }
+    } else {
+      wrong++; streak = 0;
+      wrongSet.add(i); wrongCounts[i] = 0; saveWrong(); updateWrongCount(); mistakes.push(i);
+      $('resultLine').className = 'result-line no';
+      $('resultLine').textContent = '✗ 正确答案：' + correctText + '（错题计数已重置）';
+    }
+    const ex = $('explain');
+    ex.className = 'explain show' + (ok ? '' : ' bad');
+    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e + (isFill(i) ? '<br>正确答案：<b>' + correctText + '</b>' : '');
+    $('nextBtn').className = 'next show';
+    $('nextBtn').textContent = idx === queue.length - 1 ? '查看结果 →' : '下一题 →';
+    updateHUD();
+  }
+
+  $('nextBtn').addEventListener('click', () => { idx++; answered = false; render(); });
+
+  function finish() {
+    const total = queue.length;
+    const rate = total ? Math.round(right / total * 100) : 0;
+    const emoji = rate >= 90 ? '🏆' : rate >= 70 ? '🎉' : '💪';
+    let review = '';
+    if (mistakes.length) {
+      review = '<div class="review"><h3>本次错题回顾</h3>' + mistakes.map(i => {
+        const q = getQ(i), ans = isFill(i) ? q.a : q.o[q.a];
+        const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
+        return '<div class="item"><b>' + q.q + '</b><br>正确答案：' + ans + '　' + q.e + tip + '</div>';
+      }).join('') + '</div>';
+    }
+    const label = mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' :
+      mode === 'fill' ? '填空挑战 · ' + (fillChapter === 0 ? '全部章节' : CHAPTERS[fillChapter - 1]) : '错题重练';
+    $('resultCard').innerHTML =
+      '<div class="icon">' + emoji + '</div>' +
+      '<h2>' + (rate >= 90 ? '太棒了！' : rate >= 70 ? '不错，继续练！' : '再练几遍就熟了') + '</h2>' +
+      '<p>' + label + ' 完成</p>' +
+      '<div class="rgrid"><div><span>正确率</span><strong>' + rate + '%</strong></div>' +
+      '<div><span>答对 / 总数</span><strong>' + right + ' / ' + total + '</strong></div>' +
+      '<div><span>错题本</span><strong>' + wrongSet.size + '</strong></div></div>' + review +
+      '<div class="btn-row"><button class="btn-sub" id="backBtn">换个玩法</button><button class="btn-main" id="againBtn">再来一局</button></div>';
+    $('overlay').classList.remove('hidden');
+    $('againBtn').addEventListener('click', startGame);
+    $('backBtn').addEventListener('click', () => { $('overlay').classList.add('hidden'); });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!$('overlay').classList.contains('hidden')) return;
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { $('nextBtn').click(); return; }
+    if (answered || !queue.length || idx >= queue.length || isFill(queue[idx])) return;
+    const k = 'ABCD'.indexOf(e.key.toUpperCase());
+    if (k >= 0 && k < 4) answer(k);
+  });
+
+  loadWrong(); updateWrongCount(); renderKnowledge(); startGame();
+})();
+</script>
+</body>
+</html>
