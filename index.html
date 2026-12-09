@@ -104,6 +104,11 @@
     padding:6px 14px; border-radius:10px; margin:8px 8px 0 0; font-size:13px; }
 
   /* ===== 我的作品 ===== */
+  .work-group { margin-bottom:30px; }
+  .work-group > h3 { font-size:18px; margin-bottom:14px; color:#555b75; display:flex; align-items:center; gap:9px; }
+  .work-group > h3 .bar { width:6px; height:20px; border-radius:3px;
+    background:linear-gradient(180deg,#667eea,#e84393); }
+  .work-group > h3 .count { font-size:12px; font-weight:600; color:#aaa; }
   .work-card {
     background:linear-gradient(135deg,#667eea,#764ba2); color:#fff;
     border-radius:20px; padding:26px 28px; display:flex; align-items:center; gap:22px;
@@ -227,78 +232,98 @@
     <!-- 我的作品 -->
     <div class="section">
       <h2>🎨 我的小作品</h2>
-      <a class="work-card" href="https://zhouenyu314.github.io/chem-memory-game/" target="_blank">
-        <span class="icon">🎮</span>
-        <div>
-          <h3>初中化学记忆大挑战</h3>
-          <p>我自己"出品"的化学学习游戏！翻牌配对记元素、60 秒化合价快答、方程式闯关……边玩边背，错题自动收进错题本。</p>
-        </div>
-        <span class="go">去玩一下 →</span>
-      </a>
-      <a class="work-card reaction" href="https://zhouenyu314.github.io/keeper-reaction/" target="_blank">
-        <span class="icon">⚡</span>
-        <div>
-          <h3>九宫格反应训练</h3>
-          <p>格子亮起就点，测测你的反应有多快。四档难度、本机最快记录，纯反应练习，不掺别的。</p>
-        </div>
-        <span class="go">去挑战 →</span>
-      </a>
-      <a class="work-card physics" href="https://zhouenyu314.github.io/physics-grade8/" target="_blank">
-        <span class="icon">📖</span>
-        <div>
-          <h3>八年级物理上册闯关</h3>
-          <p>六章 72 道选择题 + 36 道填空题，分章节练习，还有错题本，答完立刻看解析。</p>
-        </div>
-        <span class="go">去复习 →</span>
-      </a>
-      <a class="work-card biology" href="https://zhouenyu314.github.io/biology-grade7/" target="_blank">
-        <span class="icon">🧬</span>
-        <div>
-          <h3>七年级生物上册闯关</h3>
-          <p>六单元 72 道选择题 + 36 道填空题，知识点清单、分章节练习、错题本，边玩边记住。</p>
-        </div>
-        <span class="go">去学习 →</span>
-      </a>
-      <a class="work-card geography" href="https://zhouenyu314.github.io/geography-grade7/" target="_blank">
-        <span class="icon">🌏</span>
-        <div>
-          <h3>七年级地理上册闯关</h3>
-          <p>六单元 72 道选择题 + 36 道填空题，知识点清单、分章节练习、错题本，把地图和气候记牢。</p>
-        </div>
-        <span class="go">去探索 →</span>
-      </a>
-      <a class="work-card history" href="https://zhouenyu314.github.io/history-grade7/" target="_blank">
-        <span class="icon">🏛️</span>
-        <div>
-          <h3>七年级历史上册闯关</h3>
-          <p>六单元 72 道选择题 + 36 道填空题，知识点清单、分章节练习、错题本，把历史脉络记清楚。</p>
-        </div>
-        <span class="go">去穿越 →</span>
-      </a>
-      <a class="work-card chinese" href="https://zhouenyu314.github.io/chinese-grade8/" target="_blank">
-        <span class="icon">📖</span>
-        <div>
-          <h3>八年级语文上册闯关</h3>
-          <p>六专题 72 道选择题 + 36 道填空题，知识点清单、分专题练习、错题本，把课文和古诗记牢。</p>
-        </div>
-        <span class="go">去品读 →</span>
-      </a>
-      <a class="work-card math8b" href="https://zhouenyu314.github.io/math-grade8b/" target="_blank">
-        <span class="icon">📐</span>
-        <div>
-          <h3>八年级数学下册闯关</h3>
-          <p>六单元 72 道选择题 + 36 道填空题，单元知识点、分单元练习、错题本，边玩边把公式记牢。</p>
-        </div>
-        <span class="go">去解题 →</span>
-      </a>
-      <a class="work-card physics8b" href="https://zhouenyu314.github.io/physics-grade8b/" target="_blank">
-        <span class="icon">⚙️</span>
-        <div>
-          <h3>八年级物理下册闯关</h3>
-          <p>六单元 72 道选择题 + 36 道填空题，单元总结、分单元练习、错题本，力、压强、浮力一网打尽。</p>
-        </div>
-        <span class="go">去探究 →</span>
-      </a>
+
+      <!-- 理科 -->
+      <div class="work-group">
+        <h3><span class="bar"></span>🔬 理科 <span class="count">4 个</span></h3>
+        <a class="work-card math8b" href="https://zhouenyu314.github.io/math-grade8b/" target="_blank">
+          <span class="icon">📐</span>
+          <div>
+            <h3>八年级数学下册闯关</h3>
+            <p>六单元 72 道选择题 + 36 道填空题，单元知识点、分单元练习、错题本，边玩边把公式记牢。</p>
+          </div>
+          <span class="go">去解题 →</span>
+        </a>
+        <a class="work-card physics" href="https://zhouenyu314.github.io/physics-grade8/" target="_blank">
+          <span class="icon">📖</span>
+          <div>
+            <h3>八年级物理上册闯关</h3>
+            <p>六章 72 道选择题 + 36 道填空题，分章节练习，还有错题本，答完立刻看解析。</p>
+          </div>
+          <span class="go">去复习 →</span>
+        </a>
+        <a class="work-card physics8b" href="https://zhouenyu314.github.io/physics-grade8b/" target="_blank">
+          <span class="icon">⚙️</span>
+          <div>
+            <h3>八年级物理下册闯关</h3>
+            <p>六单元 72 道选择题 + 36 道填空题，单元总结、分单元练习、错题本，力、压强、浮力一网打尽。</p>
+          </div>
+          <span class="go">去探究 →</span>
+        </a>
+        <a class="work-card" href="https://zhouenyu314.github.io/chem-memory-game/" target="_blank">
+          <span class="icon">🎮</span>
+          <div>
+            <h3>初中化学记忆大挑战</h3>
+            <p>我自己"出品"的化学学习游戏！翻牌配对记元素、60 秒化合价快答、方程式闯关……边玩边背，错题自动收进错题本。</p>
+          </div>
+          <span class="go">去玩一下 →</span>
+        </a>
+      </div>
+
+      <!-- 文科 -->
+      <div class="work-group">
+        <h3><span class="bar"></span>📖 文科 <span class="count">3 个</span></h3>
+        <a class="work-card chinese" href="https://zhouenyu314.github.io/chinese-grade8/" target="_blank">
+          <span class="icon">📖</span>
+          <div>
+            <h3>八年级语文上册闯关</h3>
+            <p>六专题 72 道选择题 + 36 道填空题，知识点清单、分专题练习、错题本，把课文和古诗记牢。</p>
+          </div>
+          <span class="go">去品读 →</span>
+        </a>
+        <a class="work-card history" href="https://zhouenyu314.github.io/history-grade7/" target="_blank">
+          <span class="icon">🏛️</span>
+          <div>
+            <h3>七年级历史上册闯关</h3>
+            <p>六单元 72 道选择题 + 36 道填空题，知识点清单、分章节练习、错题本，把历史脉络记清楚。</p>
+          </div>
+          <span class="go">去穿越 →</span>
+        </a>
+        <a class="work-card geography" href="https://zhouenyu314.github.io/geography-grade7/" target="_blank">
+          <span class="icon">🌏</span>
+          <div>
+            <h3>七年级地理上册闯关</h3>
+            <p>六单元 72 道选择题 + 36 道填空题，知识点清单、分章节练习、错题本，把地图和气候记牢。</p>
+          </div>
+          <span class="go">去探索 →</span>
+        </a>
+      </div>
+
+      <!-- 生物 -->
+      <div class="work-group">
+        <h3><span class="bar"></span>🧬 生物 <span class="count">1 个</span></h3>
+        <a class="work-card biology" href="https://zhouenyu314.github.io/biology-grade7/" target="_blank">
+          <span class="icon">🧬</span>
+          <div>
+            <h3>七年级生物上册闯关</h3>
+            <p>六单元 72 道选择题 + 36 道填空题，知识点清单、分章节练习、错题本，边玩边记住。</p>
+          </div>
+          <span class="go">去学习 →</span>
+        </a>
+      </div>
+
+      <!-- 其他 -->
+      <div class="work-group">
+        <h3><span class="bar"></span>⚡ 其他 <span class="count">1 个</span></h3>
+        <a class="work-card reaction" href="https://zhouenyu314.github.io/keeper-reaction/" target="_blank">
+          <span class="icon">⚡</span>
+          <div>
+            <h3>九宫格反应训练</h3>
+            <p>格子亮起就点，测测你的反应有多快。四档难度、本机最快记录，纯反应练习，不掺别的。</p>
+          </div>
+          <span class="go">去挑战 →</span>
+        </a>
+      </div>
     </div>
 
     <!-- 找到我 -->
