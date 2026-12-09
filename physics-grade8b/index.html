@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>八年级物理下册 · 知识闯关</title>
+<style>
+  :root {
+    --purple: #667eea; --pink: #e84393; --orange: #f0932b; --green: #0ba360; --red: #e74c3c;
+    --ink: #2d2d44; --muted: #7a7f95; --line: #e5e8f5; --card: rgba(255,255,255,.94);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #eaf5ff 0%, #eafaf5 50%, #fff8e8 100%);
+    color: var(--ink); min-height: 100vh; padding: 26px 16px 50px; -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 27px; letter-spacing: 1px; }
+  header h1 .g { background: linear-gradient(90deg, var(--purple), var(--green), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 32px rgba(102,126,234,.12); }
+
+  .modes { padding: 18px 20px; margin-bottom: 14px; }
+  .modes h2 { font-size: 14px; margin-bottom: 12px; color: var(--muted); letter-spacing: .5px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 9px 17px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s; }
+  .tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,.16); }
+  .tab.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--purple), #764ba2); }
+  .tab.tab-wrong.active { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .tab.tab-know.active { background: linear-gradient(135deg, var(--green), #0ba360); }
+  .mode-body { display: none; }
+  .mode-body.show { display: block; }
+  .chapters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chapter { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: #fafbff; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .16s; }
+  .chapter:hover { border-color: var(--purple); color: var(--purple); }
+  .chapter.active { background: #eef1ff; border-color: var(--purple); color: var(--purple); }
+  .mode-hint { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; }
+  .know-box { margin-top: 12px; background: #f5fcf9; border: 1px solid #d5efe4; border-radius: 14px; padding: 16px 18px; }
+  .know-box h3 { font-size: 15px; color: var(--green); margin-bottom: 10px; }
+  .know-box ul { list-style: none; }
+  .know-box li { position: relative; padding: 7px 0 7px 20px; font-size: 13px; line-height: 1.75; color: #4a5266; border-bottom: 1px dashed #dcefe6; }
+  .know-box li:last-child { border-bottom: 0; }
+  .know-box li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin-bottom: 14px; }
+  .hud .cell { background: rgba(255,255,255,.7); padding: 12px 6px; text-align: center; }
+  .hud .cell span { display: block; font-size: 11px; color: var(--muted); }
+  .hud .cell strong { display: block; font-size: 20px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .hud .cell.good strong { color: var(--green); }
+  .hud .cell.bad strong { color: var(--red); }
+  .hud .cell.streak strong { color: var(--orange); }
+
+  .quiz { padding: 26px 28px; }
+  .bar { height: 7px; border-radius: 6px; background: #edf0f8; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--green), var(--purple)); transition: width .3s; }
+  .qmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+  .qtag { background: #e9f8f1; color: var(--green); padding: 5px 11px; border-radius: 8px; font-weight: 700; }
+  .question { font-size: 19px; font-weight: 700; line-height: 1.7; margin-bottom: 20px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; transition: .15s; display: flex; gap: 10px; align-items: center; }
+  .opt:hover:not(:disabled) { border-color: var(--purple); background: #f7f8ff; transform: translateY(-1px); }
+  .opt .k { width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; background: #f0f2fa; color: var(--purple); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .opt.correct { border-color: var(--green); background: #eafaf3; }
+  .opt.correct .k { background: var(--green); color: #fff; }
+  .opt.wrong { border-color: var(--red); background: #fdf0ef; }
+  .opt.wrong .k { background: var(--red); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .fill-box { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fill-input { flex: 1; min-width: 200px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; outline: none; background: #fff; color: var(--ink); }
+  .fill-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(11,163,96,.12); }
+  .fill-input.correct { border-color: var(--green); background: #f0fbf6; }
+  .fill-input.wrong { border-color: var(--red); background: #fff5f4; }
+  .submit { padding: 12px 24px; border: 0; border-radius: 11px; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--green), #0ba360); }
+  .submit:disabled { opacity: .5; cursor: default; }
+  .explain { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #f7f8ff; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.8; color: #555b75; }
+  .explain.show { display: block; }
+  .explain b { color: var(--purple); }
+  .explain.bad { border-left-color: var(--red); background: #fff7f6; }
+  .explain.bad b { color: var(--red); }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .result-line { font-size: 13px; font-weight: 700; }
+  .result-line.ok { color: var(--green); }
+  .result-line.no { color: var(--red); }
+  .next { margin-left: auto; padding: 10px 22px; border: 0; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--green), #0ba360); display: none; }
+  .next.show { display: block; }
+  .side { margin-top: 14px; padding: 18px 20px; }
+  .side h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; }
+  .formula span { background: #f6f7fd; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #555b75; }
+  .formula span b { color: var(--green); }
+  .overlay { position: fixed; inset: 0; background: rgba(20,20,40,.45); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .result { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(20,20,60,.3); text-align: center; }
+  .result .icon { font-size: 40px; }
+  .result h2 { font-size: 23px; margin: 8px 0 6px; }
+  .result p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+  .rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .rgrid div { background: #f7f8fd; border-radius: 12px; padding: 12px 6px; }
+  .rgrid span { display: block; font-size: 11px; color: var(--muted); }
+  .rgrid strong { display: block; font-size: 20px; margin-top: 4px; }
+  .review { text-align: left; margin-bottom: 16px; }
+  .review h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .review .item { background: #fff7f6; border: 1px solid #f7dcd8; border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; font-size: 12px; line-height: 1.6; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button { flex: 1; padding: 12px; border: 0; border-radius: 11px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-main { color: #fff; background: linear-gradient(135deg, var(--green), #0ba360); }
+  .btn-sub { color: var(--ink); background: #f0f2fa; }
+  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } .hud { grid-template-columns: repeat(2, 1fr); } .quiz { padding: 20px; } .question { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>八年级物理下册 · <span class="g">知识闯关</span></h1>
+    <p>六个单元 · 72 道选择题 + 36 道填空题 · 单元总结 · 错题本</p>
+  </header>
+
+  <div class="panel modes">
+    <h2>选择玩法</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="chapter">单元练习</button>
+      <button class="tab" data-mode="random">随机挑战</button>
+      <button class="tab" data-mode="fill">填空挑战</button>
+      <button class="tab tab-know" data-mode="know">单元总结</button>
+      <button class="tab tab-wrong" data-mode="wrong">错题本 <span id="wrongCount">0</span></button>
+    </div>
+    <div class="mode-body show" id="body-chapter"><div class="chapters" id="chapters"></div></div>
+    <div class="mode-body" id="body-random"><div class="mode-hint">从全部 72 道选择题中随机抽 20 道，适合综合复习。</div></div>
+    <div class="mode-body" id="body-fill">
+      <div class="chapters" id="fillChapters"></div>
+      <div class="mode-hint">按单元练填空，也可选「全部单元」。自己打字作答，支持常见写法。</div>
+    </div>
+    <div class="mode-body" id="body-know">
+      <div class="chapters" id="knowChapters"></div>
+      <div class="know-box" id="knowBox"></div>
+    </div>
+    <div class="mode-body" id="body-wrong"><div class="mode-hint">选择题和填空题的错题都收在这里。答对 <b>3 次</b> 才移除，答错会重新计数。</div></div>
+  </div>
+
+  <div class="panel hud">
+    <div class="cell"><span>进度</span><strong id="hProgress">0 / 0</strong></div>
+    <div class="cell good"><span>答对</span><strong id="hRight">0</strong></div>
+    <div class="cell bad"><span>答错</span><strong id="hWrong">0</strong></div>
+    <div class="cell streak"><span>连对</span><strong id="hStreak">0</strong></div>
+  </div>
+
+  <div class="panel quiz" id="quiz">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qmeta"><span class="qtag" id="qTag">准备开始</span><span id="qNum">选择玩法后开始</span></div>
+    <div class="question" id="question">选择玩法，开始闯关吧。</div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain"></div>
+    <div class="footer-row">
+      <div class="result-line" id="resultLine"></div>
+      <button class="next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+
+  <div class="panel side">
+    <h3>高频考点速记</h3>
+    <div class="formula">
+      <span><b>力</b> 单位 N，作用是相互的</span>
+      <span><b>重力</b> G = mg（g≈9.8 N/kg）</span>
+      <span><b>牛顿第一定律</b> 又叫惯性定律</span>
+      <span><b>二力平衡</b> 等大、反向、共线、同体</span>
+      <span><b>压强</b> p = F / S</span>
+      <span><b>液体压强</b> p = ρgh</span>
+      <span><b>标准大气压</b> ≈ 1.013×10⁵ Pa</span>
+      <span><b>浮力</b> F浮 = ρ液 g V排 = G排</span>
+      <span><b>功</b> W = Fs；<b>功率</b> P = W / t</span>
+      <span><b>杠杆平衡</b> F₁l₁ = F₂l₂</span>
+      <span><b>滑轮组</b> F = G / n，s = nh</span>
+      <span><b>流体</b> 流速越大，压强越小</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="result" id="resultCard"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const CHAPTERS = ['第七章 力','第八章 运动和力','第九章 压强','第十章 浮力','第十一章 功和机械能','第十二章 简单机械'];
+  const Q = [
+    // 第七章 力
+    {c:1,q:'力的单位是下列哪一个？',o:['千克','帕斯卡','牛顿','焦耳'],a:2,e:'力的单位是牛顿，简称牛，符号N。'},
+    {c:1,q:'物体间力的作用是？',o:['单向的','相互的','有时单向','不确定'],a:1,e:'一个物体对另一个物体施力时，同时也受到对方的力，力的作用是相互的。'},
+    {c:1,q:'下列不属于力的作用效果的是？',o:['改变物体质量','改变物体形状','改变物体运动状态','使物体发生形变'],a:0,e:'力能改变形状和运动状态，但不能改变物体的质量。'},
+    {c:1,q:'力的三要素是指？',o:['大小、方向、速度','大小、质量、作用点','大小、方向、作用点','方向、速度、作用点'],a:2,e:'力的大小、方向、作用点叫力的三要素，都影响力的作用效果。'},
+    {c:1,q:'下列现象最能说明力可以改变物体运动状态的是？',o:['用力拉弹簧','用力压气球','把足球踢出去','把橡皮泥捏扁'],a:2,e:'踢球使静止的足球运动，改变了运动状态；其余是改变形状。'},
+    {c:1,q:'弹簧测力计的制作原理是？',o:['弹性限度内，弹簧伸长量与拉力成正比','弹簧越长拉力越大','弹簧越粗拉力越大','重力与质量成正比'],a:0,e:'在弹性限度内，弹簧受到的拉力越大，伸长越长，且成正比。'},
+    {c:1,q:'关于重力，下列说法正确的是？',o:['重力就是地球的引力','重力方向总是垂直向下','重力作用点一定在几何中心','重力方向总是竖直向下'],a:3,e:'重力方向竖直向下（指向地心附近），不是垂直于接触面。'},
+    {c:1,q:'质量为2kg的物体受到的重力约为（g取10N/kg）？',o:['2N','20N','0.2N','200N'],a:1,e:'G=mg=2kg×10N/kg=20N。'},
+    {c:1,q:'g=9.8N/kg 表示的含义是？',o:['1kg等于9.8N','重力是质量的9.8倍','物体重9.8kg','质量1kg的物体受到的重力是9.8N'],a:3,e:'g表示单位质量的物体所受的重力，质量为1kg的物体重力为9.8N。'},
+    {c:1,q:'重力的施力物体是？',o:['地球','物体本身','地面','支持物'],a:0,e:'重力是由于地球对物体的吸引而产生的，施力物体是地球。'},
+    {c:1,q:'关于重心，下列说法正确的是？',o:['重心一定在物体内部','形状规则的物体重心一定在几何中心','重心是重力在物体上的作用点','重心位置与质量分布无关'],a:2,e:'重心是重力的等效作用点；形状规则且质量均匀时重心才在几何中心，也可能在物体外。'},
+    {c:1,q:'下列运动中，物体运动状态没有改变的是？',o:['汽车匀速转弯','汽车沿直线匀速行驶','汽车启动加速','汽车刹车减速'],a:1,e:'匀速直线运动速度大小和方向都不变；转弯改变了方向。'},
+
+    // 第八章 运动和力
+    {c:2,q:'牛顿第一定律说明？',o:['物体运动需要力来维持','物体不受力时保持静止或匀速直线运动','力是维持运动的原因','物体受力才能运动'],a:1,e:'一切物体在不受外力时，总保持静止或匀速直线运动状态。'},
+    {c:2,q:'关于惯性，下列说法正确的是？',o:['运动的物体有惯性，静止的没有','惯性是物体的属性，只与质量有关','惯性大小与速度有关','物体受力时惯性消失'],a:1,e:'一切物体都有惯性，惯性大小只由质量决定，与运动状态、受力无关。'},
+    {c:2,q:'跳远运动员助跑是为了？',o:['利用惯性','增大惯性','减小阻力','增大重力'],a:0,e:'助跑后起跳，身体由于惯性继续向前，跳得更远；惯性大小不变。'},
+    {c:2,q:'二力平衡的条件是？',o:['大小相等、方向相同','大小不等、方向相反','大小相等、方向相反、作用在同一直线和同一物体上','作用在两个不同物体上'],a:2,e:'二力平衡必须满足：同体、等大、反向、共线。'},
+    {c:2,q:'下列物体处于平衡状态的是？',o:['匀速下落的降落伞','加速上升的电梯','正在转弯的汽车','起跑的运动员'],a:0,e:'静止或匀速直线运动都是平衡状态，匀速下落符合。'},
+    {c:2,q:'影响滑动摩擦力大小的因素是？',o:['速度和压力','压力和接触面的粗糙程度','接触面积和压力','重力和速度'],a:1,e:'滑动摩擦力与压力大小、接触面粗糙程度有关，与速度、接触面积无关。'},
+    {c:2,q:'下列做法中，为了增大摩擦的是？',o:['给自行车轴加润滑油','气垫船使船体离开水面','用滚动代替滑动','鞋底刻上花纹'],a:3,e:'鞋底花纹增大接触面粗糙程度，从而增大摩擦。'},
+    {c:2,q:'下列做法中，为了减小摩擦的是？',o:['轮胎刻上花纹','给机器转轴加润滑油','刹车时用力捏闸','体操运动员手上抹镁粉'],a:1,e:'加润滑油使接触面分离，减小摩擦。'},
+    {c:2,q:'关于摩擦力的方向，正确的是？',o:['总是与物体运动方向相反','总是与物体相对运动（或相对运动趋势）方向相反','总是与重力方向相反','总是竖直向上'],a:1,e:'摩擦力阻碍的是物体间的相对运动，方向可能与物体运动方向相同。'},
+    {c:2,q:'用水平推力推桌子但没有推动，原因是？',o:['推力小于摩擦力','推力大于摩擦力','推力等于静摩擦力','桌子没有惯性'],a:2,e:'桌子静止处于平衡状态，推力与静摩擦力大小相等、方向相反。'},
+    {c:2,q:'下列现象中，属于利用惯性的是？',o:['拍打衣服使灰尘脱落','汽车前排系安全带','刹车时乘客向前倾','运动员到终点不能立即停下'],a:0,e:'拍打衣服时衣服运动、灰尘由于惯性留下而脱落，是利用惯性；其余是防止惯性危害。'},
+    {c:2,q:'关于运动和力的关系，正确的是？',o:['力是维持物体运动的原因','物体运动越快受力越大','不受力的物体一定静止','力是改变物体运动状态的原因'],a:3,e:'力不是维持运动的原因，而是改变物体运动状态的原因。'},
+
+    // 第九章 压强
+    {c:3,q:'压强的计算公式是？',o:['p = F×S','p = S / F','p = F / S','p = ρV'],a:2,e:'压强等于压力与受力面积之比：p=F/S。'},
+    {c:3,q:'压强的单位是？',o:['帕斯卡（Pa）','牛顿（N）','焦耳（J）','瓦特（W）'],a:0,e:'压强单位是帕斯卡，简称帕，符号Pa，1Pa=1N/m²。'},
+    {c:3,q:'增大压强的方法是？',o:['增大压力、减小受力面积','减小压力、增大受力面积','减小压力、减小受力面积','增大压力、增大受力面积'],a:0,e:'由p=F/S可知，增大压力或减小受力面积都能增大压强。'},
+    {c:3,q:'下列做法中，为了减小压强的是？',o:['刀刃磨得很薄','书包背带做得较宽','图钉尖做得很尖','钉子尖磨得很尖'],a:1,e:'背带做宽增大受力面积，从而减小压强，背起来更舒服。'},
+    {c:3,q:'液体压强的计算公式是？',o:['p = F / S','p = mg','p = ρgh','p = ρV'],a:2,e:'液体内部压强p=ρgh，只与液体密度和深度有关。'},
+    {c:3,q:'关于液体压强，下列说法错误的是？',o:['液体内部向各个方向都有压强','同一深度各个方向压强相等','深度越大压强越小','压强与液体密度有关'],a:2,e:'液体压强随深度增加而增大，C错误。'},
+    {c:3,q:'连通器中装同种液体且静止时，各容器中的液面？',o:['左边高右边低','右边高左边低','总是相平','无法确定'],a:2,e:'连通器装同种液体、液体不流动时，各容器液面总保持相平。'},
+    {c:3,q:'下列不是连通器的是？',o:['茶壶','船闸','锅炉水位计','注射器'],a:3,e:'注射器不是上端开口、下端连通的结构，不属于连通器。'},
+    {c:3,q:'证明大气压存在的著名实验是？',o:['托里拆利实验','阿基米德实验','马德堡半球实验','伽利略斜面实验'],a:2,e:'马德堡半球实验有力地证明了大气压的存在；托里拆利实验测出了大气压的值。'},
+    {c:3,q:'标准大气压约等于？',o:['1.013×10⁵ Pa','1.013×10³ Pa','1.013×10⁷ Pa','760 Pa'],a:0,e:'标准大气压约1.013×10⁵Pa，相当于760mm高水银柱产生的压强。'},
+    {c:3,q:'大气压随高度的增加而？',o:['增大','不变','先增大后减小','减小'],a:3,e:'海拔越高空气越稀薄，大气压越小。'},
+    {c:3,q:'关于流体压强与流速的关系，正确的是？',o:['流速越大，压强越大','流速与压强无关','流速越大，压强越小','流速越小，压强越小'],a:2,e:'在气体和液体中，流速越大的位置压强越小。'},
+
+    // 第十章 浮力
+    {c:4,q:'浮力的方向总是？',o:['竖直向下','水平方向','任意方向','竖直向上'],a:3,e:'浸在液体或气体中的物体受到的浮力方向总是竖直向上。'},
+    {c:4,q:'浮力的施力物体是？',o:['液体或气体','物体本身','地球','容器'],a:0,e:'浮力是液体或气体对浸在其中的物体向上的托力，施力物体是液体或气体。'},
+    {c:4,q:'物体在空气中重5N，浸没在水中时测力计示数为3N，则浮力为？',o:['5N','3N','8N','2N'],a:3,e:'称重法：F浮=G−F拉=5N−3N=2N。'},
+    {c:4,q:'阿基米德原理的表达式是？',o:['F浮 = G物','F浮 = ρ物gV物','F浮 = mg','F浮 = G排'],a:3,e:'浸在液体中的物体受到的浮力等于它排开的液体所受的重力。'},
+    {c:4,q:'公式F浮=ρ液gV排中，V排表示？',o:['物体的体积','容器的体积','液体的总体积','物体排开液体的体积'],a:3,e:'V排是物体排开液体的体积，物体浸没时V排=V物。'},
+    {c:4,q:'物体完全浸没在液体中时，浮力大小与下列哪个因素无关？',o:['液体密度','排开液体的体积','浸没的深度','重力加速度'],a:2,e:'浸没后V排不变，浮力与深度无关。'},
+    {c:4,q:'钢铁制成的轮船能漂浮在水面上，是利用？',o:['增大自身重力','减小水的密度','改变浮力方向','做成空心以增大排开水的体积'],a:3,e:'轮船做成空心，排开更多水，获得更大浮力。'},
+    {c:4,q:'潜水艇实现上浮和下潜是通过改变？',o:['自身重力','自身体积','水的密度','液体深度'],a:0,e:'潜水艇靠水舱充水、排水改变自身重力实现浮沉，浮力基本不变。'},
+    {c:4,q:'物体上浮的条件是？',o:['F浮 < G','F浮 = G','F浮 > G','F浮 = 0'],a:2,e:'浮力大于重力时物体上浮；漂浮或悬浮时浮力等于重力。'},
+    {c:4,q:'物体悬浮在液体中时？',o:['F浮 > G','F浮 < G','ρ物 > ρ液','F浮 = G'],a:3,e:'悬浮时物体全部浸没且静止，浮力等于重力，物体密度等于液体密度。'},
+    {c:4,q:'同一支密度计放在不同液体中测密度时，受到的浮力？',o:['密度大的液体中浮力大','都相等','密度小的液体中浮力大','无法确定'],a:1,e:'密度计始终漂浮，浮力都等于自身重力，因此相等。'},
+    {c:4,q:'某物体漂浮在水面上，有1/3体积露出水面，则该物体密度是水的密度的？',o:['1/3','2/3','3倍','1/2'],a:1,e:'浸入体积占2/3，漂浮时ρ物/ρ水=V排/V物=2/3。'},
+
+    // 第十一章 功和机械能
+    {c:5,q:'功的计算公式是？',o:['W = F×s','W = F / s','W = s / F','W = mg'],a:0,e:'功等于力与物体在力的方向上通过距离的乘积：W=Fs。'},
+    {c:5,q:'功的单位是？',o:['牛顿（N）','帕斯卡（Pa）','焦耳（J）','瓦特（W）'],a:2,e:'功的单位是焦耳，简称焦，符号J。'},
+    {c:5,q:'做功的两个必要因素是？',o:['作用在物体上的力和物体在力的方向上移动的距离','力和速度','质量和距离','力和时间'],a:0,e:'缺一不可：有力作用在物体上，且物体沿力的方向移动了距离。'},
+    {c:5,q:'下列情况中，力对物体做了功的是？',o:['举着物体静止不动','提着物体水平匀速走动','用力推墙但墙没动','用力把物体举高'],a:3,e:'举高时力向上、物体向上移动，力做功；其余有力无距离或力与距离垂直。'},
+    {c:5,q:'功率的计算公式是？',o:['P = t / W','P = W / t','P = Fs','P = Wt'],a:1,e:'功率等于功与做功时间之比：P=W/t。'},
+    {c:5,q:'功率的单位是？',o:['焦耳（J）','牛顿（N）','帕斯卡（Pa）','瓦特（W）'],a:3,e:'功率单位是瓦特，简称瓦，符号W。'},
+    {c:5,q:'功率这个物理量表示做功的？',o:['多少','快慢','多少和快慢','大小'],a:1,e:'功率表示做功的快慢，做功相同时间越短功率越大。'},
+    {c:5,q:'动能的大小与哪些因素有关？',o:['质量和高度','质量和速度','速度和高度','质量和体积'],a:1,e:'动能与物体的质量和速度有关，速度影响更大。'},
+    {c:5,q:'重力势能的大小与哪些因素有关？',o:['质量和速度','质量和高度','速度和高度','密度和高度'],a:1,e:'重力势能与物体的质量和被举高的高度有关。'},
+    {c:5,q:'机械能包括？',o:['内能和热能','动能和势能','电能和磁能','功和功率'],a:1,e:'机械能是动能与势能（重力势能、弹性势能）的总和。'},
+    {c:5,q:'苹果从树上自由下落的过程中，能量转化情况是？',o:['动能转化为重力势能','机械能全部消失','内能转化为动能','重力势能转化为动能'],a:3,e:'下落时高度减小、速度增大，重力势能转化为动能。'},
+    {c:5,q:'不计空气阻力，单摆摆动过程中机械能？',o:['增大','减小','守恒','先增大后减小'],a:2,e:'只有动能和势能相互转化时，机械能总量保持不变（守恒）。'},
+
+    // 第十二章 简单机械
+    {c:6,q:'杠杆的平衡条件是？',o:['F₁l₂ = F₂l₁','F₁+F₂ = l₁+l₂','F₁/l₁ = F₂/l₂','F₁l₁ = F₂l₂'],a:3,e:'动力×动力臂 = 阻力×阻力臂，即F₁l₁=F₂l₂。'},
+    {c:6,q:'下列不属于杠杆五要素的是？',o:['支点','动力','阻力臂','速度'],a:3,e:'杠杆五要素是支点、动力、阻力、动力臂、阻力臂。'},
+    {c:6,q:'动力臂大于阻力臂的杠杆是？',o:['费力杠杆','等臂杠杆','省力杠杆','都不是'],a:2,e:'动力臂大于阻力臂，动力小于阻力，是省力杠杆。'},
+    {c:6,q:'下列属于省力杠杆的是？',o:['镊子','筷子','羊角锤','钓鱼竿'],a:2,e:'羊角锤动力臂大于阻力臂，省力；镊子、筷子、钓鱼竿是费力杠杆。'},
+    {c:6,q:'下列属于费力杠杆的是？',o:['镊子','开瓶器','天平','撬棒'],a:0,e:'镊子动力臂小于阻力臂，费力但省距离。'},
+    {c:6,q:'定滑轮的实质是？',o:['等臂杠杆','省力杠杆','费力杠杆','斜面'],a:0,e:'定滑轮实质是等臂杠杆，动力臂等于阻力臂，不省力。'},
+    {c:6,q:'定滑轮的特点是？',o:['能省一半力','不省力，但能改变力的方向','能省距离','既省力又改变方向'],a:1,e:'使用定滑轮不能省力，但可以改变力的方向。'},
+    {c:6,q:'动滑轮的特点是？',o:['能省一半力，但不能改变力的方向','改变方向但不省力','既省力又改变方向','不省力也不改变方向'],a:0,e:'不计摩擦和动滑轮重时，动滑轮能省一半力，但不能改变力的方向。'},
+    {c:6,q:'使用滑轮组，承担物重的绳子段数为n（不计摩擦和动滑轮重），则拉力F为？',o:['F = G / n','F = nG','F = G×n','F = G + n'],a:0,e:'n段绳子共同承担物重，拉力是物重的n分之一。'},
+    {c:6,q:'使用滑轮组时，绳子自由端移动的距离s与物体上升高度h的关系是？',o:['s = nh','s = h / n','s = h','s = n + h'],a:0,e:'物体上升h，n段绳子都要缩短h，所以自由端移动s=nh。'},
+    {c:6,q:'斜面越平缓，则？',o:['越费力','更费力但更省距离','与省力无关','越省力'],a:3,e:'斜面是省力机械，斜面越长越平缓越省力，但费距离。'},
+    {c:6,q:'天平属于？',o:['省力杠杆','等臂杠杆','费力杠杆','滑轮'],a:1,e:'天平两臂等长，实质是等臂杠杆。'}
+  ];
+
+  const FILL = [
+    {c:1,q:'力是物体对物体的____。',a:'作用',alt:[],e:'力发生在两个物体之间，是物体对物体的作用。'},
+    {c:1,q:'力的单位是____，简称牛，符号N。',a:'牛顿',alt:[],e:'力的国际单位是牛顿。'},
+    {c:1,q:'力的作用效果：改变物体的形状，改变物体的____。',a:'运动状态',alt:[],e:'力可以使物体形变，也可以改变运动状态。'},
+    {c:1,q:'力的三要素是大小、方向和____。',a:'作用点',alt:[],e:'力的三要素都会影响力的作用效果。'},
+    {c:1,q:'重力的计算公式是G=____。',a:'mg',alt:['GM','G=mg'],e:'重力等于质量乘以g。'},
+    {c:1,q:'重力的方向总是____向下。',a:'竖直',alt:['垂直'],e:'重力方向竖直向下。'},
+
+    {c:2,q:'牛顿第一定律指出：物体不受力时保持静止或____直线运动状态。',a:'匀速',alt:[],e:'牛顿第一定律又叫惯性定律。'},
+    {c:2,q:'物体保持原来运动状态不变的性质叫____。',a:'惯性',alt:[],e:'一切物体都有惯性，大小只与质量有关。'},
+    {c:2,q:'二力平衡条件：大小相等、方向相反、作用在同一直线和____。',a:'同一物体',alt:['同体','一个物体'],e:'二力平衡必须作用在同一物体上。'},
+    {c:2,q:'影响滑动摩擦力大小的因素是压力大小和接触面的____。',a:'粗糙程度',alt:['粗糙'],e:'压力越大、接触面越粗糙，滑动摩擦力越大。'},
+    {c:2,q:'用滚动代替滑动可以____摩擦。',a:'减小',alt:[],e:'滚动摩擦比滑动摩擦小得多。'},
+    {c:2,q:'物体处于静止或匀速直线运动状态，称为____状态。',a:'平衡',alt:[],e:'平衡状态下物体受平衡力作用。'},
+
+    {c:3,q:'压强的计算公式是p=____。',a:'F/S',alt:['F÷S','压力除以受力面积'],e:'压强等于压力除以受力面积。'},
+    {c:3,q:'压强的单位是帕斯卡，简称帕，符号____。',a:'Pa',alt:['pa'],e:'1Pa=1N/m²。'},
+    {c:3,q:'液体压强的计算公式是p=____。',a:'ρgh',alt:['ρ液gh','pgh'],e:'液体压强只与密度和深度有关。'},
+    {c:3,q:'上端开口、下端连通的容器叫____。',a:'连通器',alt:[],e:'连通器装同种液体静止时液面相平。'},
+    {c:3,q:'马德堡半球实验证明了____的存在。',a:'大气压',alt:['大气压强'],e:'马德堡半球实验有力证明大气压存在。'},
+    {c:3,q:'在气体和液体中，流速越大的位置压强越____。',a:'小',alt:[],e:'流速大的位置压强小，这是飞机升力的原理之一。'},
+
+    {c:4,q:'浮力的方向总是____向上。',a:'竖直',alt:[],e:'浮力方向竖直向上。'},
+    {c:4,q:'称重法测浮力：F浮=G−____（物体浸在液体中时测力计的示数）。',a:'F拉',alt:['F','拉力','弹簧测力计示数'],e:'称重法：浮力等于物重减去浸在液体中时测力计的示数。'},
+    {c:4,q:'阿基米德原理：F浮=____（用排开液体重力表示）。',a:'G排',alt:['ρ液gV排','ρgV排'],e:'浮力等于物体排开的液体所受的重力。'},
+    {c:4,q:'物体完全浸没在液体中后，浮力大小与浸没的深度____。',a:'无关',alt:[],e:'浸没后V排不变，浮力不随深度改变。'},
+    {c:4,q:'潜水艇是通过改变自身____实现上浮和下潜的。',a:'重力',alt:[],e:'潜水艇靠水舱充排水改变自身重力。'},
+    {c:4,q:'物体漂浮在液面上时，浮力____重力。',a:'等于',alt:['=', '相等'],e:'漂浮和悬浮时浮力都等于重力。'},
+
+    {c:5,q:'功的计算公式是W=____。',a:'Fs',alt:['F×s','FS'],e:'功等于力乘以物体在力的方向上移动的距离。'},
+    {c:5,q:'功的单位是____，符号J。',a:'焦耳',alt:['焦'],e:'功和能的单位都是焦耳。'},
+    {c:5,q:'功率表示做功的____。',a:'快慢',alt:[],e:'功率是表示做功快慢的物理量。'},
+    {c:5,q:'动能的大小与物体的质量和____有关。',a:'速度',alt:[],e:'质量越大、速度越大，动能越大。'},
+    {c:5,q:'重力势能的大小与物体的质量和____有关。',a:'高度',alt:[],e:'质量越大、被举得越高，重力势能越大。'},
+    {c:5,q:'机械能等于动能与____之和。',a:'势能',alt:[],e:'机械能=动能+势能（含重力势能和弹性势能）。'},
+
+    {c:6,q:'杠杆的平衡条件是F₁l₁=____。',a:'F₂l₂',alt:['F2l2','F₂L₂'],e:'动力×动力臂=阻力×阻力臂。'},
+    {c:6,q:'杠杆绕着转动的固定点叫____。',a:'支点',alt:[],e:'支点是杠杆绕其转动的点。'},
+    {c:6,q:'动力臂大于阻力臂的杠杆是____杠杆。',a:'省力',alt:[],e:'省力杠杆省力但费距离。'},
+    {c:6,q:'镊子属于____杠杆。',a:'费力',alt:[],e:'镊子动力臂小于阻力臂，费力但省距离。'},
+    {c:6,q:'定滑轮的实质是____杠杆。',a:'等臂',alt:[],e:'定滑轮不省力，但能改变力的方向。'},
+    {c:6,q:'使用滑轮组时，绳子自由端移动距离s=____（n为承担物重的绳子段数，h为物体上升高度）。',a:'nh',alt:['n h','hn'],e:'有n段绳子承担物重，自由端移动距离是物体上升高度的n倍。'}
+  ];
+
+  const KNOW = [
+    ['【本单元总结】力是物体对物体的作用，力的作用是相互的；力能改变物体形状和运动状态；力的三要素是大小、方向、作用点。',
+     '力：物体对物体的作用，发生力的作用至少有两个物体，符号F，单位牛顿（N）。',
+     '力的作用是相互的：施力物体同时也是受力物体（作用力与反作用力）。',
+     '力的作用效果：①改变物体的形状（形变）；②改变物体的运动状态（速度大小或方向改变）。',
+     '力的三要素：大小、方向、作用点，都会影响力的作用效果。',
+     '力的示意图：用带箭头的线段表示力，箭头方向表示力的方向，线段起点表示作用点。',
+     '弹力：物体由于发生弹性形变而产生的力；在弹性限度内，形变量越大弹力越大。',
+     '弹簧测力计：原理是在弹性限度内弹簧的伸长量与受到的拉力成正比；使用前要看量程、分度值并调零。',
+     '重力：由于地球吸引而使物体受到的力，G=mg，g≈9.8N/kg（粗略计算取10N/kg）。',
+     '重力方向总是竖直向下，作用点叫重心；重心是重力的等效作用点。'],
+    ['【本单元总结】牛顿第一定律揭示力不是维持运动的原因，而是改变运动状态的原因；惯性只与质量有关；二力平衡需同体、等大、反向、共线；摩擦力与压力和粗糙程度有关。',
+     '牛顿第一定律（惯性定律）：一切物体在不受外力时，总保持静止状态或匀速直线运动状态。',
+     '惯性：物体保持原来运动状态不变的性质，一切物体都有惯性，惯性大小只与质量有关。',
+     '惯性利用：跳远助跑、拍打衣服除尘；惯性防范：系安全带、保持车距。',
+     '平衡状态：静止或匀速直线运动；处于平衡状态的物体受平衡力（合力为零）。',
+     '二力平衡条件：作用在同一物体上、大小相等、方向相反、作用在同一直线上。',
+     '摩擦力：两个相互接触的物体发生相对运动或有相对运动趋势时产生的阻碍相对运动的力。',
+     '影响滑动摩擦力大小的因素：压力大小、接触面的粗糙程度；与速度、接触面积无关。',
+     '增大摩擦：增大压力、增大接触面粗糙程度、变滚动为滑动；减小摩擦：减小压力、使接触面光滑、变滑动为滚动、使接触面分离（加润滑油、气垫）。',
+     '运动和力的关系：力是改变物体运动状态的原因，不是维持运动的原因。'],
+    ['【本单元总结】压强描述压力的作用效果，p=F/S；液体压强p=ρgh只与密度和深度有关；连通器液面相平；大气压随高度增大而减小；流速越大压强越小。',
+     '压力：垂直作用在物体表面上的力，方向垂直于受力面并指向被压物体。',
+     '压强：表示压力作用效果的物理量，p=F/S，单位帕斯卡（Pa），1Pa=1N/m²。',
+     '增大压强：增大压力或减小受力面积（如刀刃磨薄）；减小压强：减小压力或增大受力面积（如书包带做宽）。',
+     '液体压强特点：液体内部向各个方向都有压强；同一深度向各方向压强相等；深度越大压强越大；密度越大压强越大。',
+     '液体压强公式：p=ρgh，h为液体的深度（从液面算起的竖直距离）。',
+     '连通器：上端开口、下端连通的容器；装同种液体且静止时各容器液面相平。应用：茶壶、船闸、锅炉水位计。',
+     '大气压：马德堡半球实验证明其存在；托里拆利实验测出其值；标准大气压约1.013×10⁵Pa（760mm水银柱）。',
+     '大气压随高度增加而减小；液体的沸点随气压减小而降低。',
+     '流体压强与流速关系：流速越大的位置压强越小（飞机升力、列车站安全线）。'],
+    ['【本单元总结】浮力方向竖直向上，来自液体或气体；阿基米德原理F浮=ρ液gV排=G排；浸没后浮力与深度无关；物体浮沉由浮力与重力（或密度）关系决定。',
+     '浮力：浸在液体（或气体）中的物体受到液体（或气体）竖直向上的托力，方向竖直向上。',
+     '称重法测浮力：F浮=G−F拉（F拉为物体浸在液体中时测力计的示数）。',
+     '阿基米德原理：浸在液体中的物体受到的浮力等于它排开的液体所受的重力，F浮=G排=ρ液gV排。',
+     'V排是物体排开液体的体积：部分浸入时V排<V物；完全浸没时V排=V物。',
+     '浮力大小与液体密度、排开液体体积有关；物体完全浸没后，浮力与浸没深度无关。',
+     '物体浮沉条件：上浮 F浮>G（ρ液>ρ物）；下沉 F浮<G（ρ液<ρ物）；悬浮 F浮=G（ρ液=ρ物）；漂浮 F浮=G（ρ液>ρ物）。',
+     '浮力的利用：轮船（空心增大V排）、潜水艇（改变自身重力）、气球和飞艇（充密度小的气体）、密度计（漂浮，浮力等于重力）。',
+     '漂浮问题常用比例关系：ρ物/ρ液 = V排/V物。',
+     '判断浮力变化时先看V排和液体密度是否改变，再看所处的状态（漂浮/悬浮时浮力始终等于重力）。'],
+    ['【本单元总结】功W=Fs，功率P=W/t表示做功快慢；动能与质量、速度有关，势能与质量、高度有关；动能和势能可相互转化，机械能守恒。',
+     '功：力与物体在力的方向上通过的距离的乘积，W=Fs，单位焦耳（J）。',
+     '做功两个必要因素：作用在物体上的力、物体在力的方向上移动的距离。',
+     '不做功的三种情况：有力无距离（劳而无功）、有距离无力（不劳无功）、力与移动方向垂直（垂直无功）。',
+     '功率：单位时间内做的功，P=W/t，单位瓦特（W），1W=1J/s；表示做功的快慢。',
+     '动能：物体由于运动而具有的能，与物体的质量和速度有关，速度影响更大。',
+     '重力势能：物体由于被举高而具有的能，与质量和高度有关；弹性势能与弹性形变程度有关。',
+     '机械能=动能+势能；动能和势能可以相互转化。',
+     '机械能守恒：只有动能和势能相互转化时（不计摩擦和空气阻力），机械能总量保持不变。',
+     '若存在摩擦，部分机械能转化为内能，机械能减少但能的总量守恒。'],
+    ['【本单元总结】杠杆平衡条件F₁l₁=F₂l₂；省力杠杆省力费距离，费力杠杆费力省距离；定滑轮改变方向，动滑轮省一半力，滑轮组既省力又能改变方向。',
+     '杠杆：在力的作用下能绕固定点转动的硬棒。',
+     '杠杆五要素：支点O、动力F₁、阻力F₂、动力臂l₁、阻力臂l₂（力臂是支点到力的作用线的垂直距离）。',
+     '杠杆平衡条件：F₁l₁=F₂l₂（动力×动力臂=阻力×阻力臂）。',
+     '杠杆分类：省力杠杆（l₁>l₂，省力费距离，如羊角锤、开瓶器、撬棒）；费力杠杆（l₁<l₂，费力省距离，如镊子、筷子、钓鱼竿）；等臂杠杆（l₁=l₂，如天平、定滑轮）。',
+     '定滑轮：实质是等臂杠杆，不省力，但能改变力的方向。',
+     '动滑轮：实质是动力臂为阻力臂2倍的杠杆，能省一半力，但不能改变力的方向，且费距离。',
+     '滑轮组：结合了定滑轮和动滑轮，既能省力又能改变方向；n段绳子承担物重时F=(G物+G动)/n（不计摩擦），s=nh。',
+     '轮轴和斜面都是省力机械：斜面越平缓（越长）越省力，但费距离。',
+     '使用任何机械都不能省功：省力必然费距离，这是功的原理。']
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'grade8bPhysicsWrong_v1';
+  const COUNT_KEY = 'grade8bPhysicsWrongCounts_v1';
+  const NEED_RIGHT = 3, FILL_BASE = 1000;
+  let mode = 'chapter', chapter = 1, fillChapter = 1, knowChapter = 1;
+  let queue = [], idx = 0, right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
+  let wrongSet = new Set(), wrongCounts = {};
+
+  function loadWrong() {
+    try { wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { wrongSet = new Set(); }
+    try {
+      const raw = JSON.parse(localStorage.getItem(COUNT_KEY) || '{}');
+      wrongCounts = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (e) { wrongCounts = {}; }
+  }
+  function saveWrong() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet]));
+      localStorage.setItem(COUNT_KEY, JSON.stringify(wrongCounts));
+    } catch (e) {}
+  }
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function isFill(id) { return id >= FILL_BASE; }
+  function getQ(id) { return isFill(id) ? FILL[id - FILL_BASE] : Q[id]; }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/[\s\u3000，,。．\.、；;：:（）()\[\]【】"'“”‘’_\-—]/g, '');
+  }
+  function checkFill(val, q) {
+    const v = norm(val);
+    if (!v) return false;
+    return v === norm(q.a) || (q.alt || []).some(x => norm(x) === v);
+  }
+
+  function buildChapterButtons(el, opts, current, onPick) {
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'chapter' + (opt.c === current ? ' active' : '');
+      b.textContent = opt.c === 0 ? '全部单元' : opt.name;
+      b.addEventListener('click', () => {
+        el.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(opt.c);
+      });
+      el.appendChild(b);
+    });
+  }
+  const named = CHAPTERS.map((name, i) => ({ c: i + 1, name: name }));
+  buildChapterButtons($('chapters'), named, 1, c => { if (mode === 'chapter') { chapter = c; startGame(); } });
+  buildChapterButtons($('fillChapters'), [{ c: 0, name: '全部单元' }].concat(named), 1, c => { if (mode === 'fill') { fillChapter = c; startGame(); } });
+  buildChapterButtons($('knowChapters'), named, 1, c => { if (mode === 'know') { knowChapter = c; renderKnowledge(); } });
+
+  function renderKnowledge() {
+    $('knowBox').innerHTML = '<h3>' + CHAPTERS[knowChapter - 1] + ' · 单元总结与知识点</h3><ul>' +
+      KNOW[knowChapter - 1].map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  }
+  function updateWrongCount() { $('wrongCount').textContent = wrongSet.size; }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      document.querySelectorAll('.mode-body').forEach(x => x.classList.remove('show'));
+      $('body-' + mode).classList.add('show');
+      if (mode === 'know') {
+        renderKnowledge();
+        $('question').textContent = '单元总结已列在上方，看完后切到其他玩法练习。';
+        $('options').innerHTML = ''; $('explain').className = 'explain';
+        $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+        return;
+      }
+      startGame();
+    });
+  });
+
+  function startGame() {
+    $('overlay').classList.add('hidden');
+    if (mode === 'chapter') {
+      queue = shuffle(Q.map((q, i) => i).filter(i => Q[i].c === chapter));
+    } else if (mode === 'random') {
+      queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
+    } else if (mode === 'fill') {
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i).filter(id => fillChapter === 0 || FILL[id - FILL_BASE].c === fillChapter));
+    } else {
+      queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
+      if (!queue.length) {
+        $('question').textContent = '错题本是空的，先去做几道题吧。';
+        $('options').innerHTML = ''; $('qTag').textContent = '错题本';
+        $('qNum').textContent = '0 题'; $('explain').className = 'explain';
+        $('nextBtn').className = 'next'; $('resultLine').textContent = '';
+        $('bar').style.width = '0%'; updateHUD(); return;
+      }
+    }
+    idx = 0; right = 0; wrong = 0; streak = 0; answered = false; mistakes = [];
+    updateHUD(); render();
+  }
+
+  function updateHUD() {
+    $('hProgress').textContent = Math.min(idx + (answered ? 1 : 0), queue.length) + ' / ' + queue.length;
+    $('hRight').textContent = right; $('hWrong').textContent = wrong; $('hStreak').textContent = streak;
+    $('bar').style.width = queue.length ? (Math.min(idx + (answered ? 1 : 0), queue.length) / queue.length * 100) + '%' : '0%';
+  }
+
+  function render() {
+    if (idx >= queue.length) { finish(); return; }
+    const i = queue[idx], q = getQ(i);
+    answered = false;
+    const left = NEED_RIGHT - (wrongCounts[i] || 0);
+    $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
+    $('qNum').textContent = '第 ' + (idx + 1) + ' / ' + queue.length + ' 题';
+    $('question').textContent = q.q;
+    $('explain').className = 'explain'; $('explain').innerHTML = '';
+    $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+    const box = $('options'); box.innerHTML = '';
+    if (isFill(i)) {
+      box.className = 'fill-box';
+      const inp = document.createElement('input');
+      inp.className = 'fill-input'; inp.id = 'fillInput'; inp.type = 'text';
+      inp.placeholder = '输入答案后按回车'; inp.autocomplete = 'off';
+      const btn = document.createElement('button');
+      btn.className = 'submit'; btn.id = 'submitBtn'; btn.textContent = '提交答案';
+      btn.addEventListener('click', submitFill);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitFill(); } });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      box.className = 'options';
+      q.o.forEach((text, k) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
+        b.addEventListener('click', () => answer(k));
+        box.appendChild(b);
+      });
+    }
+    updateHUD();
+  }
+
+  function submitFill() {
+    if (answered) return;
+    const inp = $('fillInput'); if (!inp) return;
+    const q = getQ(queue[idx]);
+    resolveAnswer(checkFill(inp.value, q), q.a, inp);
+  }
+  function answer(k) {
+    if (answered) return;
+    const i = queue[idx], q = getQ(i), ok = k === q.a;
+    document.querySelectorAll('.opt').forEach((b, n) => {
+      b.disabled = true;
+      if (n === q.a) b.classList.add('correct');
+      if (n === k && !ok) b.classList.add('wrong');
+    });
+    resolveAnswer(ok, q.o[q.a]);
+  }
+  function resolveAnswer(ok, correctText, inputEl) {
+    if (answered) return;
+    answered = true;
+    const i = queue[idx], q = getQ(i);
+    if (inputEl) {
+      inputEl.disabled = true; inputEl.classList.add(ok ? 'correct' : 'wrong');
+      const btn = $('submitBtn'); if (btn) btn.disabled = true;
+    }
+    if (ok) {
+      right++; streak++;
+      $('resultLine').className = 'result-line ok';
+      if (wrongSet.has(i)) {
+        const n = (wrongCounts[i] || 0) + 1;
+        if (n >= NEED_RIGHT) {
+          wrongSet.delete(i); delete wrongCounts[i];
+          $('resultLine').textContent = '✓ 答对了！这道错题已掌握，移出错题本。';
+        } else {
+          wrongCounts[i] = n;
+          $('resultLine').textContent = '✓ 答对了！还需答对 ' + (NEED_RIGHT - n) + ' 次才移出错题本。';
+        }
+        saveWrong(); updateWrongCount();
+      } else { $('resultLine').textContent = '✓ 答对了！'; }
+    } else {
+      wrong++; streak = 0;
+      wrongSet.add(i); wrongCounts[i] = 0; saveWrong(); updateWrongCount(); mistakes.push(i);
+      $('resultLine').className = 'result-line no';
+      $('resultLine').textContent = '✗ 正确答案：' + correctText + '（错题计数已重置）';
+    }
+    const ex = $('explain');
+    ex.className = 'explain show' + (ok ? '' : ' bad');
+    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e + (isFill(i) ? '<br>正确答案：<b>' + correctText + '</b>' : '');
+    $('nextBtn').className = 'next show';
+    $('nextBtn').textContent = idx === queue.length - 1 ? '查看结果 →' : '下一题 →';
+    updateHUD();
+  }
+
+  $('nextBtn').addEventListener('click', () => { idx++; answered = false; render(); });
+
+  function finish() {
+    const total = queue.length;
+    const rate = total ? Math.round(right / total * 100) : 0;
+    const emoji = rate >= 90 ? '🏆' : rate >= 70 ? '🎉' : '💪';
+    let review = '';
+    if (mistakes.length) {
+      review = '<div class="review"><h3>本次错题回顾</h3>' + mistakes.map(i => {
+        const q = getQ(i), ans = isFill(i) ? q.a : q.o[q.a];
+        const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
+        return '<div class="item"><b>' + q.q + '</b><br>正确答案：' + ans + '　' + q.e + tip + '</div>';
+      }).join('') + '</div>';
+    }
+    const label = mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' :
+      mode === 'fill' ? '填空挑战 · ' + (fillChapter === 0 ? '全部单元' : CHAPTERS[fillChapter - 1]) : '错题重练';
+    $('resultCard').innerHTML =
+      '<div class="icon">' + emoji + '</div>' +
+      '<h2>' + (rate >= 90 ? '太棒了！' : rate >= 70 ? '不错，继续练！' : '再练几遍就熟了') + '</h2>' +
+      '<p>' + label + ' 完成</p>' +
+      '<div class="rgrid"><div><span>正确率</span><strong>' + rate + '%</strong></div>' +
+      '<div><span>答对 / 总数</span><strong>' + right + ' / ' + total + '</strong></div>' +
+      '<div><span>错题本</span><strong>' + wrongSet.size + '</strong></div></div>' + review +
+      '<div class="btn-row"><button class="btn-sub" id="backBtn">换个玩法</button><button class="btn-main" id="againBtn">再来一局</button></div>';
+    $('overlay').classList.remove('hidden');
+    $('againBtn').addEventListener('click', startGame);
+    $('backBtn').addEventListener('click', () => { $('overlay').classList.add('hidden'); });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!$('overlay').classList.contains('hidden')) return;
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { $('nextBtn').click(); return; }
+    if (answered || !queue.length || idx >= queue.length || isFill(queue[idx])) return;
+    const k = 'ABCD'.indexOf(e.key.toUpperCase());
+    if (k >= 0 && k < 4) answer(k);
+  });
+
+  loadWrong(); updateWrongCount(); renderKnowledge(); startGame();
+})();
+</script>
+</body>
+</html>
