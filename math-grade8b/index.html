@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>八年级数学下册 · 知识闯关</title>
+<style>
+  :root {
+    --purple: #667eea; --pink: #e84393; --orange: #f0932b; --green: #0ba360; --red: #e74c3c;
+    --ink: #2d2d44; --muted: #7a7f95; --line: #e5e8f5; --card: rgba(255,255,255,.94);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #f0f6ff 0%, #eafaf5 50%, #fff9e8 100%);
+    color: var(--ink); min-height: 100vh; padding: 26px 16px 50px; -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 27px; letter-spacing: 1px; }
+  header h1 .g { background: linear-gradient(90deg, var(--purple), var(--green), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 32px rgba(102,126,234,.12); }
+
+  .modes { padding: 18px 20px; margin-bottom: 14px; }
+  .modes h2 { font-size: 14px; margin-bottom: 12px; color: var(--muted); letter-spacing: .5px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 9px 17px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s; }
+  .tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,.16); }
+  .tab.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--purple), #764ba2); }
+  .tab.tab-wrong.active { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .tab.tab-know.active { background: linear-gradient(135deg, var(--green), #0ba360); }
+  .mode-body { display: none; }
+  .mode-body.show { display: block; }
+  .chapters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chapter { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: #fafbff; font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .16s; }
+  .chapter:hover { border-color: var(--purple); color: var(--purple); }
+  .chapter.active { background: #eef1ff; border-color: var(--purple); color: var(--purple); }
+  .mode-hint { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; }
+  .know-box { margin-top: 12px; background: #f5fcf9; border: 1px solid #d5efe4; border-radius: 14px; padding: 16px 18px; }
+  .know-box h3 { font-size: 15px; color: var(--green); margin-bottom: 10px; }
+  .know-box ul { list-style: none; }
+  .know-box li { position: relative; padding: 7px 0 7px 20px; font-size: 13px; line-height: 1.75; color: #4a5266; border-bottom: 1px dashed #dcefe6; }
+  .know-box li:last-child { border-bottom: 0; }
+  .know-box li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin-bottom: 14px; }
+  .hud .cell { background: rgba(255,255,255,.7); padding: 12px 6px; text-align: center; }
+  .hud .cell span { display: block; font-size: 11px; color: var(--muted); }
+  .hud .cell strong { display: block; font-size: 20px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .hud .cell.good strong { color: var(--green); }
+  .hud .cell.bad strong { color: var(--red); }
+  .hud .cell.streak strong { color: var(--orange); }
+
+  .quiz { padding: 26px 28px; }
+  .bar { height: 7px; border-radius: 6px; background: #edf0f8; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--green), var(--purple)); transition: width .3s; }
+  .qmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+  .qtag { background: #e9f8f1; color: var(--green); padding: 5px 11px; border-radius: 8px; font-weight: 700; }
+  .question { font-size: 19px; font-weight: 700; line-height: 1.7; margin-bottom: 20px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; transition: .15s; display: flex; gap: 10px; align-items: center; }
+  .opt:hover:not(:disabled) { border-color: var(--purple); background: #f7f8ff; transform: translateY(-1px); }
+  .opt .k { width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; background: #f0f2fa; color: var(--purple); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .opt.correct { border-color: var(--green); background: #eafaf3; }
+  .opt.correct .k { background: var(--green); color: #fff; }
+  .opt.wrong { border-color: var(--red); background: #fdf0ef; }
+  .opt.wrong .k { background: var(--red); color: #fff; }
+  .opt:disabled { cursor: default; }
+  .fill-box { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fill-input { flex: 1; min-width: 200px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; outline: none; background: #fff; color: var(--ink); }
+  .fill-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(11,163,96,.12); }
+  .fill-input.correct { border-color: var(--green); background: #f0fbf6; }
+  .fill-input.wrong { border-color: var(--red); background: #fff5f4; }
+  .submit { padding: 12px 24px; border: 0; border-radius: 11px; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, var(--green), #0ba360); }
+  .submit:disabled { opacity: .5; cursor: default; }
+  .explain { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #f7f8ff; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.8; color: #555b75; }
+  .explain.show { display: block; }
+  .explain b { color: var(--purple); }
+  .explain.bad { border-left-color: var(--red); background: #fff7f6; }
+  .explain.bad b { color: var(--red); }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .result-line { font-size: 13px; font-weight: 700; }
+  .result-line.ok { color: var(--green); }
+  .result-line.no { color: var(--red); }
+  .next { margin-left: auto; padding: 10px 22px; border: 0; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 800; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--green), #0ba360); display: none; }
+  .next.show { display: block; }
+  .side { margin-top: 14px; padding: 18px 20px; }
+  .side h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; }
+  .formula span { background: #f6f7fd; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; color: #555b75; }
+  .formula span b { color: var(--green); }
+  .overlay { position: fixed; inset: 0; background: rgba(20,20,40,.45); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .result { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(20,20,60,.3); text-align: center; }
+  .result .icon { font-size: 40px; }
+  .result h2 { font-size: 23px; margin: 8px 0 6px; }
+  .result p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+  .rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .rgrid div { background: #f7f8fd; border-radius: 12px; padding: 12px 6px; }
+  .rgrid span { display: block; font-size: 11px; color: var(--muted); }
+  .rgrid strong { display: block; font-size: 20px; margin-top: 4px; }
+  .review { text-align: left; margin-bottom: 16px; }
+  .review h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .review .item { background: #fff7f6; border: 1px solid #f7dcd8; border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; font-size: 12px; line-height: 1.6; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button { flex: 1; padding: 12px; border: 0; border-radius: 11px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-main { color: #fff; background: linear-gradient(135deg, var(--green), #0ba360); }
+  .btn-sub { color: var(--ink); background: #f0f2fa; }
+  @media (max-width: 620px) { .options { grid-template-columns: 1fr; } .hud { grid-template-columns: repeat(2, 1fr); } .quiz { padding: 20px; } .question { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>八年级数学下册 · <span class="g">知识闯关</span></h1>
+    <p>六个专题 · 72 道选择题 + 36 道填空题 · 知识点清单 · 错题本</p>
+  </header>
+
+  <div class="panel modes">
+    <h2>选择玩法</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="chapter">章节练习</button>
+      <button class="tab" data-mode="random">随机挑战</button>
+      <button class="tab" data-mode="fill">填空挑战</button>
+      <button class="tab tab-know" data-mode="know">知识点</button>
+      <button class="tab tab-wrong" data-mode="wrong">错题本 <span id="wrongCount">0</span></button>
+    </div>
+    <div class="mode-body show" id="body-chapter"><div class="chapters" id="chapters"></div></div>
+    <div class="mode-body" id="body-random"><div class="mode-hint">从全部 72 道选择题中随机抽 20 道，适合综合复习。</div></div>
+    <div class="mode-body" id="body-fill">
+      <div class="chapters" id="fillChapters"></div>
+      <div class="mode-hint">按章节练填空，也可选「全部章节」。自己打字作答，支持常见写法。</div>
+    </div>
+    <div class="mode-body" id="body-know">
+      <div class="chapters" id="knowChapters"></div>
+      <div class="know-box" id="knowBox"></div>
+    </div>
+    <div class="mode-body" id="body-wrong"><div class="mode-hint">选择题和填空题的错题都收在这里。答对 <b>3 次</b> 才移除，答错会重新计数。</div></div>
+  </div>
+
+  <div class="panel hud">
+    <div class="cell"><span>进度</span><strong id="hProgress">0 / 0</strong></div>
+    <div class="cell good"><span>答对</span><strong id="hRight">0</strong></div>
+    <div class="cell bad"><span>答错</span><strong id="hWrong">0</strong></div>
+    <div class="cell streak"><span>连对</span><strong id="hStreak">0</strong></div>
+  </div>
+
+  <div class="panel quiz" id="quiz">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qmeta"><span class="qtag" id="qTag">准备开始</span><span id="qNum">选择玩法后开始</span></div>
+    <div class="question" id="question">选择玩法，开始闯关吧。</div>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain"></div>
+    <div class="footer-row">
+      <div class="result-line" id="resultLine"></div>
+      <button class="next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+
+  <div class="panel side">
+    <h3>高频考点速记</h3>
+    <div class="formula">
+      <span><b>二次根式</b> 有意义条件：被开方数 ≥ 0</span>
+      <span><b>勾股定理</b> a² + b² = c²</span>
+      <span><b>常用勾股数</b> 3,4,5 / 5,12,13 / 8,15,17</span>
+      <span><b>平行四边形</b> 对边平行且相等，对角线互相平分</span>
+      <span><b>矩形</b> 对角线相等；<b>菱形</b> 对角线垂直</span>
+      <span><b>中位线</b> 平行第三边且等于它的一半</span>
+      <span><b>一次函数</b> y = kx + b（k ≠ 0）</span>
+      <span><b>k 的符号</b> k&gt;0 递增，k&lt;0 递减</span>
+      <span><b>方差</b> 越小越稳定</span>
+      <span><b>中位数</b> 排序后中间的数；<b>众数</b> 出现最多</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="result" id="resultCard"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const CHAPTERS = ['二次根式','勾股定理','平行四边形','特殊平行四边形','一次函数','数据的分析'];
+  const Q = [
+    // 第一章 二次根式
+    {c:1,q:'下列各式是二次根式的是？',o:['√(-3)','√5','³√8','√x（x<0）'],a:1,e:'二次根式形如√a且a≥0，√5满足。'},
+    {c:1,q:'二次根式√(x-2)有意义，则x的取值范围是？',o:['x>2','x≥2','x<2','x≤2'],a:1,e:'被开方数必须非负：x-2≥0，所以x≥2。'},
+    {c:1,q:'(√5)² 等于？',o:['25','√5','5','±5'],a:2,e:'当a≥0时，(√a)²=a，所以(√5)²=5。'},
+    {c:1,q:'√((-3)²) 等于？',o:['-3','±3','9','3'],a:3,e:'√(a²)=|a|，所以√((-3)²)=|-3|=3。'},
+    {c:1,q:'下列是最简二次根式的是？',o:['√6','√8','√(1/2)','√12'],a:0,e:'√6的被开方数不含分母，也不含能开得尽方的因数。'},
+    {c:1,q:'√12 化简为？',o:['3√2','2√3','4√3','2√6'],a:1,e:'√12=√(4×3)=2√3。'},
+    {c:1,q:'√2 × √8 = ？',o:['4√2','4','2√2','16'],a:1,e:'√2×√8=√16=4。'},
+    {c:1,q:'√6 ÷ √2 = ？',o:['3','√3','√4','2'],a:1,e:'√6÷√2=√(6÷2)=√3。'},
+    {c:1,q:'与√2是同类二次根式的是？',o:['√8','√3','√12','√5'],a:0,e:'√8=2√2，化为最简后被开方数与√2相同。'},
+    {c:1,q:'√3 + 2√3 = ？',o:['3√6','√9','3√3','2√9'],a:2,e:'合并同类二次根式：系数相加，被开方数不变。'},
+    {c:1,q:'把 1/√2 分母有理化，结果是？',o:['√2','2/√2','1/2','√2/2'],a:3,e:'分子分母同乘√2：1/√2=√2/2。'},
+    {c:1,q:'若 √(x²)=5，则 x = ？',o:['5','-5','25','±5'],a:3,e:'√(x²)=|x|=5，所以x=±5。'},
+
+    // 第二章 勾股定理
+    {c:2,q:'直角三角形两直角边为3和4，斜边是？',o:['5','6','7','√7'],a:0,e:'由勾股定理：3²+4²=9+16=25，斜边=5。'},
+    {c:2,q:'直角三角形斜边13，一直角边5，另一直角边是？',o:['8','12','10','√194'],a:1,e:'√(13²-5²)=√144=12。'},
+    {c:2,q:'勾股定理的表达式是？',o:['a+b=c','a²-b²=c²','a²+b²=2c²','a²+b²=c²'],a:3,e:'直角三角形两直角边平方和等于斜边平方。'},
+    {c:2,q:'下列是勾股数的是？',o:['2,3,4','4,5,6','1,2,3','3,4,5'],a:3,e:'3²+4²=5²，3,4,5是最常见的勾股数。'},
+    {c:2,q:'等腰直角三角形直角边为1，斜边为？',o:['2','√3','1','√2'],a:3,e:'√(1²+1²)=√2。'},
+    {c:2,q:'三角形三边为5、12、13，这个三角形是？',o:['锐角三角形','钝角三角形','直角三角形','无法判断'],a:2,e:'5²+12²=25+144=169=13²，是直角三角形。'},
+    {c:2,q:'三角形三边为3、4、6，这个三角形是？',o:['直角三角形','钝角三角形','锐角三角形','等腰三角形'],a:1,e:'3²+4²=25<36=6²，最大角为钝角。'},
+    {c:2,q:'直角三角形斜边上的中线长为5，则斜边长为？',o:['5','10','2.5','20'],a:1,e:'直角三角形斜边中线等于斜边一半，斜边=2×5=10。'},
+    {c:2,q:'正方形边长为2，对角线长为？',o:['2√2','2','4','√2'],a:0,e:'对角线=√(2²+2²)=√8=2√2。'},
+    {c:2,q:'长13的梯子斜靠墙，底端离墙5，顶端离地？',o:['12','8','10','13'],a:0,e:'√(13²-5²)=12。'},
+    {c:2,q:'下列不是勾股数的是？',o:['2,3,√13','6,8,10','5,12,13','8,15,17'],a:0,e:'勾股数要求都是正整数，√13不是整数。'},
+    {c:2,q:'直角三角形两直角边比为3:4，斜边10，较短直角边为？',o:['6','8','4','5'],a:0,e:'设3k、4k、5k=10，得k=2，较短边=6。'},
+
+    // 第三章 平行四边形
+    {c:3,q:'平行四边形不具有的性质是？',o:['对边相等','对角相等','对角线互相平分','对角线相等'],a:3,e:'一般平行四边形的对角线不一定相等，矩形才相等。'},
+    {c:3,q:'平行四边形ABCD中，∠A=60°，则∠B=？',o:['60°','30°','120°','90°'],a:2,e:'邻角互补，∠B=180°-60°=120°。'},
+    {c:3,q:'平行四边形ABCD中，∠A=70°，则∠C=？',o:['110°','20°','70°','140°'],a:2,e:'平行四边形的对角相等。'},
+    {c:3,q:'平行四边形对角线交于点O，若AO=3，则AC=？',o:['3','9','6','1.5'],a:2,e:'对角线互相平分，AC=2×AO=6。'},
+    {c:3,q:'能判定四边形是平行四边形的是？',o:['一组对边平行，另一组对边相等','对角线相等','一组对边平行且相等','邻角互补'],a:2,e:'一组对边平行且相等的四边形是平行四边形。'},
+    {c:3,q:'三角形中位线平行于第三边且等于第三边的？',o:['一半','相等','两倍','三分之一'],a:0,e:'三角形中位线定理：平行且等于第三边的一半。'},
+    {c:3,q:'三角形中位线长为4，则对应第三边长为？',o:['4','2','12','8'],a:3,e:'第三边=2×中位线=8。'},
+    {c:3,q:'平行四边形是？',o:['中心对称图形','轴对称图形','既是轴对称又是中心对称','都不是'],a:0,e:'平行四边形是中心对称图形，对称中心是对角线交点。'},
+    {c:3,q:'平行四边形周长20，一边长6，则邻边长为？',o:['6','4','14','8'],a:1,e:'周长=2(a+b)=20，a+b=10，邻边=4。'},
+    {c:3,q:'平行四边形ABCD中，AB=5，BC=3，则CD=？',o:['5','3','8','2'],a:0,e:'平行四边形对边相等，CD=AB=5。'},
+    {c:3,q:'对角线互相平分的四边形是？',o:['矩形','平行四边形','菱形','梯形'],a:1,e:'对角线互相平分是平行四边形的判定条件。'},
+    {c:3,q:'平行四边形相邻两角之比为2:1，则较小角为？',o:['120°','90°','30°','60°'],a:3,e:'邻角互补，设x与2x，则3x=180°，x=60°。'},
+
+    // 第四章 特殊平行四边形
+    {c:4,q:'矩形具有而一般平行四边形不具有的性质是？',o:['对边相等','对角相等','对角线互相平分','对角线相等'],a:3,e:'矩形的对角线相等，一般平行四边形不一定。'},
+    {c:4,q:'菱形具有而一般平行四边形不具有的性质是？',o:['对边平行','对角线互相平分','对角线互相垂直','对角相等'],a:2,e:'菱形的对角线互相垂直。'},
+    {c:4,q:'正方形的对角线具有的性质是？',o:['只相等','相等且垂直','只垂直','既不相等也不垂直'],a:1,e:'正方形对角线相等、垂直且互相平分。'},
+    {c:4,q:'能判定一个四边形是矩形的是？',o:['对角线相等且互相平分','对角线互相垂直','对角线相等','一组对边平行'],a:0,e:'对角线相等且互相平分的四边形是矩形。'},
+    {c:4,q:'能判定一个平行四边形是菱形的是？',o:['对角线相等','对角相等','对角线互相垂直','对边平行'],a:2,e:'对角线互相垂直的平行四边形是菱形。'},
+    {c:4,q:'矩形ABCD中，AB=3，BC=4，则对角线AC=？',o:['5','7','12','√7'],a:0,e:'√(3²+4²)=5。'},
+    {c:4,q:'菱形两条对角线长分别为6和8，则边长为？',o:['10','7','√10','5'],a:3,e:'半对角线为3和4，边长=√(3²+4²)=5。'},
+    {c:4,q:'菱形两条对角线长分别为6和8，则面积为？',o:['24','48','20','12'],a:0,e:'菱形面积=对角线乘积÷2=6×8÷2=24。'},
+    {c:4,q:'正方形边长为2，则对角线长为？',o:['2','2√2','4','√2'],a:1,e:'对角线=2√2。'},
+    {c:4,q:'既是矩形又是菱形的图形是？',o:['平行四边形','梯形','正方形','一般四边形'],a:2,e:'正方形四角是直角且四边相等。'},
+    {c:4,q:'直角三角形斜边上的中线等于斜边的？',o:['相等','一半','两倍','三分之一'],a:1,e:'这是直角三角形的重要性质。'},
+    {c:4,q:'顺次连接矩形各边中点，所得四边形是？',o:['矩形','正方形','梯形','菱形'],a:3,e:'矩形对角线相等，所以中点四边形四边相等，是菱形。'},
+
+    // 第五章 一次函数
+    {c:5,q:'下列是一次函数的是？',o:['y=2/x','y=2x','y=x²','y=√x'],a:1,e:'一次函数形如y=kx+b（k≠0），y=2x是正比例函数，也是一次函数。'},
+    {c:5,q:'一次函数y=kx+b中，k应满足？',o:['k>0','k<0','k≠0','k=0'],a:2,e:'k不能为0，否则不是一次函数。'},
+    {c:5,q:'正比例函数的图象一定经过？',o:['原点','点(1,1)','点(0,1)','点(1,0)'],a:0,e:'正比例函数y=kx，当x=0时y=0，过原点。'},
+    {c:5,q:'一次函数y=2x+3中，k的值是？',o:['2','3','5','1'],a:0,e:'与y=kx+b对比，k=2，b=3。'},
+    {c:5,q:'对于y=-3x+1，y随x的增大而？',o:['增大','不变','减小','先增后减'],a:2,e:'k=-3<0，y随x增大而减小。'},
+    {c:5,q:'一次函数y=2x-4与y轴的交点坐标是？',o:['(0,4)','(2,0)','(-2,0)','(0,-4)'],a:3,e:'令x=0，得y=-4。'},
+    {c:5,q:'一次函数y=2x-4与x轴的交点坐标是？',o:['(0,-4)','(-2,0)','(2,0)','(0,4)'],a:2,e:'令y=0，得x=2。'},
+    {c:5,q:'一次函数y=kx+b的图象经过第一、三象限，则k？',o:['k<0','k=0','k>0','无法判断'],a:2,e:'k>0时图象从左下到右上，经过一、三象限。'},
+    {c:5,q:'把直线y=2x向上平移3个单位，得到？',o:['y=2x-3','y=5x','y=2(x+3)','y=2x+3'],a:3,e:'上下平移改变b值，向上加3。'},
+    {c:5,q:'点(1,5)在直线y=2x+b上，则b=？',o:['5','2','7','3'],a:3,e:'代入得5=2×1+b，b=3。'},
+    {c:5,q:'一次函数的图象是？',o:['抛物线','双曲线','直线','折线'],a:2,e:'一次函数图象是一条直线。'},
+    {c:5,q:'对于y=-x+2，当x=3时y=？',o:['5','-1','1','-5'],a:1,e:'y=-3+2=-1。'},
+
+    // 第六章 数据的分析
+    {c:6,q:'数据2、3、3、5、7的平均数是？',o:['3','5','4','6'],a:2,e:'(2+3+3+5+7)÷5=20÷5=4。'},
+    {c:6,q:'数据2、3、3、5、7的中位数是？',o:['3','2','4','5'],a:0,e:'排序后为2,3,3,5,7，中间数是3。'},
+    {c:6,q:'数据2、3、3、5、7的众数是？',o:['3','2','5','7'],a:0,e:'3出现2次，次数最多。'},
+    {c:6,q:'数据1、2、3、4、5的极差是？',o:['1','4','3','5'],a:1,e:'极差=最大值-最小值=5-1=4。'},
+    {c:6,q:'一组数据中出现次数最多的数据叫？',o:['平均数','中位数','方差','众数'],a:3,e:'这是众数的定义。'},
+    {c:6,q:'数据按大小排列后处于中间位置的数叫？',o:['平均数','中位数','众数','极差'],a:1,e:'这是中位数的定义。'},
+    {c:6,q:'方差反映的是数据的？',o:['平均水平','波动大小','中间位置','出现次数'],a:1,e:'方差越大波动越大，越小越稳定。'},
+    {c:6,q:'甲组方差0.5，乙组方差2，则更稳定的是？',o:['乙组','一样稳定','甲组','无法判断'],a:2,e:'方差越小越稳定。'},
+    {c:6,q:'数据3、6、9的平均数是？',o:['6','3','9','18'],a:0,e:'(3+6+9)÷3=6。'},
+    {c:6,q:'数据1、1、2、4的中位数是？',o:['1','2','3','1.5'],a:3,e:'偶数个数据取中间两数平均：(1+2)÷2=1.5。'},
+    {c:6,q:'数据5、5、5、5的方差是？',o:['5','20','1','0'],a:3,e:'所有数据都等于平均数，方差为0。'},
+    {c:6,q:'加权平均数中的"权"指？',o:['数据大小','平均数','数据的比重或出现次数','中位数'],a:2,e:'权反映各数据在总体中的重要程度。'}
+  ];
+
+  const FILL = [
+    {c:1,q:'二次根式√a有意义的条件是____。',a:'a≥0',alt:['a大于等于0','被开方数非负'],e:'被开方数必须非负。'},
+    {c:1,q:'当a≥0时，(√a)² = ____。',a:'a',alt:[],e:'这是二次根式的重要性质。'},
+    {c:1,q:'√((-4)²) = ____。',a:'4',alt:[],e:'√(a²)=|a|。'},
+    {c:1,q:'√8 化为最简二次根式是____。',a:'2√2',alt:[],e:'√8=√(4×2)=2√2。'},
+    {c:1,q:'√2 × √3 = ____。',a:'√6',alt:[],e:'√a·√b=√(ab)。'},
+    {c:1,q:'√12 化简为____。',a:'2√3',alt:[],e:'√12=√(4×3)=2√3。'},
+
+    {c:2,q:'勾股定理：直角三角形两直角边a、b，斜边c，则____。',a:'a²+b²=c²',alt:['a2+b2=c2'],e:'两直角边平方和等于斜边平方。'},
+    {c:2,q:'勾股数3、4、____。',a:'5',alt:[],e:'3²+4²=5²。'},
+    {c:2,q:'直角三角形斜边13，一直角边5，另一直角边____。',a:'12',alt:[],e:'√(169-25)=12。'},
+    {c:2,q:'等腰直角三角形直角边2，则斜边____。',a:'2√2',alt:[],e:'√(4+4)=2√2。'},
+    {c:2,q:'若三角形三边满足a²+b²=c²，则该三角形是____三角形。',a:'直角',alt:[],e:'这是勾股定理的逆定理。'},
+    {c:2,q:'直角三角形斜边上的中线等于斜边的____。',a:'一半',alt:['二分之一'],e:'重要性质。'},
+
+    {c:3,q:'平行四边形的对边____且相等。',a:'平行',alt:[],e:'平行四边形定义与性质。'},
+    {c:3,q:'平行四边形的对角线互相____。',a:'平分',alt:[],e:'对角线交点是对称中心。'},
+    {c:3,q:'平行四边形的邻角____。',a:'互补',alt:[],e:'邻角和180°。'},
+    {c:3,q:'三角形中位线平行于第三边且等于第三边的____。',a:'一半',alt:['二分之一'],e:'三角形中位线定理。'},
+    {c:3,q:'两组对边分别____的四边形是平行四边形。',a:'平行',alt:[],e:'平行四边形的判定。'},
+    {c:3,q:'平行四边形是____对称图形。',a:'中心',alt:[],e:'对称中心是对角线交点。'},
+
+    {c:4,q:'矩形的对角线____且互相平分。',a:'相等',alt:[],e:'矩形对角线相等。'},
+    {c:4,q:'菱形的对角线互相____且平分。',a:'垂直',alt:[],e:'菱形对角线垂直。'},
+    {c:4,q:'正方形既是矩形又是____。',a:'菱形',alt:[],e:'正方形兼具两者性质。'},
+    {c:4,q:'菱形对角线长6和8，则面积是____。',a:'24',alt:[],e:'面积=6×8÷2=24。'},
+    {c:4,q:'四个角都是直角的平行四边形是____。',a:'矩形',alt:[],e:'矩形的判定。'},
+    {c:4,q:'顺次连接矩形各边中点所得四边形是____。',a:'菱形',alt:[],e:'矩形对角线相等，中点四边形四边相等。'},
+
+    {c:5,q:'一次函数的一般形式是____（k≠0）。',a:'y=kx+b',alt:['y=kx＋b'],e:'k、b为常数，k≠0。'},
+    {c:5,q:'正比例函数的图象是一条经过____的直线。',a:'原点',alt:[],e:'y=kx过原点。'},
+    {c:5,q:'一次函数y=kx+b中，k>0时y随x增大而____。',a:'增大',alt:[],e:'k>0递增。'},
+    {c:5,q:'一次函数y=3x-1中，k=____。',a:'3',alt:[],e:'与y=kx+b对比。'},
+    {c:5,q:'一次函数y=kx+b的图象与y轴交点的纵坐标是____。',a:'b',alt:[],e:'令x=0，得y=b。'},
+    {c:5,q:'点(2,7)在直线y=2x+b上，则b=____。',a:'3',alt:[],e:'代入得7=4+b，b=3。'},
+
+    {c:6,q:'数据之和除以数据个数得到____。',a:'平均数',alt:[],e:'平均数反映数据的平均水平。'},
+    {c:6,q:'数据按大小排列后中间位置的数叫____。',a:'中位数',alt:[],e:'偶数个取中间两数平均。'},
+    {c:6,q:'出现次数最多的数据叫____。',a:'众数',alt:[],e:'众数反映数据的集中趋势。'},
+    {c:6,q:'极差等于最大值减去____。',a:'最小值',alt:[],e:'极差反映数据范围。'},
+    {c:6,q:'方差越小，数据越____。',a:'稳定',alt:[],e:'方差衡量波动大小。'},
+    {c:6,q:'数据1、2、3、4、5的平均数是____。',a:'3',alt:[],e:'(1+2+3+4+5)÷5=3。'}
+  ];
+
+  const KNOW = [
+    ['二次根式：形如√a（a≥0）的式子','有意义条件：被开方数 a≥0','性质：(√a)²=a（a≥0）；√(a²)=|a|','最简二次根式：被开方数不含分母，也不含能开得尽方的因数','同类二次根式：化为最简后被开方数相同','乘法：√a·√b=√(ab)（a≥0,b≥0）','除法：√a÷√b=√(a/b)（a≥0,b>0）','加减：先化简成最简，再合并同类二次根式','分母有理化：分子分母同乘有理化因式'],
+    ['勾股定理：直角三角形两直角边a、b，斜边c，则a²+b²=c²','勾股定理逆定理：若a²+b²=c²，则是直角三角形','常用勾股数：3,4,5；5,12,13；6,8,10；7,24,25；8,15,17','常见应用：求线段长、折叠问题、蚂蚁爬行最短路径','判断三角形形状：比较a²+b²与c²的大小','直角三角形斜边上的中线等于斜边的一半','赵爽弦图证明了勾股定理'],
+    ['平行四边形性质：对边平行且相等、对角相等、邻角互补','对角线互相平分；是中心对称图形','判定：两组对边分别平行 / 分别相等','判定：一组对边平行且相等；对角线互相平分；两组对角分别相等','三角形中位线：连接两边中点的线段','中位线平行于第三边且等于第三边的一半','平行线间距离处处相等'],
+    ['矩形：有一个角是直角的平行四边形；四个角都是直角','矩形对角线相等且互相平分；有三个角是直角的四边形是矩形','菱形：一组邻边相等的平行四边形；四条边都相等','菱形对角线互相垂直平分，每条对角线平分一组对角','正方形：既是矩形又是菱形，四边相等、四角直角','正方形对角线相等、垂直且互相平分','菱形面积 = 对角线乘积 ÷ 2','顺次连接矩形各边中点得菱形；连接菱形各边中点得矩形'],
+    ['函数：x是自变量，y随x变化而变化','一次函数：y=kx+b（k、b为常数，k≠0）','正比例函数：y=kx（b=0），图象过原点','图象是一条直线；k决定增减性，b决定与y轴交点','k>0时y随x增大而增大；k<0时y随x增大而减小','b>0交y轴正半轴，b<0交y轴负半轴','上下平移：y=kx+b 加/减常数','用待定系数法求解析式；一次函数与方程、不等式密切相关'],
+    ['平均数 = 所有数据之和 ÷ 数据个数','加权平均数：各数据×权数之和 ÷ 权数总和','中位数：按大小排列后中间的数（偶数个取中间两数平均）','众数：出现次数最多的数据，可能不止一个','极差 = 最大值 − 最小值','方差 s² = [(x₁-x̄)²+…+(xₙ-x̄)²] ÷ n','方差越大波动越大，越小越稳定','标准差是方差的算术平方根']
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = 'grade8bMathWrong_v1';
+  const COUNT_KEY = 'grade8bMathWrongCounts_v1';
+  const NEED_RIGHT = 3, FILL_BASE = 1000;
+  let mode = 'chapter', chapter = 1, fillChapter = 1, knowChapter = 1;
+  let queue = [], idx = 0, right = 0, wrong = 0, streak = 0, answered = false, mistakes = [];
+  let wrongSet = new Set(), wrongCounts = {};
+
+  function loadWrong() {
+    try { wrongSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) { wrongSet = new Set(); }
+    try {
+      const raw = JSON.parse(localStorage.getItem(COUNT_KEY) || '{}');
+      wrongCounts = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (e) { wrongCounts = {}; }
+  }
+  function saveWrong() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...wrongSet]));
+      localStorage.setItem(COUNT_KEY, JSON.stringify(wrongCounts));
+    } catch (e) {}
+  }
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function isFill(id) { return id >= FILL_BASE; }
+  function getQ(id) { return isFill(id) ? FILL[id - FILL_BASE] : Q[id]; }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase()
+      .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/[\s\u3000，,。．\.、；;：:（）()\[\]【】"'“”‘’_\-—]/g, '');
+  }
+  function checkFill(val, q) {
+    const v = norm(val);
+    if (!v) return false;
+    return v === norm(q.a) || (q.alt || []).some(x => norm(x) === v);
+  }
+
+  function buildChapterButtons(el, opts, current, onPick) {
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'chapter' + (opt.c === current ? ' active' : '');
+      b.textContent = opt.c === 0 ? '全部章节' : (opt.c + '. ' + opt.name);
+      b.addEventListener('click', () => {
+        el.querySelectorAll('.chapter').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(opt.c);
+      });
+      el.appendChild(b);
+    });
+  }
+  const named = CHAPTERS.map((name, i) => ({ c: i + 1, name: name }));
+  buildChapterButtons($('chapters'), named, 1, c => { if (mode === 'chapter') { chapter = c; startGame(); } });
+  buildChapterButtons($('fillChapters'), [{ c: 0, name: '全部章节' }].concat(named), 1, c => { if (mode === 'fill') { fillChapter = c; startGame(); } });
+  buildChapterButtons($('knowChapters'), named, 1, c => { if (mode === 'know') { knowChapter = c; renderKnowledge(); } });
+
+  function renderKnowledge() {
+    $('knowBox').innerHTML = '<h3>' + CHAPTERS[knowChapter - 1] + ' · 知识点清单</h3><ul>' +
+      KNOW[knowChapter - 1].map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  }
+  function updateWrongCount() { $('wrongCount').textContent = wrongSet.size; }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      document.querySelectorAll('.mode-body').forEach(x => x.classList.remove('show'));
+      $('body-' + mode).classList.add('show');
+      if (mode === 'know') {
+        renderKnowledge();
+        $('question').textContent = '知识点已列在上方，看完后切到其他玩法练习。';
+        $('options').innerHTML = ''; $('explain').className = 'explain';
+        $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+        return;
+      }
+      startGame();
+    });
+  });
+
+  function startGame() {
+    $('overlay').classList.add('hidden');
+    if (mode === 'chapter') {
+      queue = shuffle(Q.map((q, i) => i).filter(i => Q[i].c === chapter));
+    } else if (mode === 'random') {
+      queue = shuffle(Q.map((q, i) => i)).slice(0, 20);
+    } else if (mode === 'fill') {
+      queue = shuffle(FILL.map((q, i) => FILL_BASE + i).filter(id => fillChapter === 0 || FILL[id - FILL_BASE].c === fillChapter));
+    } else {
+      queue = shuffle([...wrongSet].filter(i => isFill(i) ? i - FILL_BASE < FILL.length : i >= 0 && i < Q.length));
+      if (!queue.length) {
+        $('question').textContent = '错题本是空的，先去做几道题吧。';
+        $('options').innerHTML = ''; $('qTag').textContent = '错题本';
+        $('qNum').textContent = '0 题'; $('explain').className = 'explain';
+        $('nextBtn').className = 'next'; $('resultLine').textContent = '';
+        $('bar').style.width = '0%'; updateHUD(); return;
+      }
+    }
+    idx = 0; right = 0; wrong = 0; streak = 0; answered = false; mistakes = [];
+    updateHUD(); render();
+  }
+
+  function updateHUD() {
+    $('hProgress').textContent = Math.min(idx + (answered ? 1 : 0), queue.length) + ' / ' + queue.length;
+    $('hRight').textContent = right; $('hWrong').textContent = wrong; $('hStreak').textContent = streak;
+    $('bar').style.width = queue.length ? (Math.min(idx + (answered ? 1 : 0), queue.length) / queue.length * 100) + '%' : '0%';
+  }
+
+  function render() {
+    if (idx >= queue.length) { finish(); return; }
+    const i = queue[idx], q = getQ(i);
+    answered = false;
+    const left = NEED_RIGHT - (wrongCounts[i] || 0);
+    $('qTag').textContent = CHAPTERS[q.c - 1] + (wrongSet.has(i) ? ' · 还需答对 ' + left + ' 次' : '');
+    $('qNum').textContent = '第 ' + (idx + 1) + ' / ' + queue.length + ' 题';
+    $('question').textContent = q.q;
+    $('explain').className = 'explain'; $('explain').innerHTML = '';
+    $('resultLine').textContent = ''; $('nextBtn').className = 'next';
+    const box = $('options'); box.innerHTML = '';
+    if (isFill(i)) {
+      box.className = 'fill-box';
+      const inp = document.createElement('input');
+      inp.className = 'fill-input'; inp.id = 'fillInput'; inp.type = 'text';
+      inp.placeholder = '输入答案后按回车'; inp.autocomplete = 'off';
+      const btn = document.createElement('button');
+      btn.className = 'submit'; btn.id = 'submitBtn'; btn.textContent = '提交答案';
+      btn.addEventListener('click', submitFill);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitFill(); } });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 0);
+    } else {
+      box.className = 'options';
+      q.o.forEach((text, k) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="k">' + 'ABCD'[k] + '</span><span>' + text + '</span>';
+        b.addEventListener('click', () => answer(k));
+        box.appendChild(b);
+      });
+    }
+    updateHUD();
+  }
+
+  function submitFill() {
+    if (answered) return;
+    const inp = $('fillInput'); if (!inp) return;
+    const q = getQ(queue[idx]);
+    resolveAnswer(checkFill(inp.value, q), q.a, inp);
+  }
+  function answer(k) {
+    if (answered) return;
+    const i = queue[idx], q = getQ(i), ok = k === q.a;
+    document.querySelectorAll('.opt').forEach((b, n) => {
+      b.disabled = true;
+      if (n === q.a) b.classList.add('correct');
+      if (n === k && !ok) b.classList.add('wrong');
+    });
+    resolveAnswer(ok, q.o[q.a]);
+  }
+  function resolveAnswer(ok, correctText, inputEl) {
+    if (answered) return;
+    answered = true;
+    const i = queue[idx], q = getQ(i);
+    if (inputEl) {
+      inputEl.disabled = true; inputEl.classList.add(ok ? 'correct' : 'wrong');
+      const btn = $('submitBtn'); if (btn) btn.disabled = true;
+    }
+    if (ok) {
+      right++; streak++;
+      $('resultLine').className = 'result-line ok';
+      if (wrongSet.has(i)) {
+        const n = (wrongCounts[i] || 0) + 1;
+        if (n >= NEED_RIGHT) {
+          wrongSet.delete(i); delete wrongCounts[i];
+          $('resultLine').textContent = '✓ 答对了！这道错题已掌握，移出错题本。';
+        } else {
+          wrongCounts[i] = n;
+          $('resultLine').textContent = '✓ 答对了！还需答对 ' + (NEED_RIGHT - n) + ' 次才移出错题本。';
+        }
+        saveWrong(); updateWrongCount();
+      } else { $('resultLine').textContent = '✓ 答对了！'; }
+    } else {
+      wrong++; streak = 0;
+      wrongSet.add(i); wrongCounts[i] = 0; saveWrong(); updateWrongCount(); mistakes.push(i);
+      $('resultLine').className = 'result-line no';
+      $('resultLine').textContent = '✗ 正确答案：' + correctText + '（错题计数已重置）';
+    }
+    const ex = $('explain');
+    ex.className = 'explain show' + (ok ? '' : ' bad');
+    ex.innerHTML = '<b>' + (ok ? '解析：' : '错在哪：') + '</b>' + q.e + (isFill(i) ? '<br>正确答案：<b>' + correctText + '</b>' : '');
+    $('nextBtn').className = 'next show';
+    $('nextBtn').textContent = idx === queue.length - 1 ? '查看结果 →' : '下一题 →';
+    updateHUD();
+  }
+
+  $('nextBtn').addEventListener('click', () => { idx++; answered = false; render(); });
+
+  function finish() {
+    const total = queue.length;
+    const rate = total ? Math.round(right / total * 100) : 0;
+    const emoji = rate >= 90 ? '🏆' : rate >= 70 ? '🎉' : '💪';
+    let review = '';
+    if (mistakes.length) {
+      review = '<div class="review"><h3>本次错题回顾</h3>' + mistakes.map(i => {
+        const q = getQ(i), ans = isFill(i) ? q.a : q.o[q.a];
+        const tip = wrongSet.has(i) ? '（还需答对 ' + (NEED_RIGHT - (wrongCounts[i] || 0)) + ' 次）' : '（已掌握）';
+        return '<div class="item"><b>' + q.q + '</b><br>正确答案：' + ans + '　' + q.e + tip + '</div>';
+      }).join('') + '</div>';
+    }
+    const label = mode === 'chapter' ? CHAPTERS[chapter - 1] : mode === 'random' ? '随机挑战' :
+      mode === 'fill' ? '填空挑战 · ' + (fillChapter === 0 ? '全部章节' : CHAPTERS[fillChapter - 1]) : '错题重练';
+    $('resultCard').innerHTML =
+      '<div class="icon">' + emoji + '</div>' +
+      '<h2>' + (rate >= 90 ? '太棒了！' : rate >= 70 ? '不错，继续练！' : '再练几遍就熟了') + '</h2>' +
+      '<p>' + label + ' 完成</p>' +
+      '<div class="rgrid"><div><span>正确率</span><strong>' + rate + '%</strong></div>' +
+      '<div><span>答对 / 总数</span><strong>' + right + ' / ' + total + '</strong></div>' +
+      '<div><span>错题本</span><strong>' + wrongSet.size + '</strong></div></div>' + review +
+      '<div class="btn-row"><button class="btn-sub" id="backBtn">换个玩法</button><button class="btn-main" id="againBtn">再来一局</button></div>';
+    $('overlay').classList.remove('hidden');
+    $('againBtn').addEventListener('click', startGame);
+    $('backBtn').addEventListener('click', () => { $('overlay').classList.add('hidden'); });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!$('overlay').classList.contains('hidden')) return;
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { $('nextBtn').click(); return; }
+    if (answered || !queue.length || idx >= queue.length || isFill(queue[idx])) return;
+    const k = 'ABCD'.indexOf(e.key.toUpperCase());
+    if (k >= 0 && k < 4) answer(k);
+  });
+
+  loadWrong(); updateWrongCount(); renderKnowledge(); startGame();
+})();
+</script>
+</body>
+</html>
