@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>圣诞 Bible 知识快答</title>
+<style>
+:root{
+  --red:#c0392b; --deep:#96281b; --green:#27ae60; --gold:#f1c40f;
+  --ink:#2d2d44; --muted:#7a7f95; --line:#e5e8f5; --card:rgba(255,255,255,.96);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;padding:24px 14px 50px;color:var(--ink);
+  background:linear-gradient(160deg,#0b3d2e 0%,#145a32 45%,#7b241c 100%);
+  position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.snow i{position:absolute;top:-20px;color:#fff;opacity:.7;font-size:14px;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+.app{max-width:760px;margin:0 auto;position:relative;z-index:1;}
+header{text-align:center;color:#fff;margin-bottom:18px;position:relative;}
+header h1{font-size:27px;letter-spacing:1px;text-shadow:0 2px 10px rgba(0,0,0,.3);}
+header p{font-size:13px;opacity:.85;margin-top:8px;}
+.panel{background:var(--card);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.25);}
+.start{padding:26px;}
+.start h2{font-size:17px;margin-bottom:6px;}
+.start .sub{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.7;}
+.topics{display:flex;flex-wrap:wrap;gap:9px;}
+.topic{padding:11px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;transition:.18s;}
+.topic:hover{border-color:var(--green);transform:translateY(-2px);}
+.topic.all{background:linear-gradient(135deg,var(--red),var(--deep));color:#fff;border-color:transparent;}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;overflow:hidden;border-radius:16px;margin-bottom:14px;}
+.hud .cell{background:rgba(255,255,255,.9);padding:11px 6px;text-align:center;}
+.hud .cell span{display:block;font-size:11px;color:var(--muted);}
+.hud .cell strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums;}
+.hud .cell.combo strong{color:var(--gold);}
+.hud .cell.score strong{color:var(--green);}
+.quiz{padding:24px 26px;}
+.timer{height:8px;border-radius:6px;background:#edf0f8;overflow:hidden;margin-bottom:16px;}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .1s linear;}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;font-size:12px;color:var(--muted);}
+.qtag{background:#eafaf3;color:var(--green);padding:5px 11px;border-radius:8px;font-weight:700;}
+.qcombo{color:var(--gold);font-weight:800;}
+.question{font-size:19px;font-weight:700;line-height:1.65;margin-bottom:18px;}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt{text-align:left;padding:14px 15px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font:inherit;font-size:14px;color:var(--ink);cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:center;}
+.opt:hover:not(:disabled){border-color:var(--green);background:#f2fbf6;transform:translateY(-1px);}
+.opt .k{width:26px;height:26px;flex:0 0 26px;border-radius:7px;background:#f0f2fa;color:var(--purple,#667eea);
+  font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;background:#eef1ff;color:#667eea;}
+.opt.correct{border-color:var(--green);background:#eafaf3;}
+.opt.correct .k{background:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fdf0ef;}
+.opt.wrong .k{background:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.explain{display:none;margin-top:16px;padding:13px 15px;border-radius:12px;background:#f7f8ff;
+  border-left:4px solid var(--green);font-size:13px;line-height:1.75;color:#555b75;}
+.explain.show{display:block;}
+.explain.bad{border-left-color:var(--red);background:#fff7f6;}
+.explain b{color:var(--green);}
+.explain.bad b{color:var(--red);}
+.result{padding:30px;text-align:center;}
+.result .icon{font-size:44px;}
+.result h2{font-size:24px;margin:8px 0 6px;}
+.result p{color:var(--muted);font-size:13px;margin-bottom:16px;}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.rgrid div{background:#f7f8fd;border-radius:12px;padding:12px 6px;}
+.rgrid span{display:block;font-size:11px;color:var(--muted);}
+.rgrid strong{display:block;font-size:20px;margin-top:4px;}
+.review{text-align:left;margin-bottom:16px;max-height:260px;overflow:auto;}
+.review h3{font-size:13px;color:var(--muted);margin-bottom:8px;}
+.review .item{background:#fff7f6;border:1px solid #f7dcd8;border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:12px;line-height:1.6;}
+.btn-row{display:flex;gap:10px;}
+.btn-row button{flex:1;padding:12px;border:0;border-radius:11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;}
+.btn-main{color:#fff;background:linear-gradient(135deg,var(--red),var(--deep));}
+.btn-sub{color:var(--ink);background:#f0f2fa;}
+.music-btn{position:absolute;top:0;right:2px;padding:7px 13px;border-radius:20px;border:1.5px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;backdrop-filter:blur(3px);}
+.music-btn:hover{background:rgba(255,255,255,.28);}
+.music-btn.on{background:var(--gold);color:#5a4300;border-color:var(--gold);}
+@media(max-width:600px){.options{grid-template-columns:1fr}.quiz{padding:20px}.question{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="app">
+  <header>
+    <h1>🎄 圣诞 Bible 知识快答</h1>
+    <p>圣经里的圣诞故事 · 选择题快答 · 每题 15 秒 · 连续答对有连击奖励</p>
+    <button class="music-btn" id="musicBtn" type="button">🔇 音乐关闭</button>
+  </header>
+
+  <div class="panel start" id="startPanel">
+    <h2>选择题目范围</h2>
+    <div class="sub">题目围绕圣经中耶稣降生的叙事，按文化知识角度呈现。选一个主题，或直接全部随机。</div>
+    <div class="topics" id="topics"></div>
+  </div>
+
+  <div id="gameArea" style="display:none">
+    <div class="hud">
+      <div class="cell"><span>进度</span><strong id="hProg">0 / 0</strong></div>
+      <div class="cell combo"><span>连击</span><strong id="hCombo">0</strong></div>
+      <div class="cell score"><span>得分</span><strong id="hScore">0</strong></div>
+    </div>
+    <div class="panel quiz">
+      <div class="timer"><i id="timerBar"></i></div>
+      <div class="qmeta"><span class="qtag" id="qTag">准备</span><span class="qcombo" id="qCombo"></span></div>
+      <div class="question" id="question">准备好了吗？</div>
+      <div class="options" id="options"></div>
+      <div class="explain" id="explain"></div>
+    </div>
+  </div>
+
+  <div class="panel result" id="resultPanel" style="display:none">
+    <div class="icon" id="rIcon">🎁</div>
+    <h2 id="rTitle">完成！</h2>
+    <p id="rSub">本局结果</p>
+    <div class="rgrid">
+      <div><span>正确率</span><strong id="rRate">0%</strong></div>
+      <div><span>答对</span><strong id="rRight">0</strong></div>
+      <div><span>最高连击</span><strong id="rCombo">0</strong></div>
+    </div>
+    <div class="review" id="rReview"></div>
+    <div class="btn-row">
+      <button class="btn-sub" id="backBtn">换主题</button>
+      <button class="btn-main" id="againBtn">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const TOPICS = ["天使报喜", "伯利恒之旅", "牧羊人与天使", "东方贤士", "逃往埃及", "圣诞意义"];
+  const Q = [{"t": 1, "q": "向玛利亚报喜的天使叫什么名字？", "o": ["米迦勒", "拉斐尔", "乌列", "加百列"], "a": 3, "e": "天使加百列奉神差遣到拿撒勒，向玛利亚报喜。"}, {"t": 1, "q": "玛利亚当时住在哪座城市？", "o": ["伯利恒", "耶路撒冷", "拿撒勒", "迦百农"], "a": 2, "e": "玛利亚住在加利利的拿撒勒城。"}, {"t": 1, "q": "约瑟的职业是什么？", "o": ["渔夫", "牧羊人", "木匠", "医生"], "a": 2, "e": "约瑟是木匠，也是大卫王的后裔。"}, {"t": 1, "q": "约瑟是哪位国王的后裔？", "o": ["所罗门王", "扫罗王", "大卫王", "希律王"], "a": 2, "e": "约瑟属于大卫的家族，因此需回伯利恒登记。"}, {"t": 1, "q": "天使告诉玛利亚，她将生下的孩子叫什么？", "o": ["耶稣", "约翰", "以马内利", "弥赛亚"], "a": 0, "e": "天使说：\"你要给他起名叫耶稣。\""}, {"t": 1, "q": "“以马内利”是什么意思？", "o": ["平安喜乐", "救世主", "神与我们同在", "光的使者"], "a": 2, "e": "以马内利意为\"神与我们同在\"。"}, {"t": 1, "q": "天使向约瑟显现，安慰他不要害怕做什么？", "o": ["前往埃及", "娶玛利亚为妻", "面见希律", "牧养羊群"], "a": 1, "e": "天使告诉约瑟不要怕，只管娶玛利亚为妻。"}, {"t": 1, "q": "玛利亚回应天使时说：“我是主的____。”", "o": ["使女", "仆人", "女儿", "妻子"], "a": 0, "e": "玛利亚说：\"我是主的使女，情愿照你的话成就在我身上。\""}, {"t": 1, "q": "约瑟从梦中醒来后做了什么？", "o": ["逃往埃及", "去圣殿", "照天使的指示娶玛利亚", "寻找牧羊人"], "a": 2, "e": "约瑟醒来后照主使者的吩咐把玛利亚娶过来。"}, {"t": 1, "q": "加百列还向谁显现，预言施洗约翰的诞生？", "o": ["西面", "亚拿", "撒迦利亚", "尼哥底母"], "a": 2, "e": "加百列在圣殿向撒迦利亚显现，预言他将有儿子约翰。"}, {"t": 1, "q": "玛利亚要去拜访的亲戚伊丽莎白，当时怀孕多久了？", "o": ["三个月", "六个月", "九个月", "刚怀孕"], "a": 1, "e": "天使告诉玛利亚，她的亲戚伊丽莎白已经怀孕六个月。"}, {"t": 1, "q": "天使加百列向玛利亚问安时说了什么？", "o": ["蒙大恩的女子，主和你同在", "平安喜乐的主宰", "你要生一个儿子", "神的使者来了"], "a": 0, "e": "加百列说：\"蒙大恩的女子，我问你安，主和你同在了！\""}, {"t": 1, "q": "玛利亚听见天使的话后，心里有什么反应？", "o": ["惊慌", "大喜", "愤怒", "困倦"], "a": 0, "e": "玛利亚因这话就惊慌，又反复思想这样问安是什么意思。"}, {"t": 1, "q": "天使说玛利亚的儿子要被称为什么？", "o": ["君王之子", "先知之子", "祭司之子", "至高者的儿子"], "a": 3, "e": "天使说：\"他要为大，称为至高者的儿子。\""}, {"t": 1, "q": "天使说谁将把大卫的宝座赐给耶稣？", "o": ["希律王", "凯撒", "主神", "撒迦利亚"], "a": 2, "e": "\"主神要把他祖大卫的位给他。\""}, {"t": 1, "q": "天使说耶稣的国度将如何？", "o": ["很快结束", "只在以色列", "没有穷尽", "只延续百年"], "a": 2, "e": "\"他要作雅各家的王，直到永远；他的国也没有穷尽。\""}, {"t": 1, "q": "玛利亚问：\"我尚未结婚，怎么能有这事呢？\"天使怎么回答？", "o": ["你要先结婚", "圣灵要临到你身上", "这不可能", "去问祭司"], "a": 1, "e": "天使说：\"圣灵要临到你身上，至高者的能力要荫庇你。\""}, {"t": 1, "q": "伊丽莎白的丈夫是谁？", "o": ["撒迦利亚", "约瑟", "西面", "尼哥底母"], "a": 0, "e": "伊丽莎白是祭司撒迦利亚的妻子。"}, {"t": 1, "q": "玛利亚见到伊丽莎白时，腹中的约翰有什么反应？", "o": ["跳动", "安静", "哭泣", "翻身"], "a": 0, "e": "玛利亚一问安，伊丽莎白腹中的胎儿就跳动，伊丽莎白也被圣灵充满。"}, {"t": 1, "q": "伊丽莎白称玛利亚为什么？", "o": ["亲爱的姐妹", "尊贵的王后", "智慧的妇人", "有福的女子"], "a": 3, "e": "伊丽莎白高声说：\"你在妇女中是有福的！\""}, {"t": 1, "q": "“我的心尊主为大”出自哪里？", "o": ["诗篇23篇", "西面的颂歌", "天使的赞美", "玛利亚的颂歌（尊主颂）"], "a": 3, "e": "这是玛利亚在路加福音1章的颂歌，通称\"尊主颂\"。"}, {"t": 1, "q": "撒迦利亚在圣殿里做什么时遇见天使？", "o": ["献祭", "祷告", "读经", "烧香"], "a": 3, "e": "撒迦利亚照祭司的规矩烧香时，天使向他显现。"}, {"t": 1, "q": "撒迦利亚因为什么不能说话？", "o": ["年老体弱", "生病", "被天使封口", "不信天使的话"], "a": 3, "e": "因撒迦利亚不信天使的话，就哑了，直到约翰出生。"}, {"t": 1, "q": "天使给撒迦利亚的儿子起名叫什么？", "o": ["约翰", "耶稣", "以利亚", "撒母耳"], "a": 0, "e": "天使说：\"你要给他起名叫约翰。\""}, {"t": 1, "q": "“约翰”这个名字的含义是什么？", "o": ["平安", "耶和华施恩（神是仁慈的）", "力量", "光"], "a": 1, "e": "约翰意为\"耶和华施恩\"或\"神是仁慈的\"。"}, {"t": 1, "q": "撒迦利亚如何表示给儿子起名叫约翰？", "o": ["写在板上", "大声宣告", "点头示意", "写信给天使"], "a": 0, "e": "撒迦利亚索要一块牌，写上\"他的名字叫约翰\"，众人就希奇。"}, {"t": 1, "q": "玛利亚和约瑟当时是什么关系？", "o": ["已经结婚多年", "兄妹", "已经订婚（尚未同房）", "表亲"], "a": 2, "e": "玛利亚已许配给约瑟，但尚未迎娶、同房。"}, {"t": 1, "q": "天使向约瑟显现是在什么情况下？", "o": ["梦中", "圣殿里", "路上", "井边"], "a": 0, "e": "约瑟是义人，天使在梦中向他显现，打消他的疑虑。"}, {"t": 1, "q": "天使告诉约瑟，玛利亚怀的孕是从哪里来的？", "o": ["约瑟", "天使", "圣灵", "贤士"], "a": 2, "e": "天使说：\"她怀了孕是出于圣灵。\""}, {"t": 1, "q": "撒迦利亚和伊丽莎白的儿子后来被称为什么？", "o": ["施洗约翰", "福音书作者", "大祭司", "国王"], "a": 0, "e": "他们的儿子就是后来为耶稣施洗的约翰。"}, {"t": 2, "q": "什么原因让约瑟和玛利亚去伯利恒？", "o": ["躲避追杀", "朝圣", "探亲", "人口登记"], "a": 3, "e": "因凯撒奥古斯都下令普查人口，众人各归本城登记。"}, {"t": 2, "q": "谁下令进行人口普查？", "o": ["希律王", "彼拉多", "居里纽", "凯撒奥古斯都"], "a": 3, "e": "路加福音记载是凯撒奥古斯都下的令。"}, {"t": 2, "q": "约瑟为什么去伯利恒登记？", "o": ["那里有客栈", "他是罗马官员", "他是大卫家的人", "牧羊人在那里"], "a": 2, "e": "约瑟是大卫的后裔，所以回犹大的伯利恒登记。"}, {"t": 2, "q": "耶稣诞生在哪个城市？", "o": ["拿撒勒", "伯利恒", "耶路撒冷", "埃及"], "a": 1, "e": "耶稣生在犹大的伯利恒城。"}, {"t": 2, "q": "客栈没有地方，耶稣被放在哪里？", "o": ["床上", "马槽", "圣殿", "船上"], "a": 1, "e": "玛利亚把耶稣用布包起来，放在马槽里。"}, {"t": 2, "q": "玛利亚用什么包裹刚出生的耶稣？", "o": ["丝绸", "树叶", "布（襁褓）", "羊毛毯"], "a": 2, "e": "经上说：\"用布包起来，放在马槽里。\""}, {"t": 2, "q": "伯利恒属于哪个支派的地业？", "o": ["犹大支派", "便雅悯支派", "利未支派", "加利利"], "a": 0, "e": "伯利恒又称以法他，在犹大支派境内。"}, {"t": 2, "q": "约瑟和玛利亚从哪里出发去伯利恒？", "o": ["迦百农", "耶利哥", "撒玛利亚", "拿撒勒"], "a": 3, "e": "他们从加利利的拿撒勒城前往伯利恒。"}, {"t": 2, "q": "居里纽在叙利亚担任什么职务？", "o": ["国王", "总督", "祭司", "将军"], "a": 1, "e": "路加福音说居里纽作叙利亚总督时施行普查。"}, {"t": 2, "q": "旧约哪卷书预言救主将出自伯利恒？", "o": ["弥迦书", "以赛亚书", "耶利米书", "但以理书"], "a": 0, "e": "弥迦书5:2预言伯利恒将出一位统治以色列的王。"}, {"t": 2, "q": "督促约瑟回伯利恒登记的是哪个帝国的法令？", "o": ["埃及帝国", "罗马帝国", "希腊帝国", "波斯帝国"], "a": 1, "e": "是罗马皇帝奥古斯都的法令要求人人回本城登记。"}, {"t": 2, "q": "“各归本城”登记是什么意思？", "o": ["去首都", "去圣殿", "回自己的祖籍城", "去最近的城"], "a": 2, "e": "每人回自己祖先所在的城登记，约瑟因此回伯利恒。"}, {"t": 2, "q": "伯利恒在旧约里又被称为什么？", "o": ["锡安", "撒玛利亚", "加利利", "以法他"], "a": 3, "e": "伯利恒又名以法他，在犹大的以法他地区。"}, {"t": 2, "q": "弥迦书说伯利恒在犹大诸城中是怎样？", "o": ["为小却要出君王", "最大最繁华", "被咒诅", "被遗忘"], "a": 0, "e": "弥迦书5:2说伯利恒虽小，却要出一位统治以色列的王。"}, {"t": 2, "q": "耶稣出生时客栈的状况如何？", "o": ["空着没人", "只在等待客人", "只有牲畜", "已经满了没有空房"], "a": 3, "e": "因为客栈没有地方，玛利亚只能在马厩生下耶稣。"}, {"t": 2, "q": "马槽通常是用来做什么的？", "o": ["摇篮", "喂牲畜的食槽", "祭坛", "水井"], "a": 1, "e": "马槽是喂牛羊的石槽，耶稣降生后被放在里面。"}, {"t": 2, "q": "约瑟去伯利恒时带着谁同行？", "o": ["牧羊人", "玛利亚", "贤士", "仆人"], "a": 1, "e": "约瑟带着已许配的玛利亚一同去登记。"}, {"t": 2, "q": "玛利亚去伯利恒时身体如何？", "o": ["刚生完", "快要生产", "健康未孕", "生病"], "a": 1, "e": "玛利亚当时已临近产期，到伯利恒后便生下耶稣。"}, {"t": 2, "q": "约瑟属于哪个家族？", "o": ["利未的家", "大卫的家", "扫罗的家", "亚伦的家"], "a": 1, "e": "路加福音说约瑟属于大卫的家族。"}, {"t": 2, "q": "罗马普查人口主要目的是什么？", "o": ["登记人口以便征税", "打仗", "建殿", "分地"], "a": 0, "e": "罗马普查人口主要用于征税和统治。"}, {"t": 2, "q": "伯利恒位于今天的哪个地区？", "o": ["埃及", "叙利亚", "约旦", "巴勒斯坦的犹地亚"], "a": 3, "e": "伯利恒位于耶路撒冷以南的犹地亚地区（今巴勒斯坦）。"}, {"t": 2, "q": "马太福音记载耶稣出生在伯利恒应验了谁的预言？", "o": ["弥迦", "以赛亚", "耶利米", "但以理"], "a": 0, "e": "马太福音2:6引用弥迦书关于伯利恒的预言。"}, {"t": 2, "q": "约瑟从拿撒勒到伯利恒是往哪个方向？", "o": ["向北", "向南", "向东", "向西"], "a": 1, "e": "伯利恒在拿撒勒以南，约瑟一行南下。"}, {"t": 2, "q": "伯利恒被称为“大卫的城”是因为什么？", "o": ["大卫在这里作王", "大卫被埋在这里", "大卫在这里建殿", "大卫出生在这里"], "a": 3, "e": "伯利恒是大卫的故乡，故有\"大卫的城\"之称。"}, {"t": 2, "q": "圣经说玛利亚把耶稣包起来放在马槽，说明什么？", "o": ["家里很有钱", "住在宫殿", "有专门婴儿房", "出生环境简陋"], "a": 3, "e": "布包、马槽说明耶稣降生环境十分简陋。"}, {"t": 2, "q": "约瑟和玛利亚为什么不能在客栈住？", "o": ["没有空房间", "不愿付钱", "被赶出来", "想住马厩"], "a": 0, "e": "客栈已满，没有他们的地方，只好在马厩安身。"}, {"t": 2, "q": "路加福音的作者是谁？", "o": ["马太", "约翰", "路加", "马可"], "a": 2, "e": "路加福音由医生路加撰写，详载耶稣降生。"}, {"t": 2, "q": "马太福音第几章记载耶稣的家谱？", "o": ["第一章", "第二章", "第三章", "第四章"], "a": 0, "e": "马太福音1章开头记载耶稣的家谱。"}, {"t": 2, "q": "客栈马槽的详细记载见于哪卷福音书？", "o": ["马太福音", "马可福音", "约翰福音", "路加福音"], "a": 3, "e": "只有路加福音记载普查和客栈马槽的细节。"}, {"t": 2, "q": "耶稣降生时，玛利亚是约瑟的什么？", "o": ["母亲", "许配的妻子", "姐妹", "女仆"], "a": 1, "e": "玛利亚当时是约瑟许配的未婚妻。"}, {"t": 3, "q": "耶稣诞生时，谁在野外看守羊群？", "o": ["士兵", "商人", "渔夫", "牧羊人"], "a": 3, "e": "那天夜里，牧羊人在野外看守羊群。"}, {"t": 3, "q": "天使向牧羊人报告了什么消息？", "o": ["救世主诞生了", "战争胜利", "丰收来临", "君王出巡"], "a": 0, "e": "天使说：\"我报给你们大喜的信息，是关乎万民的。\""}, {"t": 3, "q": "天使说救世主诞生在哪里？", "o": ["拿撒勒", "圣殿", "伯利恒", "耶路撒冷"], "a": 2, "e": "天使说：\"今天在大卫的城里，为你们生了救主。\""}, {"t": 3, "q": "天使赞美神的话以哪句开头？", "o": ["平安喜乐", "神爱世人", "在至高之处荣耀归于神", "主是信实的"], "a": 2, "e": "\"在至高之处荣耀归于神！在地上平安归于他所喜悦的人！\""}, {"t": 3, "q": "牧羊人听了天使的话后做了什么？", "o": ["去伯利恒查看", "继续放羊", "回圣殿", "去见希律"], "a": 0, "e": "牧羊人彼此说：\"我们往伯利恒去，看看所成的事。\""}, {"t": 3, "q": "牧羊人找到耶稣后把这事告诉了谁？", "o": ["罗马兵丁", "祭司长", "撒都该人", "众人"], "a": 3, "e": "牧羊人把天使所说的话传开了，凡听见的都希奇。"}, {"t": 3, "q": "玛利亚把这些事怎样？", "o": ["立刻忘掉", "告诉希律", "写进书卷", "存在心里反复思想"], "a": 3, "e": "玛利亚把这一切存在心里，反复思想。"}, {"t": 3, "q": "天使身边还有什么一同赞美神？", "o": ["牧羊人的羊", "贤士", "天兵（众天军）", "商人"], "a": 2, "e": "忽然有一大队天兵同那天使赞美神。"}, {"t": 3, "q": "天使称那诞生的孩子为什么？", "o": ["君王、祭司", "救主、基督", "先知、导师", "医生、朋友"], "a": 1, "e": "天使称他为\"救主\"，就是基督。"}, {"t": 3, "q": "牧羊人回去时怎样？", "o": ["安静离开", "继续赶路", "害怕躲避", "荣耀赞美神"], "a": 3, "e": "牧羊人因所听见所看见的事，就荣耀赞美神。"}, {"t": 3, "q": "天使向牧羊人显现时，什么四面照着他们？", "o": ["月光", "主的荣光", "火把", "闪电"], "a": 1, "e": "主的荣光四面照着牧羊人，他们就甚惧怕。"}, {"t": 3, "q": "牧羊人看见天使时首先有什么情绪？", "o": ["欢喜", "愤怒", "惧怕", "悲伤"], "a": 2, "e": "牧羊人甚惧怕，天使说\"不要惧怕\"。"}, {"t": 3, "q": "天使对牧羊人说的第一句话是什么？", "o": ["恭喜你们", "快点走", "不要惧怕", "安静听"], "a": 2, "e": "天使说：\"不要惧怕！我报给你们大喜的信息。\""}, {"t": 3, "q": "天使说这大喜的信息是关乎谁的？", "o": ["只有牧羊人", "只有犹太人", "祭司", "万民"], "a": 3, "e": "\"是关乎万民的\"——福音为所有人。"}, {"t": 3, "q": "天使给了牧羊人什么记号去找耶稣？", "o": ["一颗星", "婴儿包着布卧在马槽里", "一位天使引路", "一首歌"], "a": 1, "e": "\"你们要看见一个婴儿，包着布，卧在马槽里，那就是记号了。\""}, {"t": 3, "q": "牧羊人听了天使的话后怎样去伯利恒？", "o": ["慢慢去", "不敢去", "急忙去", "第二天去"], "a": 2, "e": "牧羊人急忙往伯利恒去，要看看所成的事。"}, {"t": 3, "q": "牧羊人找到耶稣的地方是哪里？", "o": ["圣殿", "马槽旁", "客栈房间", "旷野"], "a": 1, "e": "他们找到玛利亚、约瑟和卧在马槽里的婴儿。"}, {"t": 3, "q": "牧羊人看见耶稣后把天使的话怎样？", "o": ["藏起来", "忘记了", "传开了", "写下来"], "a": 2, "e": "牧羊人把天使关于这孩子的话传开了。"}, {"t": 3, "q": "听见牧羊人消息的人有什么反应？", "o": ["愤怒", "睡觉", "希奇", "逃跑"], "a": 2, "e": "凡听见的都希奇牧羊人对他们所说的话。"}, {"t": 3, "q": "“在至高之处荣耀归于神”记载在哪卷福音书？", "o": ["马太福音", "马可福音", "路加福音", "约翰福音"], "a": 2, "e": "天使的赞美诗记载在路加福音2章。"}, {"t": 3, "q": "天使的赞美诗又被称为什么？", "o": ["荣耀颂（Gloria）", "尊主颂", "西面颂", "诗篇"], "a": 0, "e": "天使向牧羊人唱的歌也称\"荣耀颂\"。"}, {"t": 3, "q": "天使向牧羊人报喜发生在什么时候？", "o": ["第二天", "耶稣降生的当夜", "疫情后", "多年后"], "a": 1, "e": "那天夜里，牧羊人在野外看守羊群，天使向他们显现。"}, {"t": 3, "q": "“在地上平安归于他所喜悦的人”表达了什么？", "o": ["世界没有战争", "人人富贵", "永远休息", "神赐平安给蒙恩的人"], "a": 3, "e": "这是天使宣告的平安，赐给蒙神喜悦的人。"}, {"t": 3, "q": "牧羊人回去时带着什么心情？", "o": ["恐惧战兢", "忧愁", "荣耀赞美神", "冷漠"], "a": 2, "e": "牧羊人因所听见所看见的就荣耀赞美神。"}, {"t": 3, "q": "天使称那孩子为“救主”意味着什么？", "o": ["他要拯救百姓脱离罪", "他是君王", "他是医生", "他是天使"], "a": 0, "e": "天使说\"为你们生了救主\"，就是基督。"}, {"t": 3, "q": "“基督”在希腊文中对应希伯来语的哪个词？", "o": ["以马内利", "弥赛亚", "以利亚", "拉比"], "a": 1, "e": "基督对应希伯来语\"弥赛亚\"，意为受膏者。"}, {"t": 3, "q": "天使身边的一大群天使被称为什么？", "o": ["牧羊人的同伴", "星宿", "云彩", "天兵（众天军）"], "a": 3, "e": "忽然有一大队天兵同那天使赞美神。"}, {"t": 3, "q": "牧羊人在伯利恒城外做什么工作？", "o": ["种地", "打鱼", "做木匠", "看守羊群"], "a": 3, "e": "牧羊人夜里在野外看守羊群。"}, {"t": 3, "q": "玛利亚把牧羊人所说的事怎样？", "o": ["存在心里反复思想", "忘记", "告诉希律", "嘲笑"], "a": 0, "e": "玛利亚把这一切存在心里反复思想。"}, {"t": 3, "q": "天使向牧羊人而非君王报喜，暗示福音面向谁？", "o": ["只有贵族", "只有祭司", "普通百姓", "只有贤士"], "a": 2, "e": "福音首先临到卑微的牧羊人，显明面向万民。"}, {"t": 4, "q": "谁从东方来到耶路撒冷寻找耶稣？", "o": ["牧羊人", "罗马使者", "祭司", "贤士（博士）"], "a": 3, "e": "有几个博士从东方来到耶路撒冷，说：\"那生下来作犹太人之王的在哪里？\""}, {"t": 4, "q": "贤士们靠什么找到耶稣？", "o": ["星星", "地图", "牧羊人带路", " angel"], "a": 0, "e": "他们在东方看见那颗星，就跟着来到伯利恒。"}, {"t": 4, "q": "贤士们带了几种礼物？", "o": ["两种", "四种", "五种", "三种"], "a": 3, "e": "他们献上黄金、乳香、没药三样礼物。"}, {"t": 4, "q": "以下哪项不是贤士带来的礼物？", "o": ["葡萄", "黄金", "乳香", "没药"], "a": 0, "e": "贤士的礼物是黄金、乳香、没药，没有葡萄。"}, {"t": 4, "q": "希律王听说耶稣诞生后心情如何？", "o": ["不安、害怕", "非常喜乐", "毫不在意", "愤怒大笑"], "a": 0, "e": "希律王听见就心里不安，耶路撒冷全城也都不安。"}, {"t": 4, "q": "希律让贤士找到孩子后做什么？", "o": ["直接献礼", "留在伯利恒", "告诉牧羊人", "回来报告"], "a": 3, "e": "希律说：\"你们去仔细寻访那小孩子，找到了就来报信。\""}, {"t": 4, "q": "贤士在梦中得到什么指示？", "o": ["赶快逃往埃及", "不要回去见希律", "去圣殿", "回到耶路撒冷"], "a": 1, "e": "博士们在梦中得到指示，不要回去见希律。"}, {"t": 4, "q": "贤士如何返回本地？", "o": ["从另一条路", "原路返回", "经耶路撒冷", "经埃及"], "a": 0, "e": "他们就从另一条路回本地去了。"}, {"t": 4, "q": "贤士见到耶稣后做了什么？", "o": ["给他食物", "带他离开", "为他取名", "俯伏拜他并献礼物"], "a": 3, "e": "他们看见那小孩子和母亲玛利亚，就俯伏拜他，献上礼物。"}, {"t": 4, "q": "贤士看见那颗星时反应如何？", "o": ["非常恐惧", "转头离开", "停下敬拜星", "极其喜乐"], "a": 3, "e": "他们看见那星，就大大地欢喜快乐。"}, {"t": 4, "q": "贤士们来到哪座城寻找耶稣？", "o": ["伯利恒", "耶路撒冷", "拿撒勒", "埃及"], "a": 1, "e": "几个博士从东方来到耶路撒冷寻找耶稣。"}, {"t": 4, "q": "贤士问的第一个问题是什么？", "o": ["谁是救主", "哪里有客栈", "那生下来作犹太人之王的在哪里", "希律在哪里"], "a": 2, "e": "贤士问：\"那生下来作犹太人之王的在哪里？\""}, {"t": 4, "q": "贤士在哪里看见那颗星？", "o": ["在东方", "在耶路撒冷", "在圣殿", "在埃及"], "a": 0, "e": "\"我们在东方看见他的星，特来拜他。\""}, {"t": 4, "q": "希律听见贤士的话后，向谁打听救主出生地？", "o": ["祭司长和文士", "牧羊人", "罗马兵丁", "商人"], "a": 0, "e": "希律召集祭司长和文士，问基督当生在何处。"}, {"t": 4, "q": "祭司长和文士引经文说救主生在哪里？", "o": ["耶路撒冷", "拿撒勒", "埃及", "伯利恒"], "a": 3, "e": "他们引用弥迦书说基督当生在犹大的伯利恒。"}, {"t": 4, "q": "希律对贤士说他也想去做什么？", "o": ["杀那孩子", "抓贤士", "拜那孩子", "送礼"], "a": 2, "e": "希律假意说：\"我也好去拜他。\"实则想杀耶稣。"}, {"t": 4, "q": "那颗星把贤士引到哪里？", "o": ["圣殿", "希律的宫殿", "耶稣所在的地方", "旷野"], "a": 2, "e": "那星在前面走，直停在小孩子所在的地方。"}, {"t": 4, "q": "贤士进屋后看见了谁？", "o": ["牧羊人", "祭司", "小孩子和母亲玛利亚", "士兵"], "a": 2, "e": "他们看见那小孩子和母亲玛利亚，就俯伏拜他。"}, {"t": 4, "q": "贤士献黄金象征什么？（按传统解释）", "o": ["尊贵与王权", "神圣", "受苦", "财富"], "a": 0, "e": "传统上黄金象征耶稣的王权与尊贵。"}, {"t": 4, "q": "贤士献乳香象征什么？（按传统解释）", "o": ["痛苦", "战争", "神圣与祭司身份", "喜悦"], "a": 2, "e": "传统上乳香象征耶稣的神性与祭司身份。"}, {"t": 4, "q": "贤士献没药象征什么？（按传统解释）", "o": ["受苦与死亡", "永生", "和平", "力量"], "a": 0, "e": "传统上没药象征耶稣将来的受苦与埋葬。"}, {"t": 4, "q": "贤士献上的三样礼物中，哪一样是香料？", "o": ["黄金和乳香", "黄金和没药", "乳香和没药", "只有黄金"], "a": 2, "e": "乳香和没药都是香料，黄金是贵金属。"}, {"t": 4, "q": "贤士在梦中被指示后如何离开？", "o": ["原路返回", "去见希律", "留在伯利恒", "从另一条路回本地"], "a": 3, "e": "他们被梦指示不要回去见希律，就从另一条路回去了。"}, {"t": 4, "q": "那星在贤士旅途中起什么作用？", "o": ["提供食物", "保护他们", "指引方向", "唱歌"], "a": 2, "e": "那星在前面引导贤士到耶稣所在之处。"}, {"t": 4, "q": "东方贤士在圣经里又被称为什么？", "o": ["祭司", "博士（Magi）", "长老", "门徒"], "a": 1, "e": "马太福音称他们为\"博士\"，即东方的学者。"}, {"t": 4, "q": "圣经有没有明说贤士是三位国王？", "o": ["有，马太福音写明", "有，路加福音写明", "没有，只说有几个博士", "有，旧约写明"], "a": 2, "e": "圣经只说\"有几个博士\"，未说人数与国王身份。"}, {"t": 4, "q": "贤士来自哪个方向？", "o": ["西方", "东方", "南方", "北方"], "a": 1, "e": "马太福音说有几个博士从东方来。"}, {"t": 4, "q": "希律心里不安时，耶路撒冷全城的人怎样？", "o": ["都很欢喜", "都睡着了", "也都不安", "都离开了"], "a": 2, "e": "希律王听见就不安，耶路撒冷全城也都不安。"}, {"t": 5, "q": "谁在梦中警告约瑟要逃往埃及？", "o": ["牧羊人", "主的天使", "贤士", "希律王"], "a": 1, "e": "主的使者在梦中向约瑟显现，叫他起来逃往埃及。"}, {"t": 5, "q": "约瑟一家逃往哪里躲避？", "o": ["埃及", "耶路撒冷", "加利利", "撒玛利亚"], "a": 0, "e": "约瑟带着玛利亚和耶稣逃往埃及，住在那里。"}, {"t": 5, "q": "他们为什么要逃往埃及？", "o": ["躲避饥荒", "寻找工作", "躲避希律王的追杀", "遵守法律"], "a": 2, "e": "因为希律要寻访小孩子，把他除掉。"}, {"t": 5, "q": "希律下令杀死伯利恒多大的男孩？", "o": ["一岁以内", "三岁以下", "五岁以下", "两岁以下"], "a": 3, "e": "希律派人把伯利恒和其境内两岁以下的男孩都杀了。"}, {"t": 5, "q": "约瑟一家在埃及待到什么时候？", "o": ["希律死后", "耶稣成年", "天使每日吩咐", "罗马皇帝下令"], "a": 0, "e": "他们住在埃及直到希律死了，应验主借先知所说的话。"}, {"t": 5, "q": "“我从埃及召出我的儿子”出自哪位先知？", "o": ["以赛亚", "何西阿", "弥迦", "撒迦利亚"], "a": 1, "e": "这话应验何西阿书：\"我从埃及召出我的儿子来。\""}, {"t": 5, "q": "“拉结哭她儿女”的预言出自哪位先知？", "o": ["以西结", "但以理", "耶利米", "俄巴底亚"], "a": 2, "e": "这应验耶利米书关于拉结哭泣的预言。"}, {"t": 5, "q": "希律死后，天使指示约瑟回哪里？", "o": ["埃及南部", "巴比伦", "波斯", "以色列地"], "a": 3, "e": "主的使者在梦中吩咐约瑟：\"起来，带着小孩子和他母亲往以色列地去。\""}, {"t": 5, "q": "约瑟一家后来定居在哪座城？", "o": ["拿撒勒", "伯利恒", "耶路撒冷", "希伯仑"], "a": 0, "e": "他们来到加利利的拿撒勒城居住，耶稣在那里长大。"}, {"t": 5, "q": "约瑟为什么没有回犹大地区？", "o": ["那里有战争", "没有客栈", "天使禁止", "亚基老作犹大王"], "a": 3, "e": "因听见亚基老接替他父亲希律作犹大王，就怕往那里去。"}, {"t": 4, "q": "贤士为何在梦中被告知不要回去见希律？", "o": ["路途太远", "天气恶劣", "贤士迷路", "希律想害耶稣"], "a": 3, "e": "希律心存恶意，要寻访小孩子把他除掉。"}, {"t": 4, "q": "贤士献礼并敬拜，表明他们承认耶稣是什么？", "o": ["普通孩子", "祭司", "君王和神", "天使"], "a": 2, "e": "贤士俯伏敬拜并献上尊贵的礼物，承认耶稣的尊贵身份。"}, {"t": 5, "q": "主的使者向约瑟显现是在什么时候？", "o": ["梦里", "白天路上", "圣殿里", "井旁"], "a": 0, "e": "主的使者在梦中向约瑟显现，叫他逃往埃及。"}, {"t": 5, "q": "约瑟逃往埃及时带着谁？", "o": ["牧羊人", "贤士", "亲戚", "玛利亚和耶稣"], "a": 3, "e": "约瑟带着小孩子和他母亲玛利亚逃往埃及。"}, {"t": 5, "q": "希律发现被贤士欺骗后有什么反应？", "o": ["哈哈大笑", "大大愤怒", "立刻悔改", "睡觉"], "a": 1, "e": "希律见自己被博士愚弄，就大大发怒。"}, {"t": 5, "q": "希律屠杀伯利恒男童的范围是多大？", "o": ["两岁以下的", "所有年龄", "十岁以下", "刚出生的"], "a": 0, "e": "希律差人把伯利恒和其境内两岁以下的男孩都杀了。"}, {"t": 5, "q": "希律是根据什么推断孩子的年龄？", "o": ["玛利亚的说法", "祭司的报告", "自己的梦", "贤士说的星出现的时间"], "a": 3, "e": "希律按着向贤士细问的星出现的时候，定下屠杀范围。"}, {"t": 5, "q": "约瑟一家在埃及住到什么时候？", "o": ["耶稣三十岁", "天使每天吩咐", "罗马下令", "希律死的时候"], "a": 3, "e": "他们住在埃及直到希律死了。"}, {"t": 5, "q": "“我从埃及召出我的儿子”应验了哪位先知的话？", "o": ["何西阿", "以赛亚", "弥迦", "撒迦利亚"], "a": 0, "e": "应验何西阿书的话：\"我从埃及召出我的儿子来。\""}, {"t": 5, "q": "“拉结哭她儿女”应验了哪位先知的预言？", "o": ["以西结", "但以理", "俄巴底亚", "耶利米"], "a": 3, "e": "应验耶利米书关于拉结哭泣的预言。"}, {"t": 5, "q": "希律死后，天使在梦中指示约瑟往哪里去？", "o": ["埃及南部", "以色列地", "巴比伦", "波斯"], "a": 1, "e": "天使说：\"起来，带着小孩子和他母亲往以色列地去。\""}, {"t": 5, "q": "约瑟听到亚基老作犹大王后为什么害怕？", "o": ["怕贫穷", "怕在那里遇险", "没有食物", "天使禁止"], "a": 1, "e": "因听见亚基老作犹大王，就怕往那里去。"}, {"t": 5, "q": "耶稣幼年逃往埃及的记载见于哪卷福音书？", "o": ["路加福音", "马可福音", "马太福音", "约翰福音"], "a": 2, "e": "逃往埃及和屠杀男童的记载只见于马太福音。"}, {"t": 5, "q": "马太福音说耶稣住在拿撒勒应验了什么？", "o": ["先知的话", "律法", "诗篇", "箴言"], "a": 0, "e": "\"这样应验了先知所说的话：他必称为拿撒勒人。\""}, {"t": 5, "q": "希律作王时，约瑟一家在哪里避难？", "o": ["伯利恒", "埃及", "拿撒勒", "耶路撒冷"], "a": 1, "e": "他们逃往埃及，直到希律死后才返回。"}, {"t": 5, "q": "天使对约瑟的吩咐体现他什么品格？", "o": ["顺服", "疑惑", "骄傲", "懒惰"], "a": 0, "e": "约瑟每次都照天使的吩咐立刻行动，表现顺服。"}, {"t": 5, "q": "希律下令屠杀男孩的动机是什么？", "o": ["讨厌小孩", "怕耶稣夺他的王位", "听从贤士", "法律要求"], "a": 1, "e": "希律怕耶稣长大作王，威胁自己的地位。"}, {"t": 5, "q": "耶稣能躲过希律的屠杀，是因谁的警醒顺服？", "o": ["牧羊人", "贤士", "祭司", "约瑟"], "a": 3, "e": "约瑟顺服天使的指示及时逃亡，保护了耶稣。"}, {"t": 5, "q": "亚基老是谁的儿子？", "o": ["希律", "凯撒", "彼拉多", "居里纽"], "a": 0, "e": "亚基老接替他父亲希律作犹大王。"}, {"t": 5, "q": "马太福音记载逃亡埃及是为了什么？", "o": ["躲避饥荒", "寻找工作", "朝圣", "应验主借先知所说的话"], "a": 3, "e": "马太福音说这一切是为应验主借先知所说的话。"}, {"t": 6, "q": "“基督”这个词的意思是什么？", "o": ["天使", "先知", "救世主（弥赛亚）", "祭司"], "a": 2, "e": "基督即\"弥赛亚\"，意为受膏者、救世主。"}, {"t": 6, "q": "“耶稣”这个名字的含义是？", "o": ["耶和华是救恩", "平安喜乐", "神与我们同在", "光与生命"], "a": 0, "e": "耶稣意为\"耶和华是救恩\"，因他要救赎百姓。"}, {"t": 6, "q": "圣诞节核心纪念的是什么事件？", "o": ["耶稣受难", "耶稣诞生", "耶稣复活", "圣殿建成"], "a": 1, "e": "圣诞节是纪念耶稣诞生的节日。"}, {"t": 6, "q": "记载耶稣诞生叙事的是哪两卷福音书？", "o": ["马可福音和约翰福音", "马太福音和马可福音", "马太福音和路加福音", "路加福音和约翰福音"], "a": 2, "e": "马太福音和路加福音记载了耶稣的降生故事。"}, {"t": 6, "q": "12月25日是圣经明确记载的耶稣生日吗？", "o": ["是，路加福音写明", "不是，是后世教会传统", "是，马太福音写明", "是，旧约预言"], "a": 1, "e": "圣经并未记载具体日期，12月25日是后来教会确定的传统。"}, {"t": 6, "q": "天使向牧羊人传达的核心信息是？", "o": ["战争与审判", "禁食祷告", "建造圣殿", "大喜的信息、平安"], "a": 3, "e": "天使报\"大喜的信息，是关乎万民的\"，并宣告平安。"}, {"t": 6, "q": "西面在圣殿里称耶稣为？", "o": ["救恩、外邦人的光", "君王", "先生", "仆人"], "a": 0, "e": "西面称耶稣为\"救恩\"，是\"照亮外邦人的光\"。"}, {"t": 6, "q": "“荣耀归于神，平安归于人”出自哪卷福音书？", "o": ["马太福音", "路加福音", "马可福音", "约翰福音"], "a": 1, "e": "这是路加福音记载天使向牧羊人唱的赞美。"}, {"t": 6, "q": "东方贤士朝拜耶稣的记载在哪卷福音书？", "o": ["路加福音", "马可福音", "约翰福音", "马太福音"], "a": 3, "e": "只有马太福音记载了博士朝拜和逃往埃及。"}, {"t": 6, "q": "“圣诞”一词中的“诞”指的是？", "o": ["宴会", "诞生", "礼物", "夜晚"], "a": 1, "e": "圣诞即\"圣人诞生\"，指耶稣的降生。"}, {"t": 5, "q": "“拉结哭她儿女”中的拉结是谁的妻子？", "o": ["亚伯拉罕", "雅各", "以撒", "大卫"], "a": 1, "e": "拉结是雅各的妻子，预言借她的哭泣表达悲伤。"}, {"t": 5, "q": "天使向约瑟显现提醒我们，面对危险时应当怎样？", "o": ["自行其是", "顺服神的指引", "抱怨命运", "等待别人救援"], "a": 1, "e": "约瑟照天使的话立刻行动，提醒人顺服神的指引。"}, {"t": 6, "q": "英文 Christmas 中的“Christ”指的是谁？", "o": ["圣诞老人", "耶稣基督", "天使", "贤士"], "a": 1, "e": "Christ即基督，指耶稣。"}, {"t": 6, "q": "“道成了肉身，住在我们中间”出自哪卷福音书？", "o": ["马太福音", "约翰福音", "路加福音", "马可福音"], "a": 1, "e": "约翰福音1:14说\"道成了肉身，住在我们中间\"。"}, {"t": 6, "q": "“道成了肉身”在神学上被称为什么？", "o": ["重生", "称义", "成圣", "道成肉身"], "a": 3, "e": "这被称为\"道成肉身\"，即神成为人。"}, {"t": 6, "q": "约翰福音的开头称耶稣为什么？", "o": ["羔羊", "牧人", "仆人", "道（Logos）"], "a": 3, "e": "\"太初有道，道与神同在，道就是神。\""}, {"t": 6, "q": "天使告诉约瑟，耶稣要拯救百姓脱离什么？", "o": ["罪", "贫穷", "疾病", "罗马统治"], "a": 0, "e": "\"你要给他起名叫耶稣，因他要将自己的百姓从罪恶里救出来。\""}, {"t": 6, "q": "马太福音的家谱把耶稣称为什么的后裔？", "o": ["摩西", "以利亚", "但以理", "亚伯拉罕和大卫"], "a": 3, "e": "马太福音1:1称耶稣为\"大卫的子孙，亚伯拉罕的后裔\"。"}, {"t": 6, "q": "耶稣降生体现神主动来到人间，这被称为什么？", "o": ["人的努力", "神的恩典（道成肉身）", "偶然事件", "古代传说"], "a": 1, "e": "基督徒相信这是神主动的恩典，道成肉身。"}, {"t": 6, "q": "“神爱世人，甚至将他的独生子赐给他们”出自哪卷福音书？", "o": ["约翰福音", "马太福音", "路加福音", "马可福音"], "a": 0, "e": "约翰福音3:16是这句著名经文。"}, {"t": 6, "q": "圣诞节既是宗教节日，在今天也常被视为什么？", "o": ["国家假日", "体育赛事", "文化节日", "考试日"], "a": 2, "e": "圣诞节在世界许多地方也是重要的文化节日。"}, {"t": 6, "q": "圣诞老人（Santa Claus）的传说原型是哪位圣人？", "o": ["圣保罗", "圣尼古拉", "圣彼得", "圣约翰"], "a": 1, "e": "圣诞老人形象源于主教圣尼古拉赠礼的传说。"}, {"t": 6, "q": "耶稣被称为“世界的光”主要出自哪卷福音书？", "o": ["马太福音", "约翰福音", "路加福音", "马可福音"], "a": 1, "e": "约翰福音记载耶稣说\"我是世界的光\"。"}, {"t": 6, "q": "《平安夜》这首圣诞歌表达的主题是什么？", "o": ["战争胜利", "丰收", "耶稣降生带来的平安", "旅人归家"], "a": 2, "e": "《平安夜》歌颂耶稣降生之夜的平安与神圣。"}, {"t": 6, "q": "圣经中“救恩”一词的核心含义是什么？", "o": ["财富", "健康", "拯救、救赎", "知识"], "a": 2, "e": "救恩指神拯救人脱离罪与死的恩典。"}, {"t": 6, "q": "马太福音和路加福音的家谱都追溯到哪位先祖？", "o": ["亚当", "亚伯拉罕", "摩西", "大卫"], "a": 1, "e": "两卷福音书都将耶稣的家谱追溯到亚伯拉罕。"}, {"t": 6, "q": "“以马内利”这个称呼在马太福音中是谁的名字？", "o": ["耶稣", "约翰", "以利亚", "撒迦利亚"], "a": 0, "e": "马太福音称耶稣为\"以马内利\"，意为神与我们同在。"}, {"t": 6, "q": "“荣耀归于神，平安归于人”体现了圣诞的什么主题？", "o": ["审判与惩罚", "战争与胜利", "荣耀与平安", "财富与成功"], "a": 2, "e": "天使的赞美集中体现荣耀与平安两大主题。"}, {"t": 6, "q": "西面在圣殿称自己可安心离世，因为见到了什么？", "o": ["主的救恩", "君王", "财宝", "天使"], "a": 0, "e": "西面说：\"我亲眼看见了你的救恩。\""}, {"t": 6, "q": "教堂在圣诞夜常举行什么仪式纪念耶稣降生？", "o": ["婚礼", "子夜礼拜", "葬礼", "聚会"], "a": 1, "e": "许多教会在圣诞夜举行子夜礼拜，纪念耶稣诞生。"}, {"t": 6, "q": "“基督徒”一词的含义是什么？", "o": ["圣诞节的信徒", "跟随基督的人", "天使的仆人", "东方的贤士"], "a": 1, "e": "基督徒意为属于基督、跟随基督的人。"}, {"t": 6, "q": "圣诞节强调“神与人同在”，对应耶稣的哪个名字？", "o": ["弥赛亚", "救世主", "以马内利", "基督"], "a": 2, "e": "以马内利意为\"神与我们同在\"。"}];
+
+var $=function(id){return document.getElementById(id);};
+var queue=[],idx=0,right=0,combo=0,maxCombo=0,score=0,answered=false,mistakes=[];
+var timer=null,timeLeft=0,TOTAL=15;
+var currentTopic=0;
+
+// ===== 圣诞音乐（Web Audio 合成，离线可用）=====
+var actx=null,musicOn=false,musicTimer=null,songIdx=0,noteIdx=0;
+// 音名 -> 频率（Hz）
+var NF={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+        C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+        C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,B5:987.77,
+        C6:1046.50};
+// 每首曲子：[音名, 拍数]，null 表示休止符
+var SONGS=[
+  {name:'铃儿响叮当',bpm:132,mel:[
+    ['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],
+    ['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4],
+    ['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],
+    ['E4',1],['D4',1],['D4',1],['E4',1],['D4',2],['G4',2],
+    ['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],
+    ['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4],
+    ['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],
+    ['G4',1],['G4',1],['F4',1],['D4',1],['C4',4]
+  ]},
+  {name:'平安夜',bpm:92,mel:[
+    ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+    ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+    ['D5',2],['D5',1],['B4',3],
+    ['C5',2],['C5',1],['G4',3],
+    ['A4',1.5],['A4',.5],['F4',1],['D4',3],
+    ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+    ['D5',2],['D5',1],['B4',3],
+    ['C5',2],['C5',1],['G4',3]
+  ]}
+];
+var masterGain=null,reverbBus=null;
+function initAudio(){
+  if(actx)return actx;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  actx=new AC();
+  masterGain=actx.createGain();masterGain.gain.value=0.9;
+  masterGain.connect(actx.destination);
+  // 程序生成脉冲响应，做柔和卷积混响（不支持则跳过）
+  try{
+    if(actx.createConvolver){
+      var len=Math.floor(actx.sampleRate*1.5),imp=actx.createBuffer(2,len,actx.sampleRate);
+      for(var c=0;c<2;c++){
+        var ch=imp.getChannelData(c);
+        for(var j=0;j<len;j++)ch[j]=(Math.random()*2-1)*Math.pow(1-j/len,2.5);
+      }
+      var conv=actx.createConvolver();conv.buffer=imp;
+      var wet=actx.createGain();wet.gain.value=0.24;
+      conv.connect(wet);wet.connect(masterGain);
+      reverbBus=conv;
+    }
+  }catch(e){reverbBus=null;}
+  return actx;
+}
+function ensureCtx(){
+  var a=initAudio();
+  if(a&&a.state==='suspended')a.resume();
+  return a;
+}
+// 加法合成：基频+泛音叠加，音色更接近钟琴/音乐盒
+function tone(freq,dur,when,vol,type){
+  if(!actx||!freq)return;
+  var t=when||actx.currentTime,v=vol==null?0.09:vol;
+  type=type||'melody';
+  var out=actx.createGain();
+  out.gain.setValueAtTime(0.0001,t);
+  out.gain.exponentialRampToValueAtTime(v,t+(type==='bell'?0.003:0.012));
+  out.gain.exponentialRampToValueAtTime(0.0001,t+dur*(type==='bass'?0.96:0.9));
+  out.connect(masterGain||actx.destination);
+  if(reverbBus)out.connect(reverbBus);
+  var parts;
+  if(type==='bass')parts=[[1,1],[2,0.16]];
+  else if(type==='bell')parts=[[1,1],[2.76,0.42],[5.4,0.16]];
+  else parts=[[1,1],[2,0.26],[3,0.07]];
+  parts.forEach(function(p,idx){
+    var o=actx.createOscillator(),g=actx.createGain();
+    o.type='sine';o.frequency.value=freq*p[0];
+    if(idx===0&&type==='melody'&&o.detune)o.detune.value=Math.random()*8-4;
+    g.gain.value=p[1];
+    o.connect(g);g.connect(out);
+    o.start(t);o.stop(t+dur+0.06);
+  });
+}
+// 和弦根音循环（C 大调简单进行）
+var BASS=['C3','G3','A3','F3','C3','G3','C3','G3'];
+function scheduleMelody(){
+  if(!musicOn||!actx)return;
+  var s=SONGS[songIdx],beat=60/s.bpm,t=actx.currentTime+0.08,totalBeats=0;
+  for(var i=0;i<s.mel.length;i++){
+    var nt=s.mel[i],freq=NF[nt[0]]||0,dur=nt[1]*beat;
+    // 人性化：力度微随机 + 起音微抖动，消除机械感
+    var vel=0.07*(0.86+Math.random()*0.28);
+    var jitter=Math.random()*0.012-0.006;
+    if(freq)tone(freq,dur,t+jitter,vel,'melody');
+    // 和弦垫音：每小节起始加根音+五度
+    if(nt[0]&&i%4===0){
+      var root=NF[BASS[Math.floor(i/4)%BASS.length]];
+      if(root){tone(root,dur*2.2,t,0.028,'bass');tone(root*1.5,dur*2.2,t,0.016,'bass');}
+    }
+    // 铃儿响叮当：每两拍叠一声轻脆铃铛
+    if(songIdx===0&&i%2===0)tone(2500+Math.random()*500,0.06,t,0.011,'bell');
+    t+=dur;totalBeats+=nt[1];
+  }
+  var totalMs=totalBeats*beat*1000+beat*1000*2;
+  musicTimer=setTimeout(function(){
+    if(!musicOn)return;
+    songIdx=(songIdx+1)%SONGS.length;noteIdx=0;
+    scheduleMelody();
+  },totalMs);
+}
+function toggleMusic(){
+  var btn=$('musicBtn');
+  if(!musicOn){
+    if(!ensureCtx()){btn.textContent='⚠️ 不支持音频';return;}
+    musicOn=true;btn.textContent='🎵 音乐开启';btn.classList.add('on');
+    songIdx=0;noteIdx=0;scheduleMelody();
+  }else{
+    musicOn=false;btn.textContent='🔇 音乐关闭';btn.classList.remove('on');
+    clearTimeout(musicTimer);
+    if(actx){try{actx.suspend();}catch(e){}}
+  }
+}
+$('musicBtn').addEventListener('click',toggleMusic);
+
+// ===== 音效反馈（独立于背景音乐开关）=====
+function sfxCorrect(n){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  [523.25,659.25,783.99,1046.50].forEach(function(f,i){tone(f,0.16,t+i*0.06,0.12);});
+  if(n>=3)tone(1318.51,0.28,t+0.26,0.07);
+}
+function sfxWrong(){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  [349.23,277.18,220.00].forEach(function(f,i){tone(f,0.24,t+i*0.10,0.10);});
+}
+function sfxCombo(n){
+  if(!ensureCtx())return;
+  tone(440*Math.pow(1.06,Math.min(n,12)),0.12,actx.currentTime,0.07);
+}
+function sfxTick(){
+  if(!ensureCtx())return;
+  tone(880,0.05,actx.currentTime,0.045);
+}
+function sfxStart(){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  [392.00,523.25,659.25].forEach(function(f,i){tone(f,0.16,t+i*0.08,0.09);});
+}
+function sfxFinish(rate){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  var seq=rate>=90?[[523.25,.15],[659.25,.15],[783.99,.15],[1046.5,.15],[1318.51,.42]]
+                  :[[523.25,.18],[659.25,.18],[783.99,.45]];
+  seq.forEach(function(p){tone(p[0],p[1],t,0.10);t+=p[1]*0.85;});
+}
+
+// 雪花
+(function(){
+  var box=$('snow'),html='';
+  for(var i=0;i<40;i++){
+    var left=Math.random()*100, dur=6+Math.random()*8, delay=Math.random()*8, size=10+Math.random()*12;
+    html+='<i style="left:'+left+'%;font-size:'+size+'px;animation-duration:'+dur+'s;animation-delay:'+delay+'s">❄</i>';
+  }
+  box.innerHTML=html;
+})();
+
+// 主题按钮
+(function(){
+  var box=$('topics');
+  var all=document.createElement('button');
+  all.className='topic all';all.textContent='🎁 全部随机（'+Q.length+' 题）';
+  all.addEventListener('click',function(){start(0);});
+  box.appendChild(all);
+  TOPICS.forEach(function(name,i){
+    var b=document.createElement('button');
+    b.className='topic';
+    var n=Q.filter(function(q){return q.t===i+1;}).length;
+    b.textContent=name+'（'+n+' 题）';
+    b.addEventListener('click',function(){start(i+1);});
+    box.appendChild(b);
+  });
+})();
+
+function shuffle(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=r[i];r[i]=r[j];r[j]=t;}return r;}
+
+function start(topic){
+  currentTopic=topic;
+  var ids=Q.map(function(q,i){return i;}).filter(function(i){return topic===0||Q[i].t===topic;});
+  queue=shuffle(ids).slice(0,20);
+  idx=0;right=0;combo=0;maxCombo=0;score=0;answered=false;mistakes=[];
+  sfxStart();
+  $('startPanel').style.display='none';
+  $('resultPanel').style.display='none';
+  $('gameArea').style.display='block';
+  render();
+}
+
+function render(){
+  if(idx>=queue.length){finish();return;}
+  answered=false;
+  var q=Q[queue[idx]];
+  $('qTag').textContent=TOPICS[q.t-1];
+  $('qCombo').textContent=combo>1?('🔥 连击 '+combo):'';
+  $('question').textContent=q.q;
+  $('explain').className='explain';$('explain').innerHTML='';
+  var box=$('options');box.innerHTML='';
+  q.o.forEach(function(text,k){
+    var b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span class="k">'+'ABCD'[k]+'</span><span>'+text+'</span>';
+    b.addEventListener('click',function(){answer(k);});
+    box.appendChild(b);
+  });
+  updateHud();
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer);
+  timeLeft=TOTAL;var lastSec=-1;
+  $('timerBar').style.width='100%';
+  timer=setInterval(function(){
+    timeLeft-=0.1;
+    $('timerBar').style.width=Math.max(0,timeLeft/TOTAL*100)+'%';
+    var sec=Math.ceil(timeLeft);
+    if(timeLeft>0&&timeLeft<=5&&sec!==lastSec){lastSec=sec;sfxTick();}
+    if(timeLeft<=0){clearInterval(timer);answer(-1);}
+  },100);
+}
+
+function updateHud(){
+  $('hProg').textContent=Math.min(idx+(answered?1:0),queue.length)+' / '+queue.length;
+  $('hCombo').textContent=combo;
+  $('hScore').textContent=score;
+}
+
+function answer(k){
+  if(answered)return;
+  answered=true;clearInterval(timer);
+  var q=Q[queue[idx]],ok=(k===q.a);
+  var opts=$('options').querySelectorAll('.opt');
+  for(var n=0;n<opts.length;n++){
+    opts[n].disabled=true;
+    if(n===q.a)opts[n].classList.add('correct');
+    if(n===k&&!ok)opts[n].classList.add('wrong');
+  }
+  if(ok){
+    right++;combo++;if(combo>maxCombo)maxCombo=combo;
+    score+=10+Math.min(combo,10)*2;
+    sfxCorrect(combo);
+    if(combo>=2)setTimeout(function(){sfxCombo(combo);},200);
+    $('explain').className='explain show';
+    $('explain').innerHTML='<b>答对了！</b>'+q.e;
+  }else{
+    combo=0;mistakes.push(q);
+    sfxWrong();
+    $('explain').className='explain show bad';
+    $('explain').innerHTML='<b>'+(k<0?'时间到！':'答错了。')+'</b>正确答案：'+q.o[q.a]+'<br>'+q.e;
+  }
+  updateHud();
+  setTimeout(function(){idx++;render();},ok?700:1200);
+}
+
+function finish(){
+  clearInterval(timer);
+  var total=queue.length,rate=total?Math.round(right/total*100):0;
+  sfxFinish(rate);
+  $('rIcon').textContent=rate>=90?'🏆':rate>=70?'🎉':'🎄';
+  $('rTitle').textContent=rate>=90?'太棒了！':rate>=70?'不错，继续！':'再练几遍！';
+  $('rSub').textContent=(currentTopic===0?'全部随机':TOPICS[currentTopic-1])+' · 完成 '+total+' 题';
+  $('rRate').textContent=rate+'%';$('rRight').textContent=right+'/'+total;$('rCombo').textContent=maxCombo;
+  var review='';
+  if(mistakes.length){
+    review='<h3>错题回顾</h3>'+mistakes.map(function(q){
+      return '<div class="item"><b>'+q.q+'</b><br>正确答案：'+q.o[q.a]+'　'+q.e+'</div>';
+    }).join('');
+  }
+  $('rReview').innerHTML=review;
+  $('gameArea').style.display='none';
+  $('resultPanel').style.display='block';
+}
+
+$('againBtn').addEventListener('click',function(){start(currentTopic);});
+$('backBtn').addEventListener('click',function(){
+  clearInterval(timer);
+  $('resultPanel').style.display='none';$('startPanel').style.display='block';
+});
+
+document.addEventListener('keydown',function(e){
+  if($('resultPanel').style.display!=='none'||$('gameArea').style.display==='none')return;
+  if(answered)return;
+  var k='ABCD'.indexOf(e.key.toUpperCase());
+  if(k>=0&&k<4)answer(k);
+});
+})();
+</script>
+</body>
+</html>
