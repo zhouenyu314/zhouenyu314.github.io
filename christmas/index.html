@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🎄 圣诞游戏合集</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:linear-gradient(150deg,#0f2c3f 0%,#1a4a4a 45%,#6b2c2c 100%);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;}
+.bar{position:sticky;top:0;z-index:99;display:flex;gap:10px;justify-content:center;align-items:center;
+  padding:11px 12px;background:rgba(9,22,32,.92);backdrop-filter:blur(8px);box-shadow:0 3px 14px rgba(0,0,0,.35);}
+.bar .ttl{color:#fff;font-size:15px;font-weight:800;margin-right:8px;letter-spacing:.5px;}
+.tab{padding:10px 20px;border:1.5px solid rgba(255,255,255,.4);border-radius:24px;
+  background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;}
+.tab:hover{background:rgba(255,255,255,.22);}
+.tab.on{background:linear-gradient(135deg,#e74c3c,#c0392b);border-color:transparent;box-shadow:0 3px 12px rgba(231,76,60,.4);}
+iframe{display:block;width:100%;height:1180px;border:0;background:transparent;}
+@media(max-width:600px){.bar{flex-wrap:wrap}.bar .ttl{width:100%;text-align:center;margin:0 0 4px}
+  .tab{padding:9px 14px;font-size:12px}iframe{height:1340px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="ttl">🎄 圣诞游戏合集</span>
+  <button class="tab on" id="tQuiz" onclick="show('quiz')">🎄 圣诞知识快答</button>
+  <button class="tab" id="tArena" onclick="show('arena')">🐪 逃往埃及</button>
+</div>
+<iframe id="quiz" title="圣诞知识快答" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot; /&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+&lt;title&gt;圣诞 Bible 知识快答&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --red:#c0392b; --deep:#96281b; --green:#27ae60; --gold:#f1c40f;
+  --ink:#2d2d44; --muted:#7a7f95; --line:#e5e8f5; --card:rgba(255,255,255,.96);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;
+  min-height:100vh;padding:24px 14px 50px;color:var(--ink);
+  background:linear-gradient(160deg,#0b3d2e 0%,#145a32 45%,#7b241c 100%);
+  position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.snow i{position:absolute;top:-20px;color:#fff;opacity:.7;font-size:14px;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+.app{max-width:760px;margin:0 auto;position:relative;z-index:1;}
+header{text-align:center;color:#fff;margin-bottom:18px;position:relative;}
+header h1{font-size:27px;letter-spacing:1px;text-shadow:0 2px 10px rgba(0,0,0,.3);}
+header p{font-size:13px;opacity:.85;margin-top:8px;}
+.panel{background:var(--card);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.25);}
+.start{padding:26px;}
+.start h2{font-size:17px;margin-bottom:6px;}
+.start .sub{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.7;}
+.topics{display:flex;flex-wrap:wrap;gap:9px;}
+.topic{padding:11px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;transition:.18s;}
+.topic:hover{border-color:var(--green);transform:translateY(-2px);}
+.topic.all{background:linear-gradient(135deg,var(--red),var(--deep));color:#fff;border-color:transparent;}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;overflow:hidden;border-radius:16px;margin-bottom:14px;}
+.hud .cell{background:rgba(255,255,255,.9);padding:11px 6px;text-align:center;}
+.hud .cell span{display:block;font-size:11px;color:var(--muted);}
+.hud .cell strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums;}
+.hud .cell.combo strong{color:var(--gold);}
+.hud .cell.score strong{color:var(--green);}
+.quiz{padding:24px 26px;}
+.timer{height:8px;border-radius:6px;background:#edf0f8;overflow:hidden;margin-bottom:16px;}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .1s linear;}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;font-size:12px;color:var(--muted);}
+.qtag{background:#eafaf3;color:var(--green);padding:5px 11px;border-radius:8px;font-weight:700;}
+.qcombo{color:var(--gold);font-weight:800;}
+.question{font-size:19px;font-weight:700;line-height:1.65;margin-bottom:18px;}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt{text-align:left;padding:14px 15px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font:inherit;font-size:14px;color:var(--ink);cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:center;}
+.opt:hover:not(:disabled){border-color:var(--green);background:#f2fbf6;transform:translateY(-1px);}
+.opt .k{width:26px;height:26px;flex:0 0 26px;border-radius:7px;background:#f0f2fa;color:var(--purple,#667eea);
+  font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;background:#eef1ff;color:#667eea;}
+.opt.correct{border-color:var(--green);background:#eafaf3;}
+.opt.correct .k{background:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fdf0ef;}
+.opt.wrong .k{background:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.explain{display:none;margin-top:16px;padding:13px 15px;border-radius:12px;background:#f7f8ff;
+  border-left:4px solid var(--green);font-size:13px;line-height:1.75;color:#555b75;}
+.explain.show{display:block;}
+.explain.bad{border-left-color:var(--red);background:#fff7f6;}
+.explain b{color:var(--green);}
+.explain.bad b{color:var(--red);}
+.result{padding:30px;text-align:center;}
+.result .icon{font-size:44px;}
+.result h2{font-size:24px;margin:8px 0 6px;}
+.result p{color:var(--muted);font-size:13px;margin-bottom:16px;}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.rgrid div{background:#f7f8fd;border-radius:12px;padding:12px 6px;}
+.rgrid span{display:block;font-size:11px;color:var(--muted);}
+.rgrid strong{display:block;font-size:20px;margin-top:4px;}
+.review{text-align:left;margin-bottom:16px;max-height:260px;overflow:auto;}
+.review h3{font-size:13px;color:var(--muted);margin-bottom:8px;}
+.review .item{background:#fff7f6;border:1px solid #f7dcd8;border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:12px;line-height:1.6;}
+.btn-row{display:flex;gap:10px;}
+.btn-row button{flex:1;padding:12px;border:0;border-radius:11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;}
+.btn-main{color:#fff;background:linear-gradient(135deg,var(--red),var(--deep));}
+.btn-sub{color:var(--ink);background:#f0f2fa;}
+.music-btn{position:absolute;top:0;right:2px;padding:7px 13px;border-radius:20px;border:1.5px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;backdrop-filter:blur(3px);}
+.music-btn:hover{background:rgba(255,255,255,.28);}
+.music-btn.on{background:var(--gold);color:#5a4300;border-color:var(--gold);}
+/* 逃往埃及小游戏 */
+.entry-btn{display:block;width:100%;margin-bottom:16px;padding:15px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#f39c12,#d35400);color:#fff;font:inherit;font-weight:800;font-size:15px;
+  cursor:pointer;box-shadow:0 6px 18px rgba(211,84,0,.32);transition:.2s;}
+.entry-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(211,84,0,.42);}
+.entry-btn small{display:block;font-size:11px;font-weight:500;opacity:.92;margin-top:4px;}
+.escape{padding:16px;}
+.escape-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.escape-hud .cell{background:rgba(255,255,255,.92);border-radius:12px;padding:9px 6px;text-align:center;}
+.escape-hud span{display:block;font-size:11px;color:var(--muted);}
+.escape-hud strong{display:block;font-size:17px;margin-top:2px;white-space:nowrap;}
+#escapeCanvas{width:100%;height:auto;display:block;border-radius:14px;background:#0b1a2e;touch-action:none;}
+.escape-tip{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.7;}
+@media(max-width:600px){.options{grid-template-columns:1fr}.quiz{padding:20px}.question{font-size:17px}.entry-btn{font-size:14px}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;snow&quot; id=&quot;snow&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;app&quot;&gt;
+  &lt;header&gt;
+    &lt;h1&gt;🎄 圣诞 Bible 知识快答&lt;/h1&gt;
+    &lt;p&gt;圣经里的圣诞故事 · 选择题快答 · 每题 15 秒 · 连续答对有连击奖励&lt;/p&gt;
+    &lt;button class=&quot;music-btn&quot; id=&quot;musicBtn&quot; type=&quot;button&quot;&gt;🔇 音乐关闭&lt;/button&gt;
+  &lt;/header&gt;
+
+  &lt;div class=&quot;panel start&quot; id=&quot;startPanel&quot;&gt;
+    &lt;button class=&quot;entry-btn&quot; id=&quot;escapeEntry&quot; type=&quot;button&quot;&gt;🏃 逃往埃及 · 躲避小游戏&lt;small&gt;帮约瑟一家躲开希律王的士兵，平安抵达埃及&lt;/small&gt;&lt;/button&gt;
+    &lt;h2&gt;选择题目范围&lt;/h2&gt;
+    &lt;div class=&quot;sub&quot;&gt;题目围绕圣经中耶稣降生的叙事，按文化知识角度呈现。选一个主题，或直接全部随机。&lt;/div&gt;
+    &lt;div class=&quot;topics&quot; id=&quot;topics&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;panel escape&quot; id=&quot;escapePanel&quot; style=&quot;display:none&quot;&gt;
+    &lt;h2 style=&quot;margin-bottom:4px&quot;&gt;🏃 逃往埃及&lt;/h2&gt;
+    &lt;div class=&quot;sub&quot; style=&quot;font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.7&quot;&gt;
+      希律王派兵捉拿圣婴。约瑟一家骑骆驼一路向埃及奔跑——跳过障碍、钻过低枝，撑过 40 秒平安抵达！
+    &lt;/div&gt;
+    &lt;div class=&quot;escape-hud&quot;&gt;
+      &lt;div class=&quot;cell&quot;&gt;&lt;span&gt;存活&lt;/span&gt;&lt;strong id=&quot;eTime&quot;&gt;0s&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class=&quot;cell&quot;&gt;&lt;span&gt;躲过&lt;/span&gt;&lt;strong id=&quot;eDodge&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class=&quot;cell&quot;&gt;&lt;span&gt;生命&lt;/span&gt;&lt;strong id=&quot;eLife&quot;&gt;❤️❤️❤️&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;canvas id=&quot;escapeCanvas&quot; width=&quot;720&quot; height=&quot;420&quot;&gt;&lt;/canvas&gt;
+    &lt;div class=&quot;escape-tip&quot;&gt;
+      空格 / ↑ / W 或点击画面上半 = 跳跃（越过 🪨 石头）· ↓ / S 或点击下半 = 下滑（钻过 🌿 低枝）· 撑满 40 秒抵达埃及获胜
+    &lt;/div&gt;
+    &lt;div class=&quot;btn-row&quot; style=&quot;margin-top:12px&quot;&gt;
+      &lt;button class=&quot;btn-sub&quot; id=&quot;eBackBtn&quot;&gt;返回题目&lt;/button&gt;
+      &lt;button class=&quot;btn-main&quot; id=&quot;eAgainBtn&quot;&gt;再逃一次&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div id=&quot;gameArea&quot; style=&quot;display:none&quot;&gt;
+    &lt;div class=&quot;hud&quot;&gt;
+      &lt;div class=&quot;cell&quot;&gt;&lt;span&gt;进度&lt;/span&gt;&lt;strong id=&quot;hProg&quot;&gt;0 / 0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class=&quot;cell combo&quot;&gt;&lt;span&gt;连击&lt;/span&gt;&lt;strong id=&quot;hCombo&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class=&quot;cell score&quot;&gt;&lt;span&gt;得分&lt;/span&gt;&lt;strong id=&quot;hScore&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;panel quiz&quot;&gt;
+      &lt;div class=&quot;timer&quot;&gt;&lt;i id=&quot;timerBar&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+      &lt;div class=&quot;qmeta&quot;&gt;&lt;span class=&quot;qtag&quot; id=&quot;qTag&quot;&gt;准备&lt;/span&gt;&lt;span class=&quot;qcombo&quot; id=&quot;qCombo&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;question&quot; id=&quot;question&quot;&gt;准备好了吗？&lt;/div&gt;
+      &lt;div class=&quot;options&quot; id=&quot;options&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;explain&quot; id=&quot;explain&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;panel result&quot; id=&quot;resultPanel&quot; style=&quot;display:none&quot;&gt;
+    &lt;div class=&quot;icon&quot; id=&quot;rIcon&quot;&gt;🎁&lt;/div&gt;
+    &lt;h2 id=&quot;rTitle&quot;&gt;完成！&lt;/h2&gt;
+    &lt;p id=&quot;rSub&quot;&gt;本局结果&lt;/p&gt;
+    &lt;div class=&quot;rgrid&quot;&gt;
+      &lt;div&gt;&lt;span id=&quot;rL1&quot;&gt;正确率&lt;/span&gt;&lt;strong id=&quot;rRate&quot;&gt;0%&lt;/strong&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span id=&quot;rL2&quot;&gt;答对&lt;/span&gt;&lt;strong id=&quot;rRight&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span id=&quot;rL3&quot;&gt;最高连击&lt;/span&gt;&lt;strong id=&quot;rCombo&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;review&quot; id=&quot;rReview&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;btn-row&quot;&gt;
+      &lt;button class=&quot;btn-sub&quot; id=&quot;backBtn&quot;&gt;换主题&lt;/button&gt;
+      &lt;button class=&quot;btn-main&quot; id=&quot;againBtn&quot;&gt;再来一局&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(function(){
+&#x27;use strict&#x27;;
+const TOPICS = [&quot;天使报喜&quot;, &quot;伯利恒之旅&quot;, &quot;牧羊人与天使&quot;, &quot;东方贤士&quot;, &quot;逃往埃及&quot;, &quot;圣诞意义&quot;];
+  const Q = [{&quot;t&quot;: 1, &quot;q&quot;: &quot;向玛利亚报喜的天使叫什么名字？&quot;, &quot;o&quot;: [&quot;米迦勒&quot;, &quot;拉斐尔&quot;, &quot;乌列&quot;, &quot;加百列&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;天使加百列奉神差遣到拿撒勒，向玛利亚报喜。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;玛利亚当时住在哪座城市？&quot;, &quot;o&quot;: [&quot;伯利恒&quot;, &quot;耶路撒冷&quot;, &quot;拿撒勒&quot;, &quot;迦百农&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;玛利亚住在加利利的拿撒勒城。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;约瑟的职业是什么？&quot;, &quot;o&quot;: [&quot;渔夫&quot;, &quot;牧羊人&quot;, &quot;木匠&quot;, &quot;医生&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;约瑟是木匠，也是大卫王的后裔。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;约瑟是哪位国王的后裔？&quot;, &quot;o&quot;: [&quot;所罗门王&quot;, &quot;扫罗王&quot;, &quot;大卫王&quot;, &quot;希律王&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;约瑟属于大卫的家族，因此需回伯利恒登记。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使告诉玛利亚，她将生下的孩子叫什么？&quot;, &quot;o&quot;: [&quot;耶稣&quot;, &quot;约翰&quot;, &quot;以马内利&quot;, &quot;弥赛亚&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;天使说：\&quot;你要给他起名叫耶稣。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;“以马内利”是什么意思？&quot;, &quot;o&quot;: [&quot;平安喜乐&quot;, &quot;救世主&quot;, &quot;神与我们同在&quot;, &quot;光的使者&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;以马内利意为\&quot;神与我们同在\&quot;。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使向约瑟显现，安慰他不要害怕做什么？&quot;, &quot;o&quot;: [&quot;前往埃及&quot;, &quot;娶玛利亚为妻&quot;, &quot;面见希律&quot;, &quot;牧养羊群&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;天使告诉约瑟不要怕，只管娶玛利亚为妻。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;玛利亚回应天使时说：“我是主的____。”&quot;, &quot;o&quot;: [&quot;使女&quot;, &quot;仆人&quot;, &quot;女儿&quot;, &quot;妻子&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;玛利亚说：\&quot;我是主的使女，情愿照你的话成就在我身上。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;约瑟从梦中醒来后做了什么？&quot;, &quot;o&quot;: [&quot;逃往埃及&quot;, &quot;去圣殿&quot;, &quot;照天使的指示娶玛利亚&quot;, &quot;寻找牧羊人&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;约瑟醒来后照主使者的吩咐把玛利亚娶过来。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;加百列还向谁显现，预言施洗约翰的诞生？&quot;, &quot;o&quot;: [&quot;西面&quot;, &quot;亚拿&quot;, &quot;撒迦利亚&quot;, &quot;尼哥底母&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;加百列在圣殿向撒迦利亚显现，预言他将有儿子约翰。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;玛利亚要去拜访的亲戚伊丽莎白，当时怀孕多久了？&quot;, &quot;o&quot;: [&quot;三个月&quot;, &quot;六个月&quot;, &quot;九个月&quot;, &quot;刚怀孕&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;天使告诉玛利亚，她的亲戚伊丽莎白已经怀孕六个月。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使加百列向玛利亚问安时说了什么？&quot;, &quot;o&quot;: [&quot;蒙大恩的女子，主和你同在&quot;, &quot;平安喜乐的主宰&quot;, &quot;你要生一个儿子&quot;, &quot;神的使者来了&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;加百列说：\&quot;蒙大恩的女子，我问你安，主和你同在了！\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;玛利亚听见天使的话后，心里有什么反应？&quot;, &quot;o&quot;: [&quot;惊慌&quot;, &quot;大喜&quot;, &quot;愤怒&quot;, &quot;困倦&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;玛利亚因这话就惊慌，又反复思想这样问安是什么意思。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使说玛利亚的儿子要被称为什么？&quot;, &quot;o&quot;: [&quot;君王之子&quot;, &quot;先知之子&quot;, &quot;祭司之子&quot;, &quot;至高者的儿子&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;天使说：\&quot;他要为大，称为至高者的儿子。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使说谁将把大卫的宝座赐给耶稣？&quot;, &quot;o&quot;: [&quot;希律王&quot;, &quot;凯撒&quot;, &quot;主神&quot;, &quot;撒迦利亚&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;\&quot;主神要把他祖大卫的位给他。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使说耶稣的国度将如何？&quot;, &quot;o&quot;: [&quot;很快结束&quot;, &quot;只在以色列&quot;, &quot;没有穷尽&quot;, &quot;只延续百年&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;\&quot;他要作雅各家的王，直到永远；他的国也没有穷尽。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;玛利亚问：\&quot;我尚未结婚，怎么能有这事呢？\&quot;天使怎么回答？&quot;, &quot;o&quot;: [&quot;你要先结婚&quot;, &quot;圣灵要临到你身上&quot;, &quot;这不可能&quot;, &quot;去问祭司&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;天使说：\&quot;圣灵要临到你身上，至高者的能力要荫庇你。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;伊丽莎白的丈夫是谁？&quot;, &quot;o&quot;: [&quot;撒迦利亚&quot;, &quot;约瑟&quot;, &quot;西面&quot;, &quot;尼哥底母&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;伊丽莎白是祭司撒迦利亚的妻子。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;玛利亚见到伊丽莎白时，腹中的约翰有什么反应？&quot;, &quot;o&quot;: [&quot;跳动&quot;, &quot;安静&quot;, &quot;哭泣&quot;, &quot;翻身&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;玛利亚一问安，伊丽莎白腹中的胎儿就跳动，伊丽莎白也被圣灵充满。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;伊丽莎白称玛利亚为什么？&quot;, &quot;o&quot;: [&quot;亲爱的姐妹&quot;, &quot;尊贵的王后&quot;, &quot;智慧的妇人&quot;, &quot;有福的女子&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;伊丽莎白高声说：\&quot;你在妇女中是有福的！\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;“我的心尊主为大”出自哪里？&quot;, &quot;o&quot;: [&quot;诗篇23篇&quot;, &quot;西面的颂歌&quot;, &quot;天使的赞美&quot;, &quot;玛利亚的颂歌（尊主颂）&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;这是玛利亚在路加福音1章的颂歌，通称\&quot;尊主颂\&quot;。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;撒迦利亚在圣殿里做什么时遇见天使？&quot;, &quot;o&quot;: [&quot;献祭&quot;, &quot;祷告&quot;, &quot;读经&quot;, &quot;烧香&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;撒迦利亚照祭司的规矩烧香时，天使向他显现。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;撒迦利亚因为什么不能说话？&quot;, &quot;o&quot;: [&quot;年老体弱&quot;, &quot;生病&quot;, &quot;被天使封口&quot;, &quot;不信天使的话&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;因撒迦利亚不信天使的话，就哑了，直到约翰出生。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使给撒迦利亚的儿子起名叫什么？&quot;, &quot;o&quot;: [&quot;约翰&quot;, &quot;耶稣&quot;, &quot;以利亚&quot;, &quot;撒母耳&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;天使说：\&quot;你要给他起名叫约翰。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;“约翰”这个名字的含义是什么？&quot;, &quot;o&quot;: [&quot;平安&quot;, &quot;耶和华施恩（神是仁慈的）&quot;, &quot;力量&quot;, &quot;光&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;约翰意为\&quot;耶和华施恩\&quot;或\&quot;神是仁慈的\&quot;。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;撒迦利亚如何表示给儿子起名叫约翰？&quot;, &quot;o&quot;: [&quot;写在板上&quot;, &quot;大声宣告&quot;, &quot;点头示意&quot;, &quot;写信给天使&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;撒迦利亚索要一块牌，写上\&quot;他的名字叫约翰\&quot;，众人就希奇。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;玛利亚和约瑟当时是什么关系？&quot;, &quot;o&quot;: [&quot;已经结婚多年&quot;, &quot;兄妹&quot;, &quot;已经订婚（尚未同房）&quot;, &quot;表亲&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;玛利亚已许配给约瑟，但尚未迎娶、同房。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使向约瑟显现是在什么情况下？&quot;, &quot;o&quot;: [&quot;梦中&quot;, &quot;圣殿里&quot;, &quot;路上&quot;, &quot;井边&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;约瑟是义人，天使在梦中向他显现，打消他的疑虑。&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;天使告诉约瑟，玛利亚怀的孕是从哪里来的？&quot;, &quot;o&quot;: [&quot;约瑟&quot;, &quot;天使&quot;, &quot;圣灵&quot;, &quot;贤士&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;天使说：\&quot;她怀了孕是出于圣灵。\&quot;&quot;}, {&quot;t&quot;: 1, &quot;q&quot;: &quot;撒迦利亚和伊丽莎白的儿子后来被称为什么？&quot;, &quot;o&quot;: [&quot;施洗约翰&quot;, &quot;福音书作者&quot;, &quot;大祭司&quot;, &quot;国王&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;他们的儿子就是后来为耶稣施洗的约翰。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;什么原因让约瑟和玛利亚去伯利恒？&quot;, &quot;o&quot;: [&quot;躲避追杀&quot;, &quot;朝圣&quot;, &quot;探亲&quot;, &quot;人口登记&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;因凯撒奥古斯都下令普查人口，众人各归本城登记。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;谁下令进行人口普查？&quot;, &quot;o&quot;: [&quot;希律王&quot;, &quot;彼拉多&quot;, &quot;居里纽&quot;, &quot;凯撒奥古斯都&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;路加福音记载是凯撒奥古斯都下的令。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;约瑟为什么去伯利恒登记？&quot;, &quot;o&quot;: [&quot;那里有客栈&quot;, &quot;他是罗马官员&quot;, &quot;他是大卫家的人&quot;, &quot;牧羊人在那里&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;约瑟是大卫的后裔，所以回犹大的伯利恒登记。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;耶稣诞生在哪个城市？&quot;, &quot;o&quot;: [&quot;拿撒勒&quot;, &quot;伯利恒&quot;, &quot;耶路撒冷&quot;, &quot;埃及&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;耶稣生在犹大的伯利恒城。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;客栈没有地方，耶稣被放在哪里？&quot;, &quot;o&quot;: [&quot;床上&quot;, &quot;马槽&quot;, &quot;圣殿&quot;, &quot;船上&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;玛利亚把耶稣用布包起来，放在马槽里。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;玛利亚用什么包裹刚出生的耶稣？&quot;, &quot;o&quot;: [&quot;丝绸&quot;, &quot;树叶&quot;, &quot;布（襁褓）&quot;, &quot;羊毛毯&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;经上说：\&quot;用布包起来，放在马槽里。\&quot;&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;伯利恒属于哪个支派的地业？&quot;, &quot;o&quot;: [&quot;犹大支派&quot;, &quot;便雅悯支派&quot;, &quot;利未支派&quot;, &quot;加利利&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;伯利恒又称以法他，在犹大支派境内。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;约瑟和玛利亚从哪里出发去伯利恒？&quot;, &quot;o&quot;: [&quot;迦百农&quot;, &quot;耶利哥&quot;, &quot;撒玛利亚&quot;, &quot;拿撒勒&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;他们从加利利的拿撒勒城前往伯利恒。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;居里纽在叙利亚担任什么职务？&quot;, &quot;o&quot;: [&quot;国王&quot;, &quot;总督&quot;, &quot;祭司&quot;, &quot;将军&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;路加福音说居里纽作叙利亚总督时施行普查。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;旧约哪卷书预言救主将出自伯利恒？&quot;, &quot;o&quot;: [&quot;弥迦书&quot;, &quot;以赛亚书&quot;, &quot;耶利米书&quot;, &quot;但以理书&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;弥迦书5:2预言伯利恒将出一位统治以色列的王。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;督促约瑟回伯利恒登记的是哪个帝国的法令？&quot;, &quot;o&quot;: [&quot;埃及帝国&quot;, &quot;罗马帝国&quot;, &quot;希腊帝国&quot;, &quot;波斯帝国&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;是罗马皇帝奥古斯都的法令要求人人回本城登记。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;“各归本城”登记是什么意思？&quot;, &quot;o&quot;: [&quot;去首都&quot;, &quot;去圣殿&quot;, &quot;回自己的祖籍城&quot;, &quot;去最近的城&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;每人回自己祖先所在的城登记，约瑟因此回伯利恒。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;伯利恒在旧约里又被称为什么？&quot;, &quot;o&quot;: [&quot;锡安&quot;, &quot;撒玛利亚&quot;, &quot;加利利&quot;, &quot;以法他&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;伯利恒又名以法他，在犹大的以法他地区。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;弥迦书说伯利恒在犹大诸城中是怎样？&quot;, &quot;o&quot;: [&quot;为小却要出君王&quot;, &quot;最大最繁华&quot;, &quot;被咒诅&quot;, &quot;被遗忘&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;弥迦书5:2说伯利恒虽小，却要出一位统治以色列的王。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;耶稣出生时客栈的状况如何？&quot;, &quot;o&quot;: [&quot;空着没人&quot;, &quot;只在等待客人&quot;, &quot;只有牲畜&quot;, &quot;已经满了没有空房&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;因为客栈没有地方，玛利亚只能在马厩生下耶稣。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;马槽通常是用来做什么的？&quot;, &quot;o&quot;: [&quot;摇篮&quot;, &quot;喂牲畜的食槽&quot;, &quot;祭坛&quot;, &quot;水井&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;马槽是喂牛羊的石槽，耶稣降生后被放在里面。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;约瑟去伯利恒时带着谁同行？&quot;, &quot;o&quot;: [&quot;牧羊人&quot;, &quot;玛利亚&quot;, &quot;贤士&quot;, &quot;仆人&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;约瑟带着已许配的玛利亚一同去登记。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;玛利亚去伯利恒时身体如何？&quot;, &quot;o&quot;: [&quot;刚生完&quot;, &quot;快要生产&quot;, &quot;健康未孕&quot;, &quot;生病&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;玛利亚当时已临近产期，到伯利恒后便生下耶稣。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;约瑟属于哪个家族？&quot;, &quot;o&quot;: [&quot;利未的家&quot;, &quot;大卫的家&quot;, &quot;扫罗的家&quot;, &quot;亚伦的家&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;路加福音说约瑟属于大卫的家族。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;罗马普查人口主要目的是什么？&quot;, &quot;o&quot;: [&quot;登记人口以便征税&quot;, &quot;打仗&quot;, &quot;建殿&quot;, &quot;分地&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;罗马普查人口主要用于征税和统治。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;伯利恒位于今天的哪个地区？&quot;, &quot;o&quot;: [&quot;埃及&quot;, &quot;叙利亚&quot;, &quot;约旦&quot;, &quot;巴勒斯坦的犹地亚&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;伯利恒位于耶路撒冷以南的犹地亚地区（今巴勒斯坦）。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;马太福音记载耶稣出生在伯利恒应验了谁的预言？&quot;, &quot;o&quot;: [&quot;弥迦&quot;, &quot;以赛亚&quot;, &quot;耶利米&quot;, &quot;但以理&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;马太福音2:6引用弥迦书关于伯利恒的预言。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;约瑟从拿撒勒到伯利恒是往哪个方向？&quot;, &quot;o&quot;: [&quot;向北&quot;, &quot;向南&quot;, &quot;向东&quot;, &quot;向西&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;伯利恒在拿撒勒以南，约瑟一行南下。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;伯利恒被称为“大卫的城”是因为什么？&quot;, &quot;o&quot;: [&quot;大卫在这里作王&quot;, &quot;大卫被埋在这里&quot;, &quot;大卫在这里建殿&quot;, &quot;大卫出生在这里&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;伯利恒是大卫的故乡，故有\&quot;大卫的城\&quot;之称。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;圣经说玛利亚把耶稣包起来放在马槽，说明什么？&quot;, &quot;o&quot;: [&quot;家里很有钱&quot;, &quot;住在宫殿&quot;, &quot;有专门婴儿房&quot;, &quot;出生环境简陋&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;布包、马槽说明耶稣降生环境十分简陋。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;约瑟和玛利亚为什么不能在客栈住？&quot;, &quot;o&quot;: [&quot;没有空房间&quot;, &quot;不愿付钱&quot;, &quot;被赶出来&quot;, &quot;想住马厩&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;客栈已满，没有他们的地方，只好在马厩安身。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;路加福音的作者是谁？&quot;, &quot;o&quot;: [&quot;马太&quot;, &quot;约翰&quot;, &quot;路加&quot;, &quot;马可&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;路加福音由医生路加撰写，详载耶稣降生。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;马太福音第几章记载耶稣的家谱？&quot;, &quot;o&quot;: [&quot;第一章&quot;, &quot;第二章&quot;, &quot;第三章&quot;, &quot;第四章&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;马太福音1章开头记载耶稣的家谱。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;客栈马槽的详细记载见于哪卷福音书？&quot;, &quot;o&quot;: [&quot;马太福音&quot;, &quot;马可福音&quot;, &quot;约翰福音&quot;, &quot;路加福音&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;只有路加福音记载普查和客栈马槽的细节。&quot;}, {&quot;t&quot;: 2, &quot;q&quot;: &quot;耶稣降生时，玛利亚是约瑟的什么？&quot;, &quot;o&quot;: [&quot;母亲&quot;, &quot;许配的妻子&quot;, &quot;姐妹&quot;, &quot;女仆&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;玛利亚当时是约瑟许配的未婚妻。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;耶稣诞生时，谁在野外看守羊群？&quot;, &quot;o&quot;: [&quot;士兵&quot;, &quot;商人&quot;, &quot;渔夫&quot;, &quot;牧羊人&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;那天夜里，牧羊人在野外看守羊群。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使向牧羊人报告了什么消息？&quot;, &quot;o&quot;: [&quot;救世主诞生了&quot;, &quot;战争胜利&quot;, &quot;丰收来临&quot;, &quot;君王出巡&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;天使说：\&quot;我报给你们大喜的信息，是关乎万民的。\&quot;&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使说救世主诞生在哪里？&quot;, &quot;o&quot;: [&quot;拿撒勒&quot;, &quot;圣殿&quot;, &quot;伯利恒&quot;, &quot;耶路撒冷&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;天使说：\&quot;今天在大卫的城里，为你们生了救主。\&quot;&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使赞美神的话以哪句开头？&quot;, &quot;o&quot;: [&quot;平安喜乐&quot;, &quot;神爱世人&quot;, &quot;在至高之处荣耀归于神&quot;, &quot;主是信实的&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;\&quot;在至高之处荣耀归于神！在地上平安归于他所喜悦的人！\&quot;&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人听了天使的话后做了什么？&quot;, &quot;o&quot;: [&quot;去伯利恒查看&quot;, &quot;继续放羊&quot;, &quot;回圣殿&quot;, &quot;去见希律&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;牧羊人彼此说：\&quot;我们往伯利恒去，看看所成的事。\&quot;&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人找到耶稣后把这事告诉了谁？&quot;, &quot;o&quot;: [&quot;罗马兵丁&quot;, &quot;祭司长&quot;, &quot;撒都该人&quot;, &quot;众人&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;牧羊人把天使所说的话传开了，凡听见的都希奇。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;玛利亚把这些事怎样？&quot;, &quot;o&quot;: [&quot;立刻忘掉&quot;, &quot;告诉希律&quot;, &quot;写进书卷&quot;, &quot;存在心里反复思想&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;玛利亚把这一切存在心里，反复思想。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使身边还有什么一同赞美神？&quot;, &quot;o&quot;: [&quot;牧羊人的羊&quot;, &quot;贤士&quot;, &quot;天兵（众天军）&quot;, &quot;商人&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;忽然有一大队天兵同那天使赞美神。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使称那诞生的孩子为什么？&quot;, &quot;o&quot;: [&quot;君王、祭司&quot;, &quot;救主、基督&quot;, &quot;先知、导师&quot;, &quot;医生、朋友&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;天使称他为\&quot;救主\&quot;，就是基督。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人回去时怎样？&quot;, &quot;o&quot;: [&quot;安静离开&quot;, &quot;继续赶路&quot;, &quot;害怕躲避&quot;, &quot;荣耀赞美神&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;牧羊人因所听见所看见的事，就荣耀赞美神。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使向牧羊人显现时，什么四面照着他们？&quot;, &quot;o&quot;: [&quot;月光&quot;, &quot;主的荣光&quot;, &quot;火把&quot;, &quot;闪电&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;主的荣光四面照着牧羊人，他们就甚惧怕。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人看见天使时首先有什么情绪？&quot;, &quot;o&quot;: [&quot;欢喜&quot;, &quot;愤怒&quot;, &quot;惧怕&quot;, &quot;悲伤&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;牧羊人甚惧怕，天使说\&quot;不要惧怕\&quot;。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使对牧羊人说的第一句话是什么？&quot;, &quot;o&quot;: [&quot;恭喜你们&quot;, &quot;快点走&quot;, &quot;不要惧怕&quot;, &quot;安静听&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;天使说：\&quot;不要惧怕！我报给你们大喜的信息。\&quot;&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使说这大喜的信息是关乎谁的？&quot;, &quot;o&quot;: [&quot;只有牧羊人&quot;, &quot;只有犹太人&quot;, &quot;祭司&quot;, &quot;万民&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;\&quot;是关乎万民的\&quot;——福音为所有人。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使给了牧羊人什么记号去找耶稣？&quot;, &quot;o&quot;: [&quot;一颗星&quot;, &quot;婴儿包着布卧在马槽里&quot;, &quot;一位天使引路&quot;, &quot;一首歌&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;\&quot;你们要看见一个婴儿，包着布，卧在马槽里，那就是记号了。\&quot;&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人听了天使的话后怎样去伯利恒？&quot;, &quot;o&quot;: [&quot;慢慢去&quot;, &quot;不敢去&quot;, &quot;急忙去&quot;, &quot;第二天去&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;牧羊人急忙往伯利恒去，要看看所成的事。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人找到耶稣的地方是哪里？&quot;, &quot;o&quot;: [&quot;圣殿&quot;, &quot;马槽旁&quot;, &quot;客栈房间&quot;, &quot;旷野&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;他们找到玛利亚、约瑟和卧在马槽里的婴儿。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人看见耶稣后把天使的话怎样？&quot;, &quot;o&quot;: [&quot;藏起来&quot;, &quot;忘记了&quot;, &quot;传开了&quot;, &quot;写下来&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;牧羊人把天使关于这孩子的话传开了。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;听见牧羊人消息的人有什么反应？&quot;, &quot;o&quot;: [&quot;愤怒&quot;, &quot;睡觉&quot;, &quot;希奇&quot;, &quot;逃跑&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;凡听见的都希奇牧羊人对他们所说的话。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;“在至高之处荣耀归于神”记载在哪卷福音书？&quot;, &quot;o&quot;: [&quot;马太福音&quot;, &quot;马可福音&quot;, &quot;路加福音&quot;, &quot;约翰福音&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;天使的赞美诗记载在路加福音2章。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使的赞美诗又被称为什么？&quot;, &quot;o&quot;: [&quot;荣耀颂（Gloria）&quot;, &quot;尊主颂&quot;, &quot;西面颂&quot;, &quot;诗篇&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;天使向牧羊人唱的歌也称\&quot;荣耀颂\&quot;。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使向牧羊人报喜发生在什么时候？&quot;, &quot;o&quot;: [&quot;第二天&quot;, &quot;耶稣降生的当夜&quot;, &quot;疫情后&quot;, &quot;多年后&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;那天夜里，牧羊人在野外看守羊群，天使向他们显现。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;“在地上平安归于他所喜悦的人”表达了什么？&quot;, &quot;o&quot;: [&quot;世界没有战争&quot;, &quot;人人富贵&quot;, &quot;永远休息&quot;, &quot;神赐平安给蒙恩的人&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;这是天使宣告的平安，赐给蒙神喜悦的人。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人回去时带着什么心情？&quot;, &quot;o&quot;: [&quot;恐惧战兢&quot;, &quot;忧愁&quot;, &quot;荣耀赞美神&quot;, &quot;冷漠&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;牧羊人因所听见所看见的就荣耀赞美神。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使称那孩子为“救主”意味着什么？&quot;, &quot;o&quot;: [&quot;他要拯救百姓脱离罪&quot;, &quot;他是君王&quot;, &quot;他是医生&quot;, &quot;他是天使&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;天使说\&quot;为你们生了救主\&quot;，就是基督。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;“基督”在希腊文中对应希伯来语的哪个词？&quot;, &quot;o&quot;: [&quot;以马内利&quot;, &quot;弥赛亚&quot;, &quot;以利亚&quot;, &quot;拉比&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;基督对应希伯来语\&quot;弥赛亚\&quot;，意为受膏者。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使身边的一大群天使被称为什么？&quot;, &quot;o&quot;: [&quot;牧羊人的同伴&quot;, &quot;星宿&quot;, &quot;云彩&quot;, &quot;天兵（众天军）&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;忽然有一大队天兵同那天使赞美神。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;牧羊人在伯利恒城外做什么工作？&quot;, &quot;o&quot;: [&quot;种地&quot;, &quot;打鱼&quot;, &quot;做木匠&quot;, &quot;看守羊群&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;牧羊人夜里在野外看守羊群。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;玛利亚把牧羊人所说的事怎样？&quot;, &quot;o&quot;: [&quot;存在心里反复思想&quot;, &quot;忘记&quot;, &quot;告诉希律&quot;, &quot;嘲笑&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;玛利亚把这一切存在心里反复思想。&quot;}, {&quot;t&quot;: 3, &quot;q&quot;: &quot;天使向牧羊人而非君王报喜，暗示福音面向谁？&quot;, &quot;o&quot;: [&quot;只有贵族&quot;, &quot;只有祭司&quot;, &quot;普通百姓&quot;, &quot;只有贤士&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;福音首先临到卑微的牧羊人，显明面向万民。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;谁从东方来到耶路撒冷寻找耶稣？&quot;, &quot;o&quot;: [&quot;牧羊人&quot;, &quot;罗马使者&quot;, &quot;祭司&quot;, &quot;贤士（博士）&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;有几个博士从东方来到耶路撒冷，说：\&quot;那生下来作犹太人之王的在哪里？\&quot;&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士们靠什么找到耶稣？&quot;, &quot;o&quot;: [&quot;星星&quot;, &quot;地图&quot;, &quot;牧羊人带路&quot;, &quot; angel&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;他们在东方看见那颗星，就跟着来到伯利恒。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士们带了几种礼物？&quot;, &quot;o&quot;: [&quot;两种&quot;, &quot;四种&quot;, &quot;五种&quot;, &quot;三种&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;他们献上黄金、乳香、没药三样礼物。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;以下哪项不是贤士带来的礼物？&quot;, &quot;o&quot;: [&quot;葡萄&quot;, &quot;黄金&quot;, &quot;乳香&quot;, &quot;没药&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;贤士的礼物是黄金、乳香、没药，没有葡萄。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;希律王听说耶稣诞生后心情如何？&quot;, &quot;o&quot;: [&quot;不安、害怕&quot;, &quot;非常喜乐&quot;, &quot;毫不在意&quot;, &quot;愤怒大笑&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;希律王听见就心里不安，耶路撒冷全城也都不安。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;希律让贤士找到孩子后做什么？&quot;, &quot;o&quot;: [&quot;直接献礼&quot;, &quot;留在伯利恒&quot;, &quot;告诉牧羊人&quot;, &quot;回来报告&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;希律说：\&quot;你们去仔细寻访那小孩子，找到了就来报信。\&quot;&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士在梦中得到什么指示？&quot;, &quot;o&quot;: [&quot;赶快逃往埃及&quot;, &quot;不要回去见希律&quot;, &quot;去圣殿&quot;, &quot;回到耶路撒冷&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;博士们在梦中得到指示，不要回去见希律。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士如何返回本地？&quot;, &quot;o&quot;: [&quot;从另一条路&quot;, &quot;原路返回&quot;, &quot;经耶路撒冷&quot;, &quot;经埃及&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;他们就从另一条路回本地去了。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士见到耶稣后做了什么？&quot;, &quot;o&quot;: [&quot;给他食物&quot;, &quot;带他离开&quot;, &quot;为他取名&quot;, &quot;俯伏拜他并献礼物&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;他们看见那小孩子和母亲玛利亚，就俯伏拜他，献上礼物。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士看见那颗星时反应如何？&quot;, &quot;o&quot;: [&quot;非常恐惧&quot;, &quot;转头离开&quot;, &quot;停下敬拜星&quot;, &quot;极其喜乐&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;他们看见那星，就大大地欢喜快乐。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士们来到哪座城寻找耶稣？&quot;, &quot;o&quot;: [&quot;伯利恒&quot;, &quot;耶路撒冷&quot;, &quot;拿撒勒&quot;, &quot;埃及&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;几个博士从东方来到耶路撒冷寻找耶稣。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士问的第一个问题是什么？&quot;, &quot;o&quot;: [&quot;谁是救主&quot;, &quot;哪里有客栈&quot;, &quot;那生下来作犹太人之王的在哪里&quot;, &quot;希律在哪里&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;贤士问：\&quot;那生下来作犹太人之王的在哪里？\&quot;&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士在哪里看见那颗星？&quot;, &quot;o&quot;: [&quot;在东方&quot;, &quot;在耶路撒冷&quot;, &quot;在圣殿&quot;, &quot;在埃及&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;\&quot;我们在东方看见他的星，特来拜他。\&quot;&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;希律听见贤士的话后，向谁打听救主出生地？&quot;, &quot;o&quot;: [&quot;祭司长和文士&quot;, &quot;牧羊人&quot;, &quot;罗马兵丁&quot;, &quot;商人&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;希律召集祭司长和文士，问基督当生在何处。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;祭司长和文士引经文说救主生在哪里？&quot;, &quot;o&quot;: [&quot;耶路撒冷&quot;, &quot;拿撒勒&quot;, &quot;埃及&quot;, &quot;伯利恒&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;他们引用弥迦书说基督当生在犹大的伯利恒。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;希律对贤士说他也想去做什么？&quot;, &quot;o&quot;: [&quot;杀那孩子&quot;, &quot;抓贤士&quot;, &quot;拜那孩子&quot;, &quot;送礼&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;希律假意说：\&quot;我也好去拜他。\&quot;实则想杀耶稣。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;那颗星把贤士引到哪里？&quot;, &quot;o&quot;: [&quot;圣殿&quot;, &quot;希律的宫殿&quot;, &quot;耶稣所在的地方&quot;, &quot;旷野&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;那星在前面走，直停在小孩子所在的地方。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士进屋后看见了谁？&quot;, &quot;o&quot;: [&quot;牧羊人&quot;, &quot;祭司&quot;, &quot;小孩子和母亲玛利亚&quot;, &quot;士兵&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;他们看见那小孩子和母亲玛利亚，就俯伏拜他。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士献黄金象征什么？（按传统解释）&quot;, &quot;o&quot;: [&quot;尊贵与王权&quot;, &quot;神圣&quot;, &quot;受苦&quot;, &quot;财富&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;传统上黄金象征耶稣的王权与尊贵。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士献乳香象征什么？（按传统解释）&quot;, &quot;o&quot;: [&quot;痛苦&quot;, &quot;战争&quot;, &quot;神圣与祭司身份&quot;, &quot;喜悦&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;传统上乳香象征耶稣的神性与祭司身份。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士献没药象征什么？（按传统解释）&quot;, &quot;o&quot;: [&quot;受苦与死亡&quot;, &quot;永生&quot;, &quot;和平&quot;, &quot;力量&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;传统上没药象征耶稣将来的受苦与埋葬。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士献上的三样礼物中，哪一样是香料？&quot;, &quot;o&quot;: [&quot;黄金和乳香&quot;, &quot;黄金和没药&quot;, &quot;乳香和没药&quot;, &quot;只有黄金&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;乳香和没药都是香料，黄金是贵金属。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士在梦中被指示后如何离开？&quot;, &quot;o&quot;: [&quot;原路返回&quot;, &quot;去见希律&quot;, &quot;留在伯利恒&quot;, &quot;从另一条路回本地&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;他们被梦指示不要回去见希律，就从另一条路回去了。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;那星在贤士旅途中起什么作用？&quot;, &quot;o&quot;: [&quot;提供食物&quot;, &quot;保护他们&quot;, &quot;指引方向&quot;, &quot;唱歌&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;那星在前面引导贤士到耶稣所在之处。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;东方贤士在圣经里又被称为什么？&quot;, &quot;o&quot;: [&quot;祭司&quot;, &quot;博士（Magi）&quot;, &quot;长老&quot;, &quot;门徒&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;马太福音称他们为\&quot;博士\&quot;，即东方的学者。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;圣经有没有明说贤士是三位国王？&quot;, &quot;o&quot;: [&quot;有，马太福音写明&quot;, &quot;有，路加福音写明&quot;, &quot;没有，只说有几个博士&quot;, &quot;有，旧约写明&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;圣经只说\&quot;有几个博士\&quot;，未说人数与国王身份。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士来自哪个方向？&quot;, &quot;o&quot;: [&quot;西方&quot;, &quot;东方&quot;, &quot;南方&quot;, &quot;北方&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;马太福音说有几个博士从东方来。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;希律心里不安时，耶路撒冷全城的人怎样？&quot;, &quot;o&quot;: [&quot;都很欢喜&quot;, &quot;都睡着了&quot;, &quot;也都不安&quot;, &quot;都离开了&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;希律王听见就不安，耶路撒冷全城也都不安。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;谁在梦中警告约瑟要逃往埃及？&quot;, &quot;o&quot;: [&quot;牧羊人&quot;, &quot;主的天使&quot;, &quot;贤士&quot;, &quot;希律王&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;主的使者在梦中向约瑟显现，叫他起来逃往埃及。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;约瑟一家逃往哪里躲避？&quot;, &quot;o&quot;: [&quot;埃及&quot;, &quot;耶路撒冷&quot;, &quot;加利利&quot;, &quot;撒玛利亚&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;约瑟带着玛利亚和耶稣逃往埃及，住在那里。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;他们为什么要逃往埃及？&quot;, &quot;o&quot;: [&quot;躲避饥荒&quot;, &quot;寻找工作&quot;, &quot;躲避希律王的追杀&quot;, &quot;遵守法律&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;因为希律要寻访小孩子，把他除掉。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律下令杀死伯利恒多大的男孩？&quot;, &quot;o&quot;: [&quot;一岁以内&quot;, &quot;三岁以下&quot;, &quot;五岁以下&quot;, &quot;两岁以下&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;希律派人把伯利恒和其境内两岁以下的男孩都杀了。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;约瑟一家在埃及待到什么时候？&quot;, &quot;o&quot;: [&quot;希律死后&quot;, &quot;耶稣成年&quot;, &quot;天使每日吩咐&quot;, &quot;罗马皇帝下令&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;他们住在埃及直到希律死了，应验主借先知所说的话。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;“我从埃及召出我的儿子”出自哪位先知？&quot;, &quot;o&quot;: [&quot;以赛亚&quot;, &quot;何西阿&quot;, &quot;弥迦&quot;, &quot;撒迦利亚&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;这话应验何西阿书：\&quot;我从埃及召出我的儿子来。\&quot;&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;“拉结哭她儿女”的预言出自哪位先知？&quot;, &quot;o&quot;: [&quot;以西结&quot;, &quot;但以理&quot;, &quot;耶利米&quot;, &quot;俄巴底亚&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;这应验耶利米书关于拉结哭泣的预言。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律死后，天使指示约瑟回哪里？&quot;, &quot;o&quot;: [&quot;埃及南部&quot;, &quot;巴比伦&quot;, &quot;波斯&quot;, &quot;以色列地&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;主的使者在梦中吩咐约瑟：\&quot;起来，带着小孩子和他母亲往以色列地去。\&quot;&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;约瑟一家后来定居在哪座城？&quot;, &quot;o&quot;: [&quot;拿撒勒&quot;, &quot;伯利恒&quot;, &quot;耶路撒冷&quot;, &quot;希伯仑&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;他们来到加利利的拿撒勒城居住，耶稣在那里长大。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;约瑟为什么没有回犹大地区？&quot;, &quot;o&quot;: [&quot;那里有战争&quot;, &quot;没有客栈&quot;, &quot;天使禁止&quot;, &quot;亚基老作犹大王&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;因听见亚基老接替他父亲希律作犹大王，就怕往那里去。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士为何在梦中被告知不要回去见希律？&quot;, &quot;o&quot;: [&quot;路途太远&quot;, &quot;天气恶劣&quot;, &quot;贤士迷路&quot;, &quot;希律想害耶稣&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;希律心存恶意，要寻访小孩子把他除掉。&quot;}, {&quot;t&quot;: 4, &quot;q&quot;: &quot;贤士献礼并敬拜，表明他们承认耶稣是什么？&quot;, &quot;o&quot;: [&quot;普通孩子&quot;, &quot;祭司&quot;, &quot;君王和神&quot;, &quot;天使&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;贤士俯伏敬拜并献上尊贵的礼物，承认耶稣的尊贵身份。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;主的使者向约瑟显现是在什么时候？&quot;, &quot;o&quot;: [&quot;梦里&quot;, &quot;白天路上&quot;, &quot;圣殿里&quot;, &quot;井旁&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;主的使者在梦中向约瑟显现，叫他逃往埃及。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;约瑟逃往埃及时带着谁？&quot;, &quot;o&quot;: [&quot;牧羊人&quot;, &quot;贤士&quot;, &quot;亲戚&quot;, &quot;玛利亚和耶稣&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;约瑟带着小孩子和他母亲玛利亚逃往埃及。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律发现被贤士欺骗后有什么反应？&quot;, &quot;o&quot;: [&quot;哈哈大笑&quot;, &quot;大大愤怒&quot;, &quot;立刻悔改&quot;, &quot;睡觉&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;希律见自己被博士愚弄，就大大发怒。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律屠杀伯利恒男童的范围是多大？&quot;, &quot;o&quot;: [&quot;两岁以下的&quot;, &quot;所有年龄&quot;, &quot;十岁以下&quot;, &quot;刚出生的&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;希律差人把伯利恒和其境内两岁以下的男孩都杀了。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律是根据什么推断孩子的年龄？&quot;, &quot;o&quot;: [&quot;玛利亚的说法&quot;, &quot;祭司的报告&quot;, &quot;自己的梦&quot;, &quot;贤士说的星出现的时间&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;希律按着向贤士细问的星出现的时候，定下屠杀范围。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;约瑟一家在埃及住到什么时候？&quot;, &quot;o&quot;: [&quot;耶稣三十岁&quot;, &quot;天使每天吩咐&quot;, &quot;罗马下令&quot;, &quot;希律死的时候&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;他们住在埃及直到希律死了。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;“我从埃及召出我的儿子”应验了哪位先知的话？&quot;, &quot;o&quot;: [&quot;何西阿&quot;, &quot;以赛亚&quot;, &quot;弥迦&quot;, &quot;撒迦利亚&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;应验何西阿书的话：\&quot;我从埃及召出我的儿子来。\&quot;&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;“拉结哭她儿女”应验了哪位先知的预言？&quot;, &quot;o&quot;: [&quot;以西结&quot;, &quot;但以理&quot;, &quot;俄巴底亚&quot;, &quot;耶利米&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;应验耶利米书关于拉结哭泣的预言。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律死后，天使在梦中指示约瑟往哪里去？&quot;, &quot;o&quot;: [&quot;埃及南部&quot;, &quot;以色列地&quot;, &quot;巴比伦&quot;, &quot;波斯&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;天使说：\&quot;起来，带着小孩子和他母亲往以色列地去。\&quot;&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;约瑟听到亚基老作犹大王后为什么害怕？&quot;, &quot;o&quot;: [&quot;怕贫穷&quot;, &quot;怕在那里遇险&quot;, &quot;没有食物&quot;, &quot;天使禁止&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;因听见亚基老作犹大王，就怕往那里去。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;耶稣幼年逃往埃及的记载见于哪卷福音书？&quot;, &quot;o&quot;: [&quot;路加福音&quot;, &quot;马可福音&quot;, &quot;马太福音&quot;, &quot;约翰福音&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;逃往埃及和屠杀男童的记载只见于马太福音。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;马太福音说耶稣住在拿撒勒应验了什么？&quot;, &quot;o&quot;: [&quot;先知的话&quot;, &quot;律法&quot;, &quot;诗篇&quot;, &quot;箴言&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;\&quot;这样应验了先知所说的话：他必称为拿撒勒人。\&quot;&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律作王时，约瑟一家在哪里避难？&quot;, &quot;o&quot;: [&quot;伯利恒&quot;, &quot;埃及&quot;, &quot;拿撒勒&quot;, &quot;耶路撒冷&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;他们逃往埃及，直到希律死后才返回。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;天使对约瑟的吩咐体现他什么品格？&quot;, &quot;o&quot;: [&quot;顺服&quot;, &quot;疑惑&quot;, &quot;骄傲&quot;, &quot;懒惰&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;约瑟每次都照天使的吩咐立刻行动，表现顺服。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;希律下令屠杀男孩的动机是什么？&quot;, &quot;o&quot;: [&quot;讨厌小孩&quot;, &quot;怕耶稣夺他的王位&quot;, &quot;听从贤士&quot;, &quot;法律要求&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;希律怕耶稣长大作王，威胁自己的地位。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;耶稣能躲过希律的屠杀，是因谁的警醒顺服？&quot;, &quot;o&quot;: [&quot;牧羊人&quot;, &quot;贤士&quot;, &quot;祭司&quot;, &quot;约瑟&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;约瑟顺服天使的指示及时逃亡，保护了耶稣。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;亚基老是谁的儿子？&quot;, &quot;o&quot;: [&quot;希律&quot;, &quot;凯撒&quot;, &quot;彼拉多&quot;, &quot;居里纽&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;亚基老接替他父亲希律作犹大王。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;马太福音记载逃亡埃及是为了什么？&quot;, &quot;o&quot;: [&quot;躲避饥荒&quot;, &quot;寻找工作&quot;, &quot;朝圣&quot;, &quot;应验主借先知所说的话&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;马太福音说这一切是为应验主借先知所说的话。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“基督”这个词的意思是什么？&quot;, &quot;o&quot;: [&quot;天使&quot;, &quot;先知&quot;, &quot;救世主（弥赛亚）&quot;, &quot;祭司&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;基督即\&quot;弥赛亚\&quot;，意为受膏者、救世主。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“耶稣”这个名字的含义是？&quot;, &quot;o&quot;: [&quot;耶和华是救恩&quot;, &quot;平安喜乐&quot;, &quot;神与我们同在&quot;, &quot;光与生命&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;耶稣意为\&quot;耶和华是救恩\&quot;，因他要救赎百姓。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;圣诞节核心纪念的是什么事件？&quot;, &quot;o&quot;: [&quot;耶稣受难&quot;, &quot;耶稣诞生&quot;, &quot;耶稣复活&quot;, &quot;圣殿建成&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;圣诞节是纪念耶稣诞生的节日。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;记载耶稣诞生叙事的是哪两卷福音书？&quot;, &quot;o&quot;: [&quot;马可福音和约翰福音&quot;, &quot;马太福音和马可福音&quot;, &quot;马太福音和路加福音&quot;, &quot;路加福音和约翰福音&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;马太福音和路加福音记载了耶稣的降生故事。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;12月25日是圣经明确记载的耶稣生日吗？&quot;, &quot;o&quot;: [&quot;是，路加福音写明&quot;, &quot;不是，是后世教会传统&quot;, &quot;是，马太福音写明&quot;, &quot;是，旧约预言&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;圣经并未记载具体日期，12月25日是后来教会确定的传统。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;天使向牧羊人传达的核心信息是？&quot;, &quot;o&quot;: [&quot;战争与审判&quot;, &quot;禁食祷告&quot;, &quot;建造圣殿&quot;, &quot;大喜的信息、平安&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;天使报\&quot;大喜的信息，是关乎万民的\&quot;，并宣告平安。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;西面在圣殿里称耶稣为？&quot;, &quot;o&quot;: [&quot;救恩、外邦人的光&quot;, &quot;君王&quot;, &quot;先生&quot;, &quot;仆人&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;西面称耶稣为\&quot;救恩\&quot;，是\&quot;照亮外邦人的光\&quot;。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“荣耀归于神，平安归于人”出自哪卷福音书？&quot;, &quot;o&quot;: [&quot;马太福音&quot;, &quot;路加福音&quot;, &quot;马可福音&quot;, &quot;约翰福音&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;这是路加福音记载天使向牧羊人唱的赞美。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;东方贤士朝拜耶稣的记载在哪卷福音书？&quot;, &quot;o&quot;: [&quot;路加福音&quot;, &quot;马可福音&quot;, &quot;约翰福音&quot;, &quot;马太福音&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;只有马太福音记载了博士朝拜和逃往埃及。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“圣诞”一词中的“诞”指的是？&quot;, &quot;o&quot;: [&quot;宴会&quot;, &quot;诞生&quot;, &quot;礼物&quot;, &quot;夜晚&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;圣诞即\&quot;圣人诞生\&quot;，指耶稣的降生。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;“拉结哭她儿女”中的拉结是谁的妻子？&quot;, &quot;o&quot;: [&quot;亚伯拉罕&quot;, &quot;雅各&quot;, &quot;以撒&quot;, &quot;大卫&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;拉结是雅各的妻子，预言借她的哭泣表达悲伤。&quot;}, {&quot;t&quot;: 5, &quot;q&quot;: &quot;天使向约瑟显现提醒我们，面对危险时应当怎样？&quot;, &quot;o&quot;: [&quot;自行其是&quot;, &quot;顺服神的指引&quot;, &quot;抱怨命运&quot;, &quot;等待别人救援&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;约瑟照天使的话立刻行动，提醒人顺服神的指引。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;英文 Christmas 中的“Christ”指的是谁？&quot;, &quot;o&quot;: [&quot;圣诞老人&quot;, &quot;耶稣基督&quot;, &quot;天使&quot;, &quot;贤士&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;Christ即基督，指耶稣。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“道成了肉身，住在我们中间”出自哪卷福音书？&quot;, &quot;o&quot;: [&quot;马太福音&quot;, &quot;约翰福音&quot;, &quot;路加福音&quot;, &quot;马可福音&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;约翰福音1:14说\&quot;道成了肉身，住在我们中间\&quot;。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“道成了肉身”在神学上被称为什么？&quot;, &quot;o&quot;: [&quot;重生&quot;, &quot;称义&quot;, &quot;成圣&quot;, &quot;道成肉身&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;这被称为\&quot;道成肉身\&quot;，即神成为人。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;约翰福音的开头称耶稣为什么？&quot;, &quot;o&quot;: [&quot;羔羊&quot;, &quot;牧人&quot;, &quot;仆人&quot;, &quot;道（Logos）&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;\&quot;太初有道，道与神同在，道就是神。\&quot;&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;天使告诉约瑟，耶稣要拯救百姓脱离什么？&quot;, &quot;o&quot;: [&quot;罪&quot;, &quot;贫穷&quot;, &quot;疾病&quot;, &quot;罗马统治&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;\&quot;你要给他起名叫耶稣，因他要将自己的百姓从罪恶里救出来。\&quot;&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;马太福音的家谱把耶稣称为什么的后裔？&quot;, &quot;o&quot;: [&quot;摩西&quot;, &quot;以利亚&quot;, &quot;但以理&quot;, &quot;亚伯拉罕和大卫&quot;], &quot;a&quot;: 3, &quot;e&quot;: &quot;马太福音1:1称耶稣为\&quot;大卫的子孙，亚伯拉罕的后裔\&quot;。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;耶稣降生体现神主动来到人间，这被称为什么？&quot;, &quot;o&quot;: [&quot;人的努力&quot;, &quot;神的恩典（道成肉身）&quot;, &quot;偶然事件&quot;, &quot;古代传说&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;基督徒相信这是神主动的恩典，道成肉身。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“神爱世人，甚至将他的独生子赐给他们”出自哪卷福音书？&quot;, &quot;o&quot;: [&quot;约翰福音&quot;, &quot;马太福音&quot;, &quot;路加福音&quot;, &quot;马可福音&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;约翰福音3:16是这句著名经文。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;圣诞节既是宗教节日，在今天也常被视为什么？&quot;, &quot;o&quot;: [&quot;国家假日&quot;, &quot;体育赛事&quot;, &quot;文化节日&quot;, &quot;考试日&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;圣诞节在世界许多地方也是重要的文化节日。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;圣诞老人（Santa Claus）的传说原型是哪位圣人？&quot;, &quot;o&quot;: [&quot;圣保罗&quot;, &quot;圣尼古拉&quot;, &quot;圣彼得&quot;, &quot;圣约翰&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;圣诞老人形象源于主教圣尼古拉赠礼的传说。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;耶稣被称为“世界的光”主要出自哪卷福音书？&quot;, &quot;o&quot;: [&quot;马太福音&quot;, &quot;约翰福音&quot;, &quot;路加福音&quot;, &quot;马可福音&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;约翰福音记载耶稣说\&quot;我是世界的光\&quot;。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;《平安夜》这首圣诞歌表达的主题是什么？&quot;, &quot;o&quot;: [&quot;战争胜利&quot;, &quot;丰收&quot;, &quot;耶稣降生带来的平安&quot;, &quot;旅人归家&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;《平安夜》歌颂耶稣降生之夜的平安与神圣。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;圣经中“救恩”一词的核心含义是什么？&quot;, &quot;o&quot;: [&quot;财富&quot;, &quot;健康&quot;, &quot;拯救、救赎&quot;, &quot;知识&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;救恩指神拯救人脱离罪与死的恩典。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;马太福音和路加福音的家谱都追溯到哪位先祖？&quot;, &quot;o&quot;: [&quot;亚当&quot;, &quot;亚伯拉罕&quot;, &quot;摩西&quot;, &quot;大卫&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;两卷福音书都将耶稣的家谱追溯到亚伯拉罕。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“以马内利”这个称呼在马太福音中是谁的名字？&quot;, &quot;o&quot;: [&quot;耶稣&quot;, &quot;约翰&quot;, &quot;以利亚&quot;, &quot;撒迦利亚&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;马太福音称耶稣为\&quot;以马内利\&quot;，意为神与我们同在。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“荣耀归于神，平安归于人”体现了圣诞的什么主题？&quot;, &quot;o&quot;: [&quot;审判与惩罚&quot;, &quot;战争与胜利&quot;, &quot;荣耀与平安&quot;, &quot;财富与成功&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;天使的赞美集中体现荣耀与平安两大主题。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;西面在圣殿称自己可安心离世，因为见到了什么？&quot;, &quot;o&quot;: [&quot;主的救恩&quot;, &quot;君王&quot;, &quot;财宝&quot;, &quot;天使&quot;], &quot;a&quot;: 0, &quot;e&quot;: &quot;西面说：\&quot;我亲眼看见了你的救恩。\&quot;&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;教堂在圣诞夜常举行什么仪式纪念耶稣降生？&quot;, &quot;o&quot;: [&quot;婚礼&quot;, &quot;子夜礼拜&quot;, &quot;葬礼&quot;, &quot;聚会&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;许多教会在圣诞夜举行子夜礼拜，纪念耶稣诞生。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;“基督徒”一词的含义是什么？&quot;, &quot;o&quot;: [&quot;圣诞节的信徒&quot;, &quot;跟随基督的人&quot;, &quot;天使的仆人&quot;, &quot;东方的贤士&quot;], &quot;a&quot;: 1, &quot;e&quot;: &quot;基督徒意为属于基督、跟随基督的人。&quot;}, {&quot;t&quot;: 6, &quot;q&quot;: &quot;圣诞节强调“神与人同在”，对应耶稣的哪个名字？&quot;, &quot;o&quot;: [&quot;弥赛亚&quot;, &quot;救世主&quot;, &quot;以马内利&quot;, &quot;基督&quot;], &quot;a&quot;: 2, &quot;e&quot;: &quot;以马内利意为\&quot;神与我们同在\&quot;。&quot;}];
+
+var $=function(id){return document.getElementById(id);};
+var queue=[],idx=0,right=0,combo=0,maxCombo=0,score=0,answered=false,mistakes=[];
+var timer=null,timeLeft=0,TOTAL=15;
+var currentTopic=0;
+
+// ===== 圣诞音乐（Web Audio 合成，离线可用）=====
+var actx=null,musicOn=false,musicTimer=null,songIdx=0,noteIdx=0;
+// 音名 -&gt; 频率（Hz）
+var NF={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+        C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+        C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,B5:987.77,
+        C6:1046.50};
+// 每首曲子：[音名, 拍数]，null 表示休止符
+var SONGS=[
+  {name:&#x27;铃儿响叮当&#x27;,bpm:132,mel:[
+    [&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,2],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,2],
+    [&#x27;E4&#x27;,1],[&#x27;G4&#x27;,1],[&#x27;C4&#x27;,1.5],[&#x27;D4&#x27;,.5],[&#x27;E4&#x27;,4],
+    [&#x27;F4&#x27;,1],[&#x27;F4&#x27;,1],[&#x27;F4&#x27;,1.5],[&#x27;F4&#x27;,.5],[&#x27;F4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,.5],[&#x27;E4&#x27;,.5],
+    [&#x27;E4&#x27;,1],[&#x27;D4&#x27;,1],[&#x27;D4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;D4&#x27;,2],[&#x27;G4&#x27;,2],
+    [&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,2],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,2],
+    [&#x27;E4&#x27;,1],[&#x27;G4&#x27;,1],[&#x27;C4&#x27;,1.5],[&#x27;D4&#x27;,.5],[&#x27;E4&#x27;,4],
+    [&#x27;F4&#x27;,1],[&#x27;F4&#x27;,1],[&#x27;F4&#x27;,1.5],[&#x27;F4&#x27;,.5],[&#x27;F4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,.5],[&#x27;E4&#x27;,.5],
+    [&#x27;G4&#x27;,1],[&#x27;G4&#x27;,1],[&#x27;F4&#x27;,1],[&#x27;D4&#x27;,1],[&#x27;C4&#x27;,4]
+  ]},
+  {name:&#x27;平安夜&#x27;,bpm:92,mel:[
+    [&#x27;G4&#x27;,1.5],[&#x27;A4&#x27;,.5],[&#x27;G4&#x27;,1],[&#x27;E4&#x27;,3],
+    [&#x27;G4&#x27;,1.5],[&#x27;A4&#x27;,.5],[&#x27;G4&#x27;,1],[&#x27;E4&#x27;,3],
+    [&#x27;D5&#x27;,2],[&#x27;D5&#x27;,1],[&#x27;B4&#x27;,3],
+    [&#x27;C5&#x27;,2],[&#x27;C5&#x27;,1],[&#x27;G4&#x27;,3],
+    [&#x27;A4&#x27;,1.5],[&#x27;A4&#x27;,.5],[&#x27;F4&#x27;,1],[&#x27;D4&#x27;,3],
+    [&#x27;G4&#x27;,1.5],[&#x27;A4&#x27;,.5],[&#x27;G4&#x27;,1],[&#x27;E4&#x27;,3],
+    [&#x27;D5&#x27;,2],[&#x27;D5&#x27;,1],[&#x27;B4&#x27;,3],
+    [&#x27;C5&#x27;,2],[&#x27;C5&#x27;,1],[&#x27;G4&#x27;,3]
+  ]}
+];
+var masterGain=null,reverbBus=null;
+function initAudio(){
+  if(actx)return actx;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  actx=new AC();
+  masterGain=actx.createGain();masterGain.gain.value=0.9;
+  masterGain.connect(actx.destination);
+  // 程序生成脉冲响应，做柔和卷积混响（不支持则跳过）
+  try{
+    if(actx.createConvolver){
+      var len=Math.floor(actx.sampleRate*1.5),imp=actx.createBuffer(2,len,actx.sampleRate);
+      for(var c=0;c&lt;2;c++){
+        var ch=imp.getChannelData(c);
+        for(var j=0;j&lt;len;j++)ch[j]=(Math.random()*2-1)*Math.pow(1-j/len,2.5);
+      }
+      var conv=actx.createConvolver();conv.buffer=imp;
+      var wet=actx.createGain();wet.gain.value=0.24;
+      conv.connect(wet);wet.connect(masterGain);
+      reverbBus=conv;
+    }
+  }catch(e){reverbBus=null;}
+  return actx;
+}
+function ensureCtx(){
+  var a=initAudio();
+  if(a&amp;&amp;a.state===&#x27;suspended&#x27;)a.resume();
+  return a;
+}
+// 加法合成：基频+泛音叠加，音色更接近钟琴/音乐盒
+function tone(freq,dur,when,vol,type){
+  if(!actx||!freq)return;
+  var t=when||actx.currentTime,v=vol==null?0.09:vol;
+  type=type||&#x27;melody&#x27;;
+  var out=actx.createGain();
+  out.gain.setValueAtTime(0.0001,t);
+  out.gain.exponentialRampToValueAtTime(v,t+(type===&#x27;bell&#x27;?0.003:0.012));
+  out.gain.exponentialRampToValueAtTime(0.0001,t+dur*(type===&#x27;bass&#x27;?0.96:0.9));
+  out.connect(masterGain||actx.destination);
+  if(reverbBus)out.connect(reverbBus);
+  var parts;
+  if(type===&#x27;bass&#x27;)parts=[[1,1],[2,0.16]];
+  else if(type===&#x27;bell&#x27;)parts=[[1,1],[2.76,0.42],[5.4,0.16]];
+  else parts=[[1,1],[2,0.26],[3,0.07]];
+  parts.forEach(function(p,idx){
+    var o=actx.createOscillator(),g=actx.createGain();
+    o.type=&#x27;sine&#x27;;o.frequency.value=freq*p[0];
+    if(idx===0&amp;&amp;type===&#x27;melody&#x27;&amp;&amp;o.detune)o.detune.value=Math.random()*8-4;
+    g.gain.value=p[1];
+    o.connect(g);g.connect(out);
+    o.start(t);o.stop(t+dur+0.06);
+  });
+}
+// 和弦根音循环（C 大调简单进行）
+var BASS=[&#x27;C3&#x27;,&#x27;G3&#x27;,&#x27;A3&#x27;,&#x27;F3&#x27;,&#x27;C3&#x27;,&#x27;G3&#x27;,&#x27;C3&#x27;,&#x27;G3&#x27;];
+function scheduleMelody(){
+  if(!musicOn||!actx)return;
+  var s=SONGS[songIdx],beat=60/s.bpm,t=actx.currentTime+0.08,totalBeats=0;
+  for(var i=0;i&lt;s.mel.length;i++){
+    var nt=s.mel[i],freq=NF[nt[0]]||0,dur=nt[1]*beat;
+    // 人性化：力度微随机 + 起音微抖动，消除机械感
+    var vel=0.07*(0.86+Math.random()*0.28);
+    var jitter=Math.random()*0.012-0.006;
+    if(freq)tone(freq,dur,t+jitter,vel,&#x27;melody&#x27;);
+    // 和弦垫音：每小节起始加根音+五度
+    if(nt[0]&amp;&amp;i%4===0){
+      var root=NF[BASS[Math.floor(i/4)%BASS.length]];
+      if(root){tone(root,dur*2.2,t,0.028,&#x27;bass&#x27;);tone(root*1.5,dur*2.2,t,0.016,&#x27;bass&#x27;);}
+    }
+    // 铃儿响叮当：每两拍叠一声轻脆铃铛
+    if(songIdx===0&amp;&amp;i%2===0)tone(2500+Math.random()*500,0.06,t,0.011,&#x27;bell&#x27;);
+    t+=dur;totalBeats+=nt[1];
+  }
+  var totalMs=totalBeats*beat*1000+beat*1000*2;
+  musicTimer=setTimeout(function(){
+    if(!musicOn)return;
+    songIdx=(songIdx+1)%SONGS.length;noteIdx=0;
+    scheduleMelody();
+  },totalMs);
+}
+function toggleMusic(){
+  var btn=$(&#x27;musicBtn&#x27;);
+  if(!musicOn){
+    if(!ensureCtx()){btn.textContent=&#x27;⚠️ 不支持音频&#x27;;return;}
+    musicOn=true;btn.textContent=&#x27;🎵 音乐开启&#x27;;btn.classList.add(&#x27;on&#x27;);
+    songIdx=0;noteIdx=0;scheduleMelody();
+  }else{
+    musicOn=false;btn.textContent=&#x27;🔇 音乐关闭&#x27;;btn.classList.remove(&#x27;on&#x27;);
+    clearTimeout(musicTimer);
+    if(actx){try{actx.suspend();}catch(e){}}
+  }
+}
+$(&#x27;musicBtn&#x27;).addEventListener(&#x27;click&#x27;,toggleMusic);
+
+// ===== 音效反馈（独立于背景音乐开关）=====
+function sfxCorrect(n){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  [523.25,659.25,783.99,1046.50].forEach(function(f,i){tone(f,0.16,t+i*0.06,0.12);});
+  if(n&gt;=3)tone(1318.51,0.28,t+0.26,0.07);
+}
+function sfxWrong(){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  [349.23,277.18,220.00].forEach(function(f,i){tone(f,0.24,t+i*0.10,0.10);});
+}
+function sfxCombo(n){
+  if(!ensureCtx())return;
+  tone(440*Math.pow(1.06,Math.min(n,12)),0.12,actx.currentTime,0.07);
+}
+function sfxTick(){
+  if(!ensureCtx())return;
+  tone(880,0.05,actx.currentTime,0.045);
+}
+function sfxStart(){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  [392.00,523.25,659.25].forEach(function(f,i){tone(f,0.16,t+i*0.08,0.09);});
+}
+function sfxFinish(rate){
+  if(!ensureCtx())return;
+  var t=actx.currentTime;
+  var seq=rate&gt;=90?[[523.25,.15],[659.25,.15],[783.99,.15],[1046.5,.15],[1318.51,.42]]
+                  :[[523.25,.18],[659.25,.18],[783.99,.45]];
+  seq.forEach(function(p){tone(p[0],p[1],t,0.10);t+=p[1]*0.85;});
+}
+
+// 雪花
+(function(){
+  var box=$(&#x27;snow&#x27;),html=&#x27;&#x27;;
+  for(var i=0;i&lt;40;i++){
+    var left=Math.random()*100, dur=6+Math.random()*8, delay=Math.random()*8, size=10+Math.random()*12;
+    html+=&#x27;&lt;i style=&quot;left:&#x27;+left+&#x27;%;font-size:&#x27;+size+&#x27;px;animation-duration:&#x27;+dur+&#x27;s;animation-delay:&#x27;+delay+&#x27;s&quot;&gt;❄&lt;/i&gt;&#x27;;
+  }
+  box.innerHTML=html;
+})();
+
+// 主题按钮
+(function(){
+  var box=$(&#x27;topics&#x27;);
+  var all=document.createElement(&#x27;button&#x27;);
+  all.className=&#x27;topic all&#x27;;all.textContent=&#x27;🎁 全部随机（&#x27;+Q.length+&#x27; 题）&#x27;;
+  all.addEventListener(&#x27;click&#x27;,function(){start(0);});
+  box.appendChild(all);
+  TOPICS.forEach(function(name,i){
+    var b=document.createElement(&#x27;button&#x27;);
+    b.className=&#x27;topic&#x27;;
+    var n=Q.filter(function(q){return q.t===i+1;}).length;
+    b.textContent=name+&#x27;（&#x27;+n+&#x27; 题）&#x27;;
+    b.addEventListener(&#x27;click&#x27;,function(){start(i+1);});
+    box.appendChild(b);
+  });
+})();
+
+function shuffle(a){var r=a.slice();for(var i=r.length-1;i&gt;0;i--){var j=Math.floor(Math.random()*(i+1));var t=r[i];r[i]=r[j];r[j]=t;}return r;}
+
+function start(topic){
+  lastMode=&#x27;quiz&#x27;;
+  currentTopic=topic;
+  var ids=Q.map(function(q,i){return i;}).filter(function(i){return topic===0||Q[i].t===topic;});
+  queue=shuffle(ids).slice(0,20);
+  idx=0;right=0;combo=0;maxCombo=0;score=0;answered=false;mistakes=[];
+  sfxStart();
+  $(&#x27;startPanel&#x27;).style.display=&#x27;none&#x27;;
+  $(&#x27;resultPanel&#x27;).style.display=&#x27;none&#x27;;
+  $(&#x27;gameArea&#x27;).style.display=&#x27;block&#x27;;
+  render();
+}
+
+function render(){
+  if(idx&gt;=queue.length){finish();return;}
+  answered=false;
+  var q=Q[queue[idx]];
+  $(&#x27;qTag&#x27;).textContent=TOPICS[q.t-1];
+  $(&#x27;qCombo&#x27;).textContent=combo&gt;1?(&#x27;🔥 连击 &#x27;+combo):&#x27;&#x27;;
+  $(&#x27;question&#x27;).textContent=q.q;
+  $(&#x27;explain&#x27;).className=&#x27;explain&#x27;;$(&#x27;explain&#x27;).innerHTML=&#x27;&#x27;;
+  var box=$(&#x27;options&#x27;);box.innerHTML=&#x27;&#x27;;
+  q.o.forEach(function(text,k){
+    var b=document.createElement(&#x27;button&#x27;);
+    b.className=&#x27;opt&#x27;;
+    b.innerHTML=&#x27;&lt;span class=&quot;k&quot;&gt;&#x27;+&#x27;ABCD&#x27;[k]+&#x27;&lt;/span&gt;&lt;span&gt;&#x27;+text+&#x27;&lt;/span&gt;&#x27;;
+    b.addEventListener(&#x27;click&#x27;,function(){answer(k);});
+    box.appendChild(b);
+  });
+  updateHud();
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer);
+  timeLeft=TOTAL;var lastSec=-1;
+  $(&#x27;timerBar&#x27;).style.width=&#x27;100%&#x27;;
+  timer=setInterval(function(){
+    timeLeft-=0.1;
+    $(&#x27;timerBar&#x27;).style.width=Math.max(0,timeLeft/TOTAL*100)+&#x27;%&#x27;;
+    var sec=Math.ceil(timeLeft);
+    if(timeLeft&gt;0&amp;&amp;timeLeft&lt;=5&amp;&amp;sec!==lastSec){lastSec=sec;sfxTick();}
+    if(timeLeft&lt;=0){clearInterval(timer);answer(-1);}
+  },100);
+}
+
+function updateHud(){
+  $(&#x27;hProg&#x27;).textContent=Math.min(idx+(answered?1:0),queue.length)+&#x27; / &#x27;+queue.length;
+  $(&#x27;hCombo&#x27;).textContent=combo;
+  $(&#x27;hScore&#x27;).textContent=score;
+}
+
+function answer(k){
+  if(answered)return;
+  answered=true;clearInterval(timer);
+  var q=Q[queue[idx]],ok=(k===q.a);
+  var opts=$(&#x27;options&#x27;).querySelectorAll(&#x27;.opt&#x27;);
+  for(var n=0;n&lt;opts.length;n++){
+    opts[n].disabled=true;
+    if(n===q.a)opts[n].classList.add(&#x27;correct&#x27;);
+    if(n===k&amp;&amp;!ok)opts[n].classList.add(&#x27;wrong&#x27;);
+  }
+  if(ok){
+    right++;combo++;if(combo&gt;maxCombo)maxCombo=combo;
+    score+=10+Math.min(combo,10)*2;
+    sfxCorrect(combo);
+    if(combo&gt;=2)setTimeout(function(){sfxCombo(combo);},200);
+    $(&#x27;explain&#x27;).className=&#x27;explain show&#x27;;
+    $(&#x27;explain&#x27;).innerHTML=&#x27;&lt;b&gt;答对了！&lt;/b&gt;&#x27;+q.e;
+  }else{
+    combo=0;mistakes.push(q);
+    sfxWrong();
+    $(&#x27;explain&#x27;).className=&#x27;explain show bad&#x27;;
+    $(&#x27;explain&#x27;).innerHTML=&#x27;&lt;b&gt;&#x27;+(k&lt;0?&#x27;时间到！&#x27;:&#x27;答错了。&#x27;)+&#x27;&lt;/b&gt;正确答案：&#x27;+q.o[q.a]+&#x27;&lt;br&gt;&#x27;+q.e;
+  }
+  updateHud();
+  setTimeout(function(){idx++;render();},ok?700:1200);
+}
+
+function finish(){
+  clearInterval(timer);
+  $(&#x27;rL1&#x27;).textContent=&#x27;正确率&#x27;;$(&#x27;rL2&#x27;).textContent=&#x27;答对&#x27;;$(&#x27;rL3&#x27;).textContent=&#x27;最高连击&#x27;;
+  var total=queue.length,rate=total?Math.round(right/total*100):0;
+  sfxFinish(rate);
+  $(&#x27;rIcon&#x27;).textContent=rate&gt;=90?&#x27;🏆&#x27;:rate&gt;=70?&#x27;🎉&#x27;:&#x27;🎄&#x27;;
+  $(&#x27;rTitle&#x27;).textContent=rate&gt;=90?&#x27;太棒了！&#x27;:rate&gt;=70?&#x27;不错，继续！&#x27;:&#x27;再练几遍！&#x27;;
+  $(&#x27;rSub&#x27;).textContent=(currentTopic===0?&#x27;全部随机&#x27;:TOPICS[currentTopic-1])+&#x27; · 完成 &#x27;+total+&#x27; 题&#x27;;
+  $(&#x27;rRate&#x27;).textContent=rate+&#x27;%&#x27;;$(&#x27;rRight&#x27;).textContent=right+&#x27;/&#x27;+total;$(&#x27;rCombo&#x27;).textContent=maxCombo;
+  var review=&#x27;&#x27;;
+  if(mistakes.length){
+    review=&#x27;&lt;h3&gt;错题回顾&lt;/h3&gt;&#x27;+mistakes.map(function(q){
+      return &#x27;&lt;div class=&quot;item&quot;&gt;&lt;b&gt;&#x27;+q.q+&#x27;&lt;/b&gt;&lt;br&gt;正确答案：&#x27;+q.o[q.a]+&#x27;　&#x27;+q.e+&#x27;&lt;/div&gt;&#x27;;
+    }).join(&#x27;&#x27;);
+  }
+  $(&#x27;rReview&#x27;).innerHTML=review;
+  $(&#x27;gameArea&#x27;).style.display=&#x27;none&#x27;;
+  $(&#x27;resultPanel&#x27;).style.display=&#x27;block&#x27;;
+}
+
+var lastMode=&#x27;quiz&#x27;; // quiz 或 escape
+$(&#x27;againBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){
+  if(lastMode===&#x27;escape&#x27;){sfxStart();eReset();}
+  else start(currentTopic);
+});
+$(&#x27;backBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){
+  clearInterval(timer);
+  if(lastMode===&#x27;escape&#x27;)eStop();
+  $(&#x27;resultPanel&#x27;).style.display=&#x27;none&#x27;;$(&#x27;startPanel&#x27;).style.display=&#x27;block&#x27;;
+});
+
+document.addEventListener(&#x27;keydown&#x27;,function(e){
+  // 跑酷模式：跳跃 / 下滑
+  if(escapeOn){
+    var k=e.key.toLowerCase();
+    if(k===&#x27; &#x27;||k===&#x27;arrowup&#x27;||k===&#x27;w&#x27;){e.preventDefault();eJump();}
+    else if(k===&#x27;arrowdown&#x27;||k===&#x27;s&#x27;){e.preventDefault();eSlide();}
+    return;
+  }
+  if($(&#x27;resultPanel&#x27;).style.display!==&#x27;none&#x27;||$(&#x27;gameArea&#x27;).style.display===&#x27;none&#x27;)return;
+  if(answered)return;
+  var k=&#x27;ABCD&#x27;.indexOf(e.key.toUpperCase());
+  if(k&gt;=0&amp;&amp;k&lt;4)answer(k);
+});
+
+// ===== 逃往埃及：横向跑酷小游戏 =====
+var escapeOn=false,eRAF=0,etime=0,elast=0,elife=3,edodge=0,escore=0;
+var eW=720,eH=420,ePX=130,ePW=52,ePH=54;
+var obs=[],stars=[],eSpawn=0,eStarSpawn=0,eInvul=0,scrollX=0;
+var eJumpH=0,eJumpV=0,eSlideT=0,eOnGround=true;
+var eCanvas=$(&#x27;escapeCanvas&#x27;),ectx=eCanvas.getContext?eCanvas.getContext(&#x27;2d&#x27;):null;
+var GRAV=2100,JUMPV=-720,SLIDE_DUR=0.62;
+
+function eHud(){
+  $(&#x27;eTime&#x27;).textContent=Math.floor(etime)+&#x27;s&#x27;;
+  $(&#x27;eDodge&#x27;).textContent=edodge;
+  $(&#x27;eLife&#x27;).textContent=&#x27;❤️&#x27;.repeat(elife)+&#x27;🖤&#x27;.repeat(3-elife);
+}
+function eJump(){
+  if(eOnGround){eJumpV=JUMPV;eOnGround=false;sfxTick();}
+}
+function eSlide(){
+  eSlideT=SLIDE_DUR;
+}
+function eReset(){
+  etime=0;elife=3;edodge=0;escore=0;eInvul=0;scrollX=0;
+  eJumpH=0;eJumpV=0;eSlideT=0;eOnGround=true;
+  obs=[];stars=[];eSpawn=0;eStarSpawn=0;
+  eHud();
+  $(&#x27;startPanel&#x27;).style.display=&#x27;none&#x27;;$(&#x27;resultPanel&#x27;).style.display=&#x27;none&#x27;;
+  $(&#x27;gameArea&#x27;).style.display=&#x27;none&#x27;;$(&#x27;escapePanel&#x27;).style.display=&#x27;block&#x27;;
+  escapeOn=true;
+  if(!ectx)return;
+  elast=performance.now();
+  cancelAnimationFrame(eRAF);
+  eRAF=requestAnimationFrame(eLoop);
+}
+function eStop(){escapeOn=false;cancelAnimationFrame(eRAF);}
+function eSpawnObs(){
+  var air=Math.random()&lt;0.45;
+  obs.push({x:eW+50,air:air,s:250+etime*3.4+Math.random()*40,hit:false,
+    kind:air?&#x27;🌿&#x27;:(Math.random()&lt;0.5?&#x27;🪨&#x27;:&#x27;🕳️&#x27;)});
+  if(etime&gt;16&amp;&amp;Math.random()&lt;0.35){
+    obs.push({x:eW+250,air:!air,s:250+etime*3.4,hit:false,kind:!air?&#x27;🌿&#x27;:&#x27;🪨&#x27;});
+  }
+}
+function eLoop(now){
+  if(!escapeOn)return;
+  var dt=Math.min(0.05,(now-elast)/1000);elast=now;
+  etime+=dt;
+  var speed=250+etime*3.4;
+  scrollX+=speed*dt;
+  // 跳跃物理
+  if(!eOnGround){
+    eJumpH+=-eJumpV*dt;eJumpV+=GRAV*dt;
+    if(eJumpH&lt;=0){eJumpH=0;eJumpV=0;eOnGround=true;}
+  }
+  if(eSlideT&gt;0)eSlideT-=dt;
+  var sliding=eSlideT&gt;0&amp;&amp;eOnGround;
+  var playerH=sliding?ePH*0.5:ePH;
+  var groundY=eH-58;
+  var pTop=groundY-eJumpH-playerH,pBot=groundY-eJumpH;
+  // 生成障碍
+  eSpawn+=dt;
+  var gap=Math.max(0.62,1.35-etime*0.017);
+  if(eSpawn&gt;=gap){eSpawn=0;eSpawnObs();}
+  // 生成星星（空中，需跳跃吃到）
+  eStarSpawn+=dt;
+  if(eStarSpawn&gt;=2.8){eStarSpawn=0;stars.push({x:eW+40,y:groundY-96,s:speed});}
+  // 更新障碍
+  for(var i=obs.length-1;i&gt;=0;i--){
+    var o=obs[i];o.x-=o.s*dt;
+    if(!o.hit&amp;&amp;Math.abs(o.x-ePX)&lt;ePW*0.65){
+      var hitY;
+      // 空中低枝：玩家头部高于枝底(groundY-46)时撞；下滑后头部降低则可钻过
+      if(o.air){hitY=(pTop &lt; groundY-46);}
+      // 地面石头：玩家底部低于石顶(groundY-30)时撞；跳起足够高可越过
+      else{hitY=(pBot &gt; groundY-30);}
+      if(sliding&amp;&amp;o.air)hitY=false;
+      if(o.kind===&#x27;🕳️&#x27;&amp;&amp;!o.air)hitY=(pBot&gt;groundY-8);
+      if(hitY){
+        o.hit=true;
+        if(eInvul&lt;=0){elife--;eInvul=1.1;sfxWrong();if(elife&lt;=0){eEnd(false);return;}}
+      }
+    }
+    if(o.x&lt;-40){obs.splice(i,1);if(!o.hit){edodge++;escore+=10;sfxCombo(Math.min(8,1+Math.floor(edodge/5)));}}
+  }
+  // 更新星星
+  for(var j=stars.length-1;j&gt;=0;j--){
+    var st=stars[j];st.x-=st.s*dt;
+    if(Math.abs(st.x-ePX)&lt;ePW*0.7&amp;&amp;pTop&lt;st.y+18&amp;&amp;pBot&gt;st.y-18){
+      stars.splice(j,1);escore+=25;sfxCorrect(1);continue;
+    }
+    if(st.x&lt;-40)stars.splice(j,1);
+  }
+  if(eInvul&gt;0)eInvul-=dt;
+  eHud();
+  if(etime&gt;=40){eEnd(true);return;}
+  eDraw(groundY,sliding);
+  eRAF=requestAnimationFrame(eLoop);
+}
+function eDraw(groundY,sliding){
+  if(!ectx)return;
+  // 沙漠夜空渐变
+  var g=ectx.createLinearGradient(0,0,0,eH);
+  g.addColorStop(0,&#x27;#0a1633&#x27;);g.addColorStop(0.6,&#x27;#1b3350&#x27;);g.addColorStop(1,&#x27;#3d4a52&#x27;);
+  ectx.fillStyle=g;ectx.fillRect(0,0,eW,eH);
+  // 月亮
+  ectx.fillStyle=&#x27;rgba(255,245,210,.92)&#x27;;
+  ectx.beginPath();ectx.arc(eW-90,80,30,0,Math.PI*2);ectx.fill();
+  // 星星
+  ectx.fillStyle=&#x27;rgba(255,255,255,.6)&#x27;;
+  for(var i=0;i&lt;45;i++){
+    var bx=(i*137+41)%eW,by=(i*83)%230;
+    ectx.fillRect(bx,by,2,2);
+  }
+  // 远景金字塔（视差慢速）
+  var pOff=(scrollX*0.25)%(eW+300);
+  ectx.fillStyle=&#x27;rgba(10,20,35,.55)&#x27;;
+  for(var k=0;k&lt;3;k++){
+    var px=eW+150-pOff+k*360;
+    if(px&gt;-160&amp;&amp;px&lt;eW+160){
+      ectx.beginPath();ectx.moveTo(px,groundY);ectx.lineTo(px+95,groundY-120);ectx.lineTo(px+190,groundY);ectx.fill();
+    }
+  }
+  // 沙地
+  ectx.fillStyle=&#x27;#2c3630&#x27;;ectx.fillRect(0,groundY,eW,eH-groundY);
+  ectx.fillStyle=&#x27;rgba(210,180,120,.25)&#x27;;ectx.fillRect(0,groundY,eW,3);
+  // 地面纹理（滚动）
+  ectx.strokeStyle=&#x27;rgba(255,255,255,.08)&#x27;;ectx.lineWidth=2;
+  var tOff=(scrollX*0.9)%60;
+  for(var t=-1;t&lt;eW/60+1;t++){
+    var tx=t*60-tOff;
+    ectx.beginPath();ectx.moveTo(tx,groundY+16);ectx.lineTo(tx+22,groundY+16);ectx.stroke();
+  }
+  // 仙人掌（滚动装饰）
+  var cOff=(scrollX*0.6)%(eW+260);
+  for(var c=0;c&lt;3;c++){
+    var cx=eW+120-cOff+c*300;
+    if(cx&gt;-40&amp;&amp;cx&lt;eW+40){ectx.font=&#x27;28px serif&#x27;;ectx.fillText(&#x27;🌵&#x27;,cx,groundY-6);}
+  }
+  // 障碍
+  ectx.textAlign=&#x27;center&#x27;;ectx.textBaseline=&#x27;alphabetic&#x27;;
+  obs.forEach(function(o){
+    ectx.font=(o.air?&#x27;30px&#x27;:&#x27;34px&#x27;)+&#x27; serif&#x27;;
+    ectx.fillText(o.kind,o.x,o.air?groundY-40:groundY+2);
+  });
+  // 星星
+  ectx.font=&#x27;24px serif&#x27;;
+  stars.forEach(function(st){ectx.fillText(&#x27;⭐&#x27;,st.x,st.y);});
+  // 玩家：约瑟一家骑骆驼，跳跃时抬高，下滑时压低
+  if(eInvul&gt;0&amp;&amp;Math.floor(eInvul*12)%2===0)ectx.globalAlpha=0.4;
+  var py=groundY-eJumpH;
+  ectx.font=(sliding?&#x27;34px&#x27;:&#x27;50px&#x27;)+&#x27; serif&#x27;;
+  ectx.fillText(&#x27;🐫&#x27;,ePX,py-2);
+  if(!sliding){ectx.font=&#x27;22px serif&#x27;;ectx.fillText(&#x27;👨‍👩‍👦&#x27;,ePX,py-30);}
+  ectx.globalAlpha=1;
+  // 进度条
+  var prog=Math.min(1,etime/40);
+  ectx.fillStyle=&#x27;rgba(255,255,255,.18)&#x27;;ectx.fillRect(20,16,eW-40,8);
+  ectx.fillStyle=&#x27;#f1c40f&#x27;;ectx.fillRect(20,16,(eW-40)*prog,8);
+  ectx.fillStyle=&#x27;#fff&#x27;;ectx.font=&#x27;bold 14px sans-serif&#x27;;ectx.textAlign=&#x27;center&#x27;;
+  ectx.fillText(&#x27;逃往埃及 &#x27;+Math.floor(prog*100)+&#x27;% · 剩余 &#x27;+Math.max(0,Math.ceil(40-etime))+&#x27;s&#x27;,eW/2,44);
+}
+function eEnd(win){
+  lastMode=&#x27;escape&#x27;;
+  eStop();
+  $(&#x27;rL1&#x27;).textContent=&#x27;存活时间&#x27;;$(&#x27;rL2&#x27;).textContent=&#x27;躲过障碍&#x27;;$(&#x27;rL3&#x27;).textContent=&#x27;剩余生命&#x27;;
+  if(win)sfxFinish(100);else sfxWrong();
+  $(&#x27;rIcon&#x27;).textContent=win?&#x27;🐫&#x27;:&#x27;🗡️&#x27;;
+  $(&#x27;rTitle&#x27;).textContent=win?&#x27;平安抵达埃及！&#x27;:&#x27;被士兵追上了&#x27;;
+  $(&#x27;rSub&#x27;).textContent=win?&#x27;约瑟一家躲过追兵，安然到达埃及。&#x27;:&#x27;再试一次，帮他们逃出伯利恒。&#x27;;
+  $(&#x27;rRate&#x27;).textContent=Math.floor(etime)+&#x27;s&#x27;;$(&#x27;rRight&#x27;).textContent=edodge;$(&#x27;rCombo&#x27;).textContent=elife+&#x27; ❤️&#x27;;
+  $(&#x27;rReview&#x27;).innerHTML=&#x27;&lt;div class=&quot;item&quot;&gt;&lt;b&gt;经文背景&lt;/b&gt;&lt;br&gt;主的天使在梦中向约瑟显现，说：“起来，带着小孩子和他母亲逃往埃及，住在那里，等我吩咐你。”（马太福音 2:13）&#x27;+(win?&#x27;&lt;br&gt;他们就住在埃及，直到希律死了。&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  $(&#x27;escapePanel&#x27;).style.display=&#x27;none&#x27;;$(&#x27;resultPanel&#x27;).style.display=&#x27;block&#x27;;
+}
+
+$(&#x27;escapeEntry&#x27;).addEventListener(&#x27;click&#x27;,function(){sfxStart();eReset();});
+$(&#x27;eAgainBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){sfxStart();eReset();});
+$(&#x27;eBackBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){
+  eStop();
+  $(&#x27;escapePanel&#x27;).style.display=&#x27;none&#x27;;$(&#x27;startPanel&#x27;).style.display=&#x27;block&#x27;;
+});
+// 点击/触摸画面上半=跳跃，下半=下滑
+(function(){
+  function act(ev,getY){
+    eCanvas.addEventListener(ev,function(e){
+      if(!escapeOn)return;
+      var r=eCanvas.getBoundingClientRect(),y=getY(e)-r.top;
+      if(y&lt;r.height/2)eJump();else eSlide();
+    });
+  }
+  act(&#x27;mousedown&#x27;,function(e){return e.clientY;});
+  act(&#x27;touchstart&#x27;,function(e){return e.touches[0].clientY;});
+})();
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<iframe id="arena" title="逃往埃及" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot; /&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+&lt;title&gt;逃往埃及 · 三道逃生&lt;/title&gt;
+&lt;style&gt;
+:root{--red:#c0392b;--deep:#96281b;--gold:#f1c40f;--ink:#2d2d44;--muted:#7a7f95;--line:#e5e8f5;--card:rgba(255,255,255,.96);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;
+  min-height:100vh;padding:22px 14px 44px;color:var(--ink);
+  background:linear-gradient(160deg,#0b3d2e 0%,#145a32 45%,#7b241c 100%);
+  position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.snow i{position:absolute;top:-20px;color:#fff;opacity:.7;font-size:14px;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+.app{max-width:760px;margin:0 auto;position:relative;z-index:1;}
+header{text-align:center;color:#fff;margin-bottom:16px;position:relative;}
+header h1{font-size:26px;letter-spacing:1px;text-shadow:0 2px 10px rgba(0,0,0,.3);}
+header p{font-size:13px;opacity:.85;margin-top:7px;}
+.music-btn{position:absolute;top:0;right:2px;padding:7px 13px;border-radius:20px;border:1.5px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;}
+.music-btn:hover{background:rgba(255,255,255,.28);}
+.music-btn.on{background:var(--gold);color:#5a4300;border-color:var(--gold);}
+.panel{background:var(--card);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:24px;}
+h2{font-size:18px;margin-bottom:8px;}
+.sub{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:16px;}
+.btn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--red),var(--deep));}
+.btn:hover{filter:brightness(1.08);}
+.keys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0;}
+.keys span{background:#eef1ff;color:#667eea;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.hud .cell{background:rgba(255,255,255,.92);border-radius:12px;padding:9px 6px;text-align:center;}
+.hud span{display:block;font-size:11px;color:var(--muted);}
+.hud strong{display:block;font-size:17px;margin-top:2px;white-space:nowrap;}
+#cv{width:100%;height:auto;display:block;border-radius:14px;background:#0a1633;touch-action:none;cursor:crosshair;}
+.tip{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.7;}
+.hidden{display:none;}
+.btn-row{display:flex;gap:10px;margin-top:14px;}
+.btn-row button{flex:1;padding:12px;border:0;border-radius:11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;}
+.btn-main{color:#fff;background:linear-gradient(135deg,var(--red),var(--deep));}
+.btn-sub{color:var(--ink);background:#f0f2fa;}
+.result{text-align:center;}
+.result .icon{font-size:44px;}
+.result h2{font-size:24px;margin:8px 0 6px;}
+.result p{color:var(--muted);font-size:13px;margin-bottom:16px;}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.rgrid div{background:#f7f8fd;border-radius:12px;padding:12px 6px;}
+.rgrid span{display:block;font-size:11px;color:var(--muted);}
+.rgrid strong{display:block;font-size:20px;margin-top:4px;}
+.review{text-align:left;margin-bottom:14px;max-height:220px;overflow:auto;}
+.review .item{background:#fff7f6;border:1px solid #f7dcd8;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.7;}
+@media(max-width:600px){.panel{padding:18px}.keys span{font-size:11px}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;snow&quot; id=&quot;snow&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;app&quot;&gt;
+  &lt;header&gt;
+    &lt;h1&gt;🐪 逃往埃及 · 三道逃生&lt;/h1&gt;
+    &lt;p&gt;正面视角 · 三条车道 · 躲开守在道上的追兵&lt;/p&gt;
+    &lt;button class=&quot;music-btn&quot; id=&quot;musicBtn&quot; type=&quot;button&quot;&gt;🔇 音乐关闭&lt;/button&gt;
+  &lt;/header&gt;
+
+  &lt;div class=&quot;panel&quot; id=&quot;startPanel&quot;&gt;
+    &lt;h2&gt;逃出伯利恒，奔向埃及&lt;/h2&gt;
+    &lt;div class=&quot;sub&quot;&gt;希律王的追兵守在三条道上不动。约瑟一家一路向前奔跑——切换车道绕过他们，或&lt;b&gt;跳起来越过&lt;/b&gt;追兵！撞到 3 次就会被抓住，撑过 40 秒平安抵达埃及！&lt;/div&gt;
+    &lt;div class=&quot;keys&quot;&gt;&lt;span&gt;← → / A D 切换车道&lt;/span&gt;&lt;span&gt;空格 / ↑ / W 跳跃&lt;/span&gt;&lt;span&gt;↑ ↓ 微调 · 鼠标拖动&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;sub&quot; style=&quot;margin-bottom:0&quot;&gt;💂 士兵 · 🧱 石墙（都能跳过去）· ⭐ 星星加分 · 每跑过一段前方会补上新的&lt;/div&gt;
+    &lt;button class=&quot;btn&quot; id=&quot;startBtn&quot; type=&quot;button&quot;&gt;▶ 开始逃生&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;panel hidden&quot; id=&quot;playPanel&quot;&gt;
+    &lt;div class=&quot;hud&quot;&gt;
+      &lt;div class=&quot;cell&quot;&gt;&lt;span&gt;存活&lt;/span&gt;&lt;strong id=&quot;hTime&quot;&gt;0s&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class=&quot;cell&quot;&gt;&lt;span&gt;躲过&lt;/span&gt;&lt;strong id=&quot;hDodge&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class=&quot;cell&quot;&gt;&lt;span&gt;生命&lt;/span&gt;&lt;strong id=&quot;hLife&quot;&gt;❤️❤️❤️&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;canvas id=&quot;cv&quot; width=&quot;720&quot; height=&quot;480&quot;&gt;&lt;/canvas&gt;
+    &lt;div class=&quot;tip&quot;&gt;←→/AD 换道 · 空格/↑/W 跳跃越过追兵 · 撞满 3 次失败，撑满 40 秒获胜&lt;/div&gt;
+    &lt;div class=&quot;btn-row&quot;&gt;
+      &lt;button class=&quot;btn-sub&quot; id=&quot;pauseBtn&quot;&gt;暂停&lt;/button&gt;
+      &lt;button class=&quot;btn-main&quot; id=&quot;quitBtn&quot;&gt;结束本局&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;panel result hidden&quot; id=&quot;resultPanel&quot;&gt;
+    &lt;div class=&quot;icon&quot; id=&quot;rIcon&quot;&gt;🐪&lt;/div&gt;
+    &lt;h2 id=&quot;rTitle&quot;&gt;完成&lt;/h2&gt;
+    &lt;p id=&quot;rSub&quot;&gt;本局结果&lt;/p&gt;
+    &lt;div class=&quot;rgrid&quot;&gt;
+      &lt;div&gt;&lt;span&gt;存活时间&lt;/span&gt;&lt;strong id=&quot;rTime&quot;&gt;0s&lt;/strong&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span&gt;躲过追兵&lt;/span&gt;&lt;strong id=&quot;rDodge&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;span&gt;收集星星&lt;/span&gt;&lt;strong id=&quot;rStar&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;review&quot;&gt;&lt;div class=&quot;item&quot; id=&quot;rVerse&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;btn-row&quot;&gt;
+      &lt;button class=&quot;btn-sub&quot; id=&quot;againBtn&quot;&gt;再来一次&lt;/button&gt;
+      &lt;button class=&quot;btn-main&quot; id=&quot;homeBtn&quot;&gt;回到首页&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(function(){
+&#x27;use strict&#x27;;
+var $=function(id){return document.getElementById(id);};
+
+// 雪花
+(function(){var b=$(&#x27;snow&#x27;),h=&#x27;&#x27;;for(var i=0;i&lt;40;i++){
+  h+=&#x27;&lt;i style=&quot;left:&#x27;+(Math.random()*100)+&#x27;%;font-size:&#x27;+(10+Math.random()*12)+&#x27;px;animation-duration:&#x27;+(6+Math.random()*8)+&#x27;s;animation-delay:&#x27;+(Math.random()*8)+&#x27;s&quot;&gt;❄&lt;/i&gt;&#x27;;
+}b.innerHTML=h;})();
+
+// ===== 音频：音乐 + 音效（Web Audio 合成，离线可用）=====
+var actx=null,master=null,reverb=null,musicOn=false,musicTimer=null,songIdx=0;
+var NF={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+ C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+ C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,B5:987.77,C6:1046.50};
+var SONGS=[
+ {name:&#x27;铃儿响叮当&#x27;,bpm:132,mel:[[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,2],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,2],[&#x27;E4&#x27;,1],[&#x27;G4&#x27;,1],[&#x27;C4&#x27;,1.5],[&#x27;D4&#x27;,.5],[&#x27;E4&#x27;,4],[&#x27;F4&#x27;,1],[&#x27;F4&#x27;,1],[&#x27;F4&#x27;,1.5],[&#x27;F4&#x27;,.5],[&#x27;F4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;E4&#x27;,.5],[&#x27;E4&#x27;,.5],[&#x27;E4&#x27;,1],[&#x27;D4&#x27;,1],[&#x27;D4&#x27;,1],[&#x27;E4&#x27;,1],[&#x27;D4&#x27;,2],[&#x27;G4&#x27;,2]]},
+ {name:&#x27;平安夜&#x27;,bpm:92,mel:[[&#x27;G4&#x27;,1.5],[&#x27;A4&#x27;,.5],[&#x27;G4&#x27;,1],[&#x27;E4&#x27;,3],[&#x27;G4&#x27;,1.5],[&#x27;A4&#x27;,.5],[&#x27;G4&#x27;,1],[&#x27;E4&#x27;,3],[&#x27;D5&#x27;,2],[&#x27;D5&#x27;,1],[&#x27;B4&#x27;,3],[&#x27;C5&#x27;,2],[&#x27;C5&#x27;,1],[&#x27;G4&#x27;,3]]}
+];
+var BASS=[&#x27;C3&#x27;,&#x27;G3&#x27;,&#x27;A3&#x27;,&#x27;F3&#x27;,&#x27;C3&#x27;,&#x27;G3&#x27;,&#x27;C3&#x27;,&#x27;G3&#x27;];
+function initAudio(){
+ if(actx)return actx;
+ var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+ actx=new AC();master=actx.createGain();master.gain.value=0.9;master.connect(actx.destination);
+ try{if(actx.createConvolver){var len=Math.floor(actx.sampleRate*1.5),imp=actx.createBuffer(2,len,actx.sampleRate);
+  for(var c=0;c&lt;2;c++){var ch=imp.getChannelData(c);for(var j=0;j&lt;len;j++)ch[j]=(Math.random()*2-1)*Math.pow(1-j/len,2.5);}
+  var conv=actx.createConvolver();conv.buffer=imp;var wet=actx.createGain();wet.gain.value=0.24;conv.connect(wet);wet.connect(master);reverb=conv;}}catch(e){reverb=null;}
+ return actx;
+}
+function ensureCtx(){var a=initAudio();if(a&amp;&amp;a.state===&#x27;suspended&#x27;)a.resume();return a;}
+function tone(freq,dur,when,vol,type){
+ if(!actx||!freq)return;var t=when||actx.currentTime,v=vol==null?0.09:vol;type=type||&#x27;melody&#x27;;
+ var out=actx.createGain();out.gain.setValueAtTime(0.0001,t);
+ out.gain.exponentialRampToValueAtTime(v,t+(type===&#x27;bell&#x27;?0.003:0.012));
+ out.gain.exponentialRampToValueAtTime(0.0001,t+dur*(type===&#x27;bass&#x27;?0.96:0.9));
+ out.connect(master||actx.destination);if(reverb)out.connect(reverb);
+ var parts=type===&#x27;bass&#x27;?[[1,1],[2,0.16]]:type===&#x27;bell&#x27;?[[1,1],[2.76,0.42],[5.4,0.16]]:[[1,1],[2,0.26],[3,0.07]];
+ parts.forEach(function(p,idx){var o=actx.createOscillator(),g=actx.createGain();o.type=&#x27;sine&#x27;;o.frequency.value=freq*p[0];
+  if(idx===0&amp;&amp;type===&#x27;melody&#x27;&amp;&amp;o.detune)o.detune.value=Math.random()*8-4;g.gain.value=p[1];o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.06);});
+}
+function scheduleMelody(){
+ if(!musicOn||!actx)return;var s=SONGS[songIdx],beat=60/s.bpm,t=actx.currentTime+0.08,total=0;
+ for(var i=0;i&lt;s.mel.length;i++){var nt=s.mel[i],f=NF[nt[0]]||0,d=nt[1]*beat,vel=0.07*(0.86+Math.random()*0.28);
+  if(f)tone(f,d,t+Math.random()*0.012-0.006,vel,&#x27;melody&#x27;);
+  if(nt[0]&amp;&amp;i%4===0){var r=NF[BASS[Math.floor(i/4)%BASS.length]];if(r){tone(r,d*2.2,t,0.028,&#x27;bass&#x27;);tone(r*1.5,d*2.2,t,0.016,&#x27;bass&#x27;);}}
+  if(songIdx===0&amp;&amp;i%2===0)tone(2500+Math.random()*500,0.06,t,0.011,&#x27;bell&#x27;);
+  t+=d;total+=nt[1];}
+ musicTimer=setTimeout(function(){if(!musicOn)return;songIdx=(songIdx+1)%SONGS.length;scheduleMelody();},total*beat*1000+beat*2000);
+}
+function toggleMusic(){var b=$(&#x27;musicBtn&#x27;);
+ if(!musicOn){if(!ensureCtx()){b.textContent=&#x27;⚠️ 不支持音频&#x27;;return;}musicOn=true;b.textContent=&#x27;🎵 音乐开启&#x27;;b.classList.add(&#x27;on&#x27;);songIdx=0;scheduleMelody();}
+ else{musicOn=false;b.textContent=&#x27;🔇 音乐关闭&#x27;;b.classList.remove(&#x27;on&#x27;);clearTimeout(musicTimer);if(actx)try{actx.suspend();}catch(e){}}
+}
+$(&#x27;musicBtn&#x27;).addEventListener(&#x27;click&#x27;,toggleMusic);
+function sfx(kind){if(!ensureCtx())return;var t=actx.currentTime;
+ if(kind===&#x27;hurt&#x27;){[349.23,277.18,220].forEach(function(f,i){tone(f,0.24,t+i*0.1,0.1,&#x27;melody&#x27;);});}
+ else if(kind===&#x27;coin&#x27;){tone(880,0.12,t,0.09,&#x27;bell&#x27;);tone(1318.51,0.16,t+0.08,0.08,&#x27;bell&#x27;);}
+ else if(kind===&#x27;dodge&#x27;){tone(523.25,0.1,t,0.06,&#x27;melody&#x27;);}
+ else if(kind===&#x27;start&#x27;){[392,523.25,659.25].forEach(function(f,i){tone(f,0.16,t+i*0.08,0.09,&#x27;melody&#x27;);});}
+ else if(kind===&#x27;win&#x27;){[523.25,.15],[659.25,.15],[783.99,.15],[1046.5,.15],[1318.51,.42].forEach(function(p){tone(p[0],p[1],t,.1,&#x27;melody&#x27;);t+=p[1]*0.85;});}
+}
+
+// ===== 三道逃生：核心逻辑 =====
+var cv=$(&#x27;cv&#x27;),ctx=cv.getContext?cv.getContext(&#x27;2d&#x27;):null;
+var W=720,H=480,HORIZON=110,GROUND=430;
+var running=false,paused=false,raf=0,last=0,etime=0,life=3,dodge=0,stars=0,invul=0;
+var playerLane=1,px=360,py=388,PW=60,PH=72,SPEED=200;
+var obstacles=[],starList=[],spawnT=0,starT=0;
+var keys={},dragTarget=null,targetPY=null;
+var jumpH=0,jumpV=0,onGround=true,JUMPV=-640,GRAV=2050;
+
+function laneX(lane,depth){return W/2+(lane-1)*(52+140*Math.max(0,Math.min(1,depth)));}
+function proj(depth){var d=Math.max(0,Math.min(1.2,depth));return{y:HORIZON+Math.pow(d,1.35)*(GROUND-HORIZON),scale:0.32+0.85*d};}
+function hud(){$(&#x27;hTime&#x27;).textContent=Math.floor(etime)+&#x27;s&#x27;;$(&#x27;hDodge&#x27;).textContent=dodge;$(&#x27;hLife&#x27;).textContent=&#x27;❤️&#x27;.repeat(life)+&#x27;🖤&#x27;.repeat(3-life);}
+function reset(){
+ etime=0;life=3;dodge=0;stars=0;invul=0;playerLane=1;px=laneX(1,0.92);py=388;
+ jumpH=0;jumpV=0;onGround=true;
+ obstacles=[];starList=[];spawnT=0;starT=0.9;keys={};dragTarget=null;targetPY=null;paused=false;
+ $(&#x27;pauseBtn&#x27;).textContent=&#x27;暂停&#x27;;hud();
+ $(&#x27;startPanel&#x27;).classList.add(&#x27;hidden&#x27;);$(&#x27;resultPanel&#x27;).classList.add(&#x27;hidden&#x27;);$(&#x27;playPanel&#x27;).classList.remove(&#x27;hidden&#x27;);
+ running=true;if(!ctx)return;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function stop(){running=false;cancelAnimationFrame(raf);}
+function eJump(){if(onGround){jumpV=JUMPV;onGround=false;sfx(&#x27;dodge&#x27;);}}
+function spawnWave(){
+ var lanes=[0,1,2];
+ for(var i=2;i&gt;0;i--){var j=Math.floor(Math.random()*(i+1)),t=lanes[i];lanes[i]=lanes[j];lanes[j]=t;}
+ var cnt=(etime&gt;12&amp;&amp;Math.random()&lt;0.45)?2:1; // 最多两条道有追兵，永远留一条空道
+ for(var k=0;k&lt;cnt;k++){
+  var r=Math.random(),kind=r&lt;0.25?&#x27;wall&#x27;:(r&lt;0.45?&#x27;horse&#x27;:&#x27;foot&#x27;); // 石墙/骑兵/步兵
+  obstacles.push({lane:lanes[k],depth:k*0.08,type:kind,
+    sp:0.19+etime*0.0022+Math.random()*0.02,hit:false});
+ }
+}
+function loop(now){
+ if(!running)return;
+ var dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(paused){raf=requestAnimationFrame(loop);return;}
+ etime+=dt;
+ // 玩家左右切道（平滑），上下微调
+ var tx=laneX(playerLane,0.92);
+ px+=(tx-px)*Math.min(1,dt*12);
+ if(keys.up)py-=SPEED*dt;if(keys.down)py+=SPEED*dt;
+ if(targetPY!=null){py+=(targetPY-py)*Math.min(1,dt*8);}
+ py=Math.max(HORIZON+85,Math.min(GROUND-12,py));
+ // 跳跃物理
+ if(!onGround){jumpH+=-jumpV*dt;jumpV+=GRAV*dt;if(jumpH&lt;=0){jumpH=0;jumpV=0;onGround=true;}}
+ var drawY=py-jumpH; // 仅用于视觉绘制
+ var airborne=jumpH&gt;26; // 在空中即可越过追兵（放宽判定，跳起来就能过）
+ // 生成追兵波（前方不断补新）
+ spawnT+=dt;var gap=Math.max(0.85,1.5-etime*0.012);
+ if(spawnT&gt;=gap){spawnT=0;spawnWave();}
+ // 星星
+ starT+=dt;if(starT&gt;=2.9){starT=0;starList.push({lane:Math.floor(Math.random()*3),depth:0,sp:0.20+etime*0.002});}
+ // 追兵逼近（固定车道，不追踪玩家）
+ for(var i=obstacles.length-1;i&gt;=0;i--){var o=obstacles[i];o.depth+=o.sp*dt;
+  var op=proj(o.depth),ox=laneX(o.lane,o.depth);
+  // 用地面位置 py 判断追兵是否到达玩家脚下；到达时若在空中则越过（石墙/士兵通用）
+  if(!o.hit&amp;&amp;Math.abs(ox-px)&lt;PW*0.8+op.scale*8&amp;&amp;Math.abs(op.y-py)&lt;PH*0.8){
+   o.hit=true;
+   if(airborne){dodge++;sfx(&#x27;dodge&#x27;);} // 跳过去了
+   else if(invul&lt;=0){life--;invul=1.1;sfx(&#x27;hurt&#x27;);if(life&lt;=0){end(false);return;}}
+  }
+  if(o.depth&gt;1.06){obstacles.splice(i,1);if(!o.hit){dodge++;sfx(&#x27;dodge&#x27;);}}
+ }
+ // 星星收集
+ for(var j=starList.length-1;j&gt;=0;j--){var s=starList[j];s.depth+=s.sp*dt;var sp=proj(s.depth),sx=laneX(s.lane,s.depth);
+  if(Math.abs(sx-px)&lt;PW&amp;&amp;Math.abs(sp.y-py)&lt;PH){starList.splice(j,1);stars++;sfx(&#x27;coin&#x27;);continue;}
+  if(s.depth&gt;1.06)starList.splice(j,1);}
+ if(invul&gt;0)invul-=dt;
+ hud();
+ if(etime&gt;=40){end(true);return;}
+ draw();raf=requestAnimationFrame(loop);
+}
+function draw(){
+ if(!ctx)return;
+ // 夜空
+ var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,&#x27;#081228&#x27;);g.addColorStop(0.55,&#x27;#162c46&#x27;);g.addColorStop(1,&#x27;#2d4148&#x27;);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=&#x27;rgba(255,245,210,.9)&#x27;;ctx.beginPath();ctx.arc(W-95,72,30,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=&#x27;rgba(255,255,255,.6)&#x27;;for(var s=0;s&lt;50;s++)ctx.fillRect((s*137+41)%W,(s*83)%HORIZON,2,2);
+ // 远景金字塔
+ ctx.fillStyle=&#x27;rgba(10,20,35,.5)&#x27;;
+ ctx.beginPath();ctx.moveTo(W-250,HORIZON+30);ctx.lineTo(W-180,HORIZON-60);ctx.lineTo(W-110,HORIZON+30);ctx.fill();
+ ctx.beginPath();ctx.moveTo(120,HORIZON+30);ctx.lineTo(185,HORIZON-40);ctx.lineTo(250,HORIZON+30);ctx.fill();
+ // 三条车道的地面（透视梯形：近宽远窄）
+ var farL=laneX(0,0)-26,farR=laneX(2,0)+26;
+ ctx.fillStyle=&#x27;#26322c&#x27;;ctx.beginPath();ctx.moveTo(farL,HORIZON);ctx.lineTo(farR,HORIZON);ctx.lineTo(W,GROUND);ctx.lineTo(0,GROUND);ctx.fill();
+ // 车道分隔线（两条）
+ ctx.strokeStyle=&#x27;rgba(241,196,15,.3)&#x27;;ctx.lineWidth=2;
+ [-0.5,0.5].forEach(function(b){
+  ctx.beginPath();ctx.moveTo(laneX(b,0),HORIZON);ctx.lineTo(laneX(b,1),GROUND);ctx.stroke();});
+ // 横向滚动线（前进感）
+ ctx.strokeStyle=&#x27;rgba(255,255,255,.07)&#x27;;
+ for(var r=1;r&lt;=7;r++){var t=r/7,y=HORIZON+Math.pow(t,1.35)*(GROUND-HORIZON);
+  var hw=(W*0.19)*t*1.6+24*t;ctx.beginPath();ctx.moveTo(W/2-hw,y);ctx.lineTo(W/2+hw,y);ctx.stroke();}
+ // 追兵（远的先画）
+ obstacles.slice().sort(function(a,b){return a.depth-b.depth;}).forEach(function(o){
+  var p=proj(o.depth),x=laneX(o.lane,o.depth);
+  ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;
+  if(o.type===&#x27;wall&#x27;){ // 石墙：画得更大
+   ctx.font=Math.floor(30+p.scale*42)+&#x27;px serif&#x27;;ctx.fillText(&#x27;🧱&#x27;,x,p.y);
+  }else{
+   ctx.font=Math.floor(26+p.scale*40)+&#x27;px serif&#x27;;ctx.fillText(&#x27;💂&#x27;,x,p.y);
+  }
+ });
+ // 星星
+ starList.forEach(function(st){var p=proj(st.depth),x=laneX(st.lane,st.depth);
+  ctx.font=Math.floor(22+p.scale*20)+&#x27;px serif&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;ctx.fillText(&#x27;⭐&#x27;,x,p.y);});
+ // 玩家（面朝镜头，跳跃时抬高）
+ var pdy=py-jumpH;
+ if(jumpH&gt;4){ // 跳跃时在脚下画影子（留在地面）
+  ctx.fillStyle=&#x27;rgba(0,0,0,.28)&#x27;;ctx.beginPath();ctx.ellipse(px,GROUND-6,PW*0.6*(1-jumpH/160),5,0,0,Math.PI*2);ctx.fill();
+ }
+ if(invul&gt;0&amp;&amp;Math.floor(invul*12)%2===0)ctx.globalAlpha=0.4;
+ ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;
+ ctx.font=&#x27;60px serif&#x27;;ctx.fillText(&#x27;👨‍👩‍👦&#x27;,px,pdy-10);
+ ctx.font=&#x27;38px serif&#x27;;ctx.fillText(&#x27;🐪&#x27;,px,pdy+26);
+ if(jumpH&gt;34){ctx.font=&#x27;20px serif&#x27;;ctx.fillText(&#x27;✨&#x27;,px+38,pdy-38);}
+ ctx.globalAlpha=1;
+ ctx.strokeStyle=&#x27;rgba(241,196,15,.5)&#x27;;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(px,GROUND-6,PW*0.7,6,0,0,Math.PI*2);ctx.stroke();
+ // 进度条
+ var prog=Math.min(1,etime/40);ctx.fillStyle=&#x27;rgba(255,255,255,.18)&#x27;;ctx.fillRect(20,16,W-40,8);
+ ctx.fillStyle=&#x27;#f1c40f&#x27;;ctx.fillRect(20,16,(W-40)*prog,8);
+ ctx.fillStyle=&#x27;#fff&#x27;;ctx.font=&#x27;bold 14px sans-serif&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;alphabetic&#x27;;
+ ctx.fillText(&#x27;逃往埃及 &#x27;+Math.floor(prog*100)+&#x27;% · 剩余 &#x27;+Math.max(0,Math.ceil(40-etime))+&#x27;s&#x27;,W/2,44);
+}
+function end(win){stop();if(win)sfx(&#x27;win&#x27;);else sfx(&#x27;hurt&#x27;);
+ $(&#x27;rIcon&#x27;).textContent=win?&#x27;🏆&#x27;:&#x27;💂&#x27;;$(&#x27;rTitle&#x27;).textContent=win?&#x27;平安抵达埃及！&#x27;:&#x27;被追兵抓住了&#x27;;
+ $(&#x27;rSub&#x27;).textContent=win?&#x27;约瑟一家躲过追兵，安然到达埃及。&#x27;:&#x27;撞到 3 次追兵，再试一次吧。&#x27;;
+ $(&#x27;rTime&#x27;).textContent=Math.floor(etime)+&#x27;s&#x27;;$(&#x27;rDodge&#x27;).textContent=dodge;$(&#x27;rStar&#x27;).textContent=stars;
+ $(&#x27;rVerse&#x27;).innerHTML=&#x27;&lt;b&gt;经文背景&lt;/b&gt;&lt;br&gt;主的使者在梦中向约瑟显现：“起来，带着小孩子和他母亲逃往埃及，住在那里，等我吩咐你。”（马太福音 2:13）&#x27;+(win?&#x27;&lt;br&gt;他们就住在埃及，直到希律死了。&#x27;:&#x27;&#x27;);
+ $(&#x27;playPanel&#x27;).classList.add(&#x27;hidden&#x27;);$(&#x27;resultPanel&#x27;).classList.remove(&#x27;hidden&#x27;);}
+
+$(&#x27;startBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){sfx(&#x27;start&#x27;);reset();});
+$(&#x27;againBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){sfx(&#x27;start&#x27;);reset();});
+$(&#x27;homeBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){stop();$(&#x27;resultPanel&#x27;).classList.add(&#x27;hidden&#x27;);$(&#x27;startPanel&#x27;).classList.remove(&#x27;hidden&#x27;);});
+$(&#x27;pauseBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){paused=!paused;$(&#x27;pauseBtn&#x27;).textContent=paused?&#x27;继续&#x27;:&#x27;暂停&#x27;;});
+$(&#x27;quitBtn&#x27;).addEventListener(&#x27;click&#x27;,function(){if(!running)return;end(false);});
+
+document.addEventListener(&#x27;keydown&#x27;,function(e){if(!running)return;var k=e.key.toLowerCase();
+ if(k===&#x27;arrowleft&#x27;||k===&#x27;a&#x27;){if(playerLane&gt;0)playerLane--;}
+ else if(k===&#x27;arrowright&#x27;||k===&#x27;d&#x27;){if(playerLane&lt;2)playerLane++;}
+ else if(k===&#x27; &#x27;||k===&#x27;arrowup&#x27;||k===&#x27;w&#x27;){eJump();}
+ else if(k===&#x27;arrowdown&#x27;||k===&#x27;s&#x27;)keys.down=true;
+ else return;e.preventDefault();});
+document.addEventListener(&#x27;keyup&#x27;,function(e){var k=e.key.toLowerCase();
+ if(k===&#x27;arrowdown&#x27;||k===&#x27;s&#x27;)keys.down=false;});
+function pointer(e,t,jumpOnly){if(!running)return;var r=cv.getBoundingClientRect(),x=(t.clientX-r.left)/r.width*W,y=(t.clientY-r.top)/r.height*H;
+ if(jumpOnly||y&lt;H*0.42){eJump();return;} // 点击/触摸上半屏 = 跳跃
+ // 按 x 选最近的车道（近处）
+ var best=0,bd=1e9;for(var l=0;l&lt;3;l++){var d=Math.abs(laneX(l,0.92)-x);if(d&lt;bd){bd=d;best=l;}}
+ playerLane=best;}
+cv.addEventListener(&#x27;mousedown&#x27;,function(e){pointer(e,e);});
+cv.addEventListener(&#x27;mousemove&#x27;,function(e){if(e.buttons)pointer(e,e);});
+cv.addEventListener(&#x27;mouseup&#x27;,function(){targetPY=null;});
+cv.addEventListener(&#x27;touchstart&#x27;,function(e){pointer(e,e.touches[0]);e.preventDefault();},{passive:false});
+cv.addEventListener(&#x27;touchmove&#x27;,function(e){pointer(e,e.touches[0]);e.preventDefault();},{passive:false});
+cv.addEventListener(&#x27;touchend&#x27;,function(){targetPY=null;});
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" style="display:none"></iframe>
+<script>
+function show(which){
+  document.getElementById('quiz').style.display=(which==='quiz')?'block':'none';
+  document.getElementById('arena').style.display=(which==='arena')?'block':'none';
+  document.getElementById('tQuiz').classList.toggle('on',which==='quiz');
+  document.getElementById('tArena').classList.toggle('on',which==='arena');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
